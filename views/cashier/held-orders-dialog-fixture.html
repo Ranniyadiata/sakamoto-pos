@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Held Transaction Fixture</title>
+  <link rel="stylesheet" href="assets/cashier.css?v=modal-guard-2&sidebar-label-color=20261007-3">
+</head>
+<body class="cashier-no-nav cashier-secondary-page modal-open">
+  <main class="cashier-shell">
+    <section class="cashier-main">
+      <section class="content held-transactions-page">
+        <section class="panel held-transactions-panel">
+          <div class="panel-header held-transactions-header"><h2>Hold Transactions</h2></div>
+          <div class="held-table-wrap"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+  <section class="resume-held-modal" role="dialog" aria-modal="true" aria-labelledby="resume-held-title">
+    <button class="resume-held-backdrop" type="button" aria-label="Cancel resume"></button>
+    <div class="resume-held-card">
+      <div class="resume-held-header"><h2 id="resume-held-title">Resume Held Transaction</h2></div>
+      <div class="resume-held-body">
+        <p>You already have an active transaction.</p>
+        <p>What would you like to do?</p>
+      </div>
+      <div class="resume-held-actions">
+        <button class="primary-button" type="button">Return Current Transaction to Hold</button>
+        <button class="ghost-button" type="button">Cancel</button>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,314 @@
+.other-branch-stock-page {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-family: inherit;
+}
+
+.other-branch-stock-page .items-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 42px;
+}
+
+.other-branch-stock-page .toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.other-branch-stock-page .filter-control,
+.other-branch-stock-page .search-field {
+  min-height: 38px;
+  border: 1px solid #d8dde3;
+  border-radius: 6px;
+  background: #fff;
+  color: #20242a;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+  box-sizing: border-box;
+}
+
+.other-branch-stock-page .filter-control svg,
+.other-branch-stock-page .search-field svg {
+  width: 18px;
+  height: 18px;
+  color: #717680;
+  flex: 0 0 auto;
+}
+
+.other-branch-stock-page .filter-select {
+  max-width: 260px;
+  min-width: 160px;
+  border: 0;
+  background: transparent;
+  color: #20242a;
+  font: inherit;
+  font-weight: 700;
+}
+
+.other-branch-stock-page .table-panel {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dde1e6;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05);
+  overflow: clip;
+}
+
+.other-branch-stock-page .table-header {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #dde1e6;
+  background: #fff1f3;
+}
+
+.other-branch-stock-page .table-title-group {
+  display: grid;
+  gap: 4px;
+}
+
+.other-branch-stock-page .table-header h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.other-branch-stock-page .table-count {
+  color: #717680;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.other-branch-stock-page .table-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.other-branch-stock-page .search-field {
+  min-width: 240px;
+  cursor: text;
+}
+
+.other-branch-stock-page .search-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.other-branch-stock-page .table-wrap {
+  width: 100%;
+  max-height: min(560px, max(180px, calc(100vh - 280px)));
+  overflow: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+
+.other-branch-stock-page .items-table {
+  width: 100%;
+  min-width: 1060px;
+  border-collapse: collapse;
+}
+
+.other-branch-stock-page .items-table th,
+.other-branch-stock-page .items-table td {
+  padding: 15px 18px;
+  border-bottom: 1px solid #edf0f3;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.other-branch-stock-page .items-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff1f3;
+  color: #4b5563;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.other-branch-stock-page .items-table td {
+  color: #111827;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.other-branch-stock-page .items-table td[data-stock] {
+  text-align: right;
+}
+
+.other-branch-stock-page .items-table td:nth-child(2),
+.other-branch-stock-page .items-table td:nth-child(5),
+.other-branch-stock-page .items-table td:nth-child(6) {
+  white-space: normal;
+  vertical-align: top;
+}
+
+.other-branch-stock-page .items-table td:nth-child(3),
+.other-branch-stock-page .items-table td:nth-child(4) {
+  white-space: normal;
+}
+
+.other-branch-stock-page .items-table td .stock-quantity {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.other-branch-stock-page .items-table .stock-quantity-branch-entry,
+.other-branch-stock-page .items-table .item-store-branch-entry,
+.other-branch-stock-page .items-table .item-branch-value-entry {
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.other-branch-stock-page .branch-stock-price {
+  justify-content: flex-end;
+}
+
+.other-branch-stock-page .branch-stock-inactive {
+  margin-left: 6px;
+  color: #717680;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.other-branch-stock-page .item-name-row.has-variants {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+
+.other-branch-stock-page .variant-toggle {
+  display: inline-flex;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #717680;
+  cursor: pointer;
+}
+
+.other-branch-stock-page .variant-toggle::before {
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+
+.other-branch-stock-page .variant-toggle[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.other-branch-stock-page .variant-toggle:focus-visible {
+  outline: 2px solid #9aa4b2;
+  outline-offset: 1px;
+}
+
+.owner-page .items-page .variant-detail-row[hidden],
+.manager-page .items-page .variant-detail-row[hidden] {
+  display: none !important;
+}
+
+.other-branch-stock-page .variant-detail-name {
+  padding-left: 26px;
+}
+
+.other-branch-stock-page .table-footer {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+  border-top: 1px solid #dde1e6;
+}
+
+.other-branch-stock-page .pager,
+.other-branch-stock-page .table-settings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.other-branch-stock-page .pager button,
+.other-branch-stock-page .pager input,
+.other-branch-stock-page .table-settings select {
+  min-height: 32px;
+  border: 1px solid #d8dde3;
+  border-radius: 5px;
+  background: #fff;
+  padding: 0 8px;
+  color: #20242a;
+  font: inherit;
+}
+
+.other-branch-stock-page .pager button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.other-branch-stock-page .empty-row td {
+  padding: 36px 18px;
+  color: #717680;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .other-branch-stock-page .items-toolbar,
+  .other-branch-stock-page .toolbar-group {
+    align-items: stretch;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .other-branch-stock-page .filter-control,
+  .other-branch-stock-page .filter-select {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .other-branch-stock-page .table-header,
+  .other-branch-stock-page .table-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .other-branch-stock-page .table-header-actions,
+  .other-branch-stock-page .search-field {
+    width: 100%;
+  }
+}

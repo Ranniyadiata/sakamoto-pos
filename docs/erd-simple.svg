@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="670" viewBox="0 0 970 670">
+<style>.rx{fill:#eef2f7;stroke:#333;stroke-width:1.5;rx:4;ry:4}.tx{fill:white;font:bold 10px Arial;text-anchor:middle;dominant-baseline:central}.ln{fill:none;stroke:#555;stroke-width:1.5}</style>
+<rect width="970" height="670" fill="white"/>
+<path class="ln" d="M110,76L110,140"/>
+<path class="ln" d="M106,76L114,76"/>
+<path class="ln" d="M110,140L105,135M110,140L110,135M110,140L115,135M105,135L115,135"/>
+<path class="ln" d="M110,176L110,250"/>
+<path class="ln" d="M106,176L114,176"/>
+<path class="ln" d="M110,250L105,245M110,250L110,245M110,250L115,245M105,245L115,245"/>
+<path class="ln" d="M230,76L230,140"/>
+<path class="ln" d="M226,76L234,76"/>
+<path class="ln" d="M230,140L225,135M230,140L230,135M230,140L235,135M225,135L235,135"/>
+<path class="ln" d="M230,176L230,250"/>
+<path class="ln" d="M226,176L234,176"/>
+<path class="ln" d="M230,250L225,245M230,250L230,245M230,250L235,245M225,245L235,245"/>
+<path class="ln" d="M230,286L230,370"/>
+<path class="ln" d="M226,286L234,286"/>
+<path class="ln" d="M230,370L225,365M230,370L230,365M230,370L235,365M225,365L235,365"/>
+<path class="ln" d="M460,76L460,140"/>
+<path class="ln" d="M456,76L464,76"/>
+<path class="ln" d="M460,140L455,135M460,140L460,135M460,140L465,135M455,135L465,135"/>
+<path class="ln" d="M460,176L460,250"/>
+<path class="ln" d="M456,176L464,176"/>
+<path class="ln" d="M460,250L455,245M460,250L460,245M460,250L465,245M455,245L465,245"/>
+<path class="ln" d="M660,176L660,250"/>
+<path class="ln" d="M656,176L664,176"/>
+<path class="ln" d="M660,250L655,245M660,250L660,245M660,250L665,245M655,245L665,245"/>
+<path class="ln" d="M660,286L660,370"/>
+<path class="ln" d="M656,286L664,286"/>
+<path class="ln" d="M660,370L655,365M660,370L660,365M660,370L665,365M655,365L665,365"/>
+<path class="ln" d="M660,406L660,490"/>
+<path class="ln" d="M656,406L664,406"/>
+<path class="ln" d="M660,490L655,485M660,490L660,485M660,490L665,485M655,485L665,485"/>
+<path class="ln" d="M860,76L860,140"/>
+<path class="ln" d="M856,76L864,76"/>
+<path class="ln" d="M860,140L855,135M860,140L860,135M860,140L865,135M855,135L865,135"/>
+<path class="ln" d="M860,176L860,250"/>
+<path class="ln" d="M856,176L864,176"/>
+<path class="ln" d="M860,250L855,245M860,250L860,245M860,250L865,245M855,245L865,245"/>
+<path class="ln" d="M860,286L860,370"/>
+<path class="ln" d="M856,286L864,286"/>
+<path class="ln" d="M860,370L855,365M860,370L860,365M860,370L865,365M855,365L865,365"/>
+<path class="ln" d="M860,406L860,490"/>
+<path class="ln" d="M856,406L864,406"/>
+<path class="ln" d="M860,490L855,485M860,490L860,485M860,490L865,485M855,485L865,485"/>
+<path class="ln" d="M160,158L160,98L180,98L180,58"/>
+<path class="ln" d="M160,154L160,162"/>
+<path class="ln" d="M180,58L185,53M180,58L185,58M180,58L185,63M185,53L185,63"/>
+<path class="ln" d="M160,158L160,111L410,111L410,268"/>
+<path class="ln" d="M160,154L160,162"/>
+<path class="ln" d="M410,268L415,263M410,268L415,268M410,268L415,273M415,263L415,273"/>
+<path class="ln" d="M160,268L160,124L410,124L410,58"/>
+<path class="ln" d="M160,268L155,263M160,268L155,268M160,268L155,273M155,263L155,273"/>
+<path class="ln" d="M410,54L410,62"/>
+<path class="ln" d="M510,58L510,90L610,90L610,158"/>
+<path class="ln" d="M510,54L510,62"/>
+<path class="ln" d="M610,158L615,153M610,158L615,158M610,158L615,163M615,153L615,163"/>
+<path class="ln" d="M510,58L510,103L610,103L610,388"/>
+<path class="ln" d="M510,54L510,62"/>
+<path class="ln" d="M610,388L615,383M610,388L615,388M610,388L615,393M615,383L615,393"/>
+<path class="ln" d="M510,58L510,116L610,116L610,508"/>
+<path class="ln" d="M510,54L510,62"/>
+<path class="ln" d="M610,508L615,503M610,508L615,508M610,508L615,513M615,503L615,513"/>
+<path class="ln" d="M710,508L710,130L810,130L810,268"/>
+<path class="ln" d="M710,508L705,503M710,508L705,508M710,508L705,513M705,503L705,513"/>
+<path class="ln" d="M810,264L810,272"/>
+<path class="ln" d="M710,268L710,185L810,185L810,268"/>
+<path class="ln" d="M710,268L705,263M710,268L705,268M710,268L705,273M705,263L705,273"/>
+<path class="ln" d="M810,264L810,272"/>
+<path class="ln" d="M510,158L510,88L810,88L810,388"/>
+<path class="ln" d="M510,154L510,162"/>
+<path class="ln" d="M810,388L815,383M810,388L815,388M810,388L815,393M815,383L815,393"/>
+<path class="ln" d="M510,268L510,101L810,101L810,508"/>
+<path class="ln" d="M510,264L510,272"/>
+<path class="ln" d="M810,508L815,503M810,508L815,508M810,508L815,513M815,503L815,513"/>
+<rect class="rx" x="60" y="40" width="100" height="36" fill="#4A90D9"/>
+<text class="tx" x="110" y="58">roles</text>
+<rect class="rx" x="60" y="140" width="100" height="36" fill="#6AB04C"/>
+<text class="tx" x="110" y="158">users</text>
+<rect class="rx" x="60" y="250" width="100" height="36" fill="#F39C12"/>
+<text class="tx" x="110" y="268">user_stores</text>
+<rect class="rx" x="180" y="40" width="100" height="36" fill="#F39C12"/>
+<text class="tx" x="230" y="58">loyalty_accounts</text>
+<rect class="rx" x="180" y="140" width="100" height="36" fill="#2ECC71"/>
+<text class="tx" x="230" y="158">loyalty_ledger</text>
+<rect class="rx" x="180" y="250" width="100" height="36" fill="#2ECC71"/>
+<text class="tx" x="230" y="268">reward_claims</text>
+<rect class="rx" x="180" y="370" width="100" height="36" fill="#4A90D9"/>
+<text class="tx" x="230" y="388">redeem_items</text>
+<rect class="rx" x="410" y="40" width="100" height="36" fill="#8E44AD"/>
+<text class="tx" x="460" y="58">stores</text>
+<rect class="rx" x="410" y="140" width="100" height="36" fill="#F39C12"/>
+<text class="tx" x="460" y="158">purchase_orders</text>
+<rect class="rx" x="410" y="250" width="100" height="36" fill="#F39C12"/>
+<text class="tx" x="460" y="268">cashier_trans</text>
+<rect class="rx" x="610" y="140" width="100" height="36" fill="#F39C12"/>
+<text class="tx" x="660" y="158">transfer_orders</text>
+<rect class="rx" x="610" y="250" width="100" height="36" fill="#2ECC71"/>
+<text class="tx" x="660" y="268">transfer_items</text>
+<rect class="rx" x="610" y="370" width="100" height="36" fill="#4A90D9"/>
+<text class="tx" x="660" y="388">discounts</text>
+<rect class="rx" x="610" y="490" width="100" height="36" fill="#2ECC71"/>
+<text class="tx" x="660" y="508">store_inventory</text>
+<rect class="rx" x="810" y="40" width="100" height="36" fill="#4A90D9"/>
+<text class="tx" x="860" y="58">categories</text>
+<rect class="rx" x="810" y="140" width="100" height="36" fill="#4A90D9"/>
+<text class="tx" x="860" y="158">suppliers</text>
+<rect class="rx" x="810" y="250" width="100" height="36" fill="#EB5E28"/>
+<text class="tx" x="860" y="268">products</text>
+<rect class="rx" x="810" y="370" width="100" height="36" fill="#2ECC71"/>
+<text class="tx" x="860" y="388">purch_order_items</text>
+<rect class="rx" x="810" y="490" width="100" height="36" fill="#2ECC71"/>
+<text class="tx" x="860" y="508">transact_items</text>
+</svg>

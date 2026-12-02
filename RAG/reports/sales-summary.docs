@@ -1,0 +1,277 @@
+# Sales Summary Report — Page RAG Source
+
+## Purpose and scope
+
+This source describes the Sales Summary report only, including how to use it, what its figures mean, and which related POS pages/data sources connect to it. Do not use it to answer unrelated POS questions.
+
+The report is available to authorized owner and manager workspaces:
+
+- Owner page: `/views/owner/reports/sales-summary.html`
+- Manager page: `/views/manager/reports/Sales-summary.html`
+- Shared page behavior: `assets/js/sales-summary-report.js`
+- Browser API client: `assets/js/api.js` → `getSalesSummaryReport`
+- Owner and manager report API: `GET /api/owner/reports/sales-summary` or `GET /api/manager/reports/sales-summary`
+- Backend report calculation: `backend/services/salesSummaryReportService.js`
+- Shared transaction financial rules: `backend/services/reportCalculationService.js`
+
+The page returns report data only; it does not create, edit, refund, or delete sales transactions.
+
+## Assistant data flow and source of truth
+
+Follow this flow for every question:
+
+1. Determine the user's intent.
+2. For definitions, comparisons, features, and how-to questions, answer from this document. Do not query or include live report totals.
+3. For explicit current-value questions, use the authorized Sales Summary report service with the requested date period (or the page's selected date range when no period is stated). Use its returned totals as the only source of figures.
+4. Format the answer in English, name the date range and active filters for live figures, and never estimate or invent values.
+
+The RAG source is documentation, not a database or a source of live figures. The AI must not query the database directly. Live-value requests follow this server-side path: user question → intent detection → authorized Sales Summary report service/API → database → answer based on the returned report. Existing owner/manager and store-access permissions always apply; this assistant does not expand access.
+
+## Question intent and response rules
+
+Before answering, determine the user's intent. Always answer in English.
+
+### Definition and explanation questions
+
+Examples:
+
+- What is Gross Sales?
+- What is Net Sales?
+- What is Gross Profit?
+- What does Margin mean?
+- What does the Taxes column mean?
+- What is Cost of Goods?
+
+Response behavior:
+
+- Use the metric definitions and calculation rules documented in this source.
+- Explain the metric, calculation, column, or report concept.
+- Do not return live sales values unless the user explicitly requests a current amount, total, or report result.
+
+### Comparison questions
+
+Examples:
+
+- What is the difference between Gross Sales and Net Sales?
+- Gross Profit vs Net Sales
+- Refunds vs Discounts
+- Gross Sales vs Gross Profit
+
+Response behavior:
+
+- Explain the difference between the requested metrics.
+- Use only the documented metric definitions and report behavior.
+- Do not return live report values unless explicitly requested.
+
+### Feature questions
+
+Examples:
+
+- What can this report do?
+- What information does the report show?
+- What summary cards are available?
+- What chart types are available?
+- What filters are available?
+- What columns are displayed in the table?
+- Can I export this report?
+- Can I filter by cashier?
+- Can I filter by store?
+- How does pagination work?
+
+Response behavior:
+
+- Explain the Sales Summary page functionality using this source.
+- Do not include live report amounts unless explicitly requested.
+
+### How-to questions
+
+Examples:
+
+- How do I view a cashier's sales?
+- How do I export to Excel?
+- How do I export to PDF?
+- How do I filter by store?
+- How do I change the chart type?
+- How do I use a custom date range?
+- How do I use the time filter?
+
+Response behavior:
+
+- Provide step-by-step instructions using the documented page functionality.
+- Do not include live report values unless explicitly requested.
+
+### Current-value questions
+
+Examples:
+
+- What are today's sales?
+- What is Gross Profit this week?
+- Show Net Sales for last month.
+- How much did a cashier sell this week?
+- What are the Refunds for today?
+- What are the Gross Sales for this month?
+
+Response behavior:
+
+- Use only authorized live Sales Summary report data.
+- Apply a requested date period (such as last month) to the report query; otherwise use the currently selected date range. Supported date requests include today, yesterday, this/last week, this/last month, this/last quarter, this/last year, a rolling number of days/weeks/months, a named month/year, a named date, or an explicit date range.
+- Preserve the currently selected store, cashier, and time filters. Do not silently switch to a different store or cashier based only on a name in the question. If the requested cashier/store differs from the active filter, ask the user to select it in the authorized page filter first.
+- Include the date range and active store, cashier, and time filters used. If a filter is set to All Stores or All Cashiers, say that explicitly when useful.
+- Never estimate, infer, calculate, or invent values.
+- If the report returns no matching records, say that no matching records were found for those filters; do not imply that sales were zero outside the selected period or scope.
+- If the report service/database is unavailable, clearly say that live report data is unavailable. Do not substitute values from memory, conversation history, or this document.
+
+### Questions requiring other reports or pages
+
+Response behavior:
+
+- Answer only from the Sales Summary report and related information documented in this source.
+- Do not invent information from other reports.
+- If another report or page is required, explain that the information is not available from the current Sales Summary report and direct the user to the documented related page when applicable.
+
+### Response priority rules
+
+Priority order:
+
+1. User intent
+2. Live report data (only for current-value questions)
+3. Sales Summary documentation
+4. Related page guidance
+
+If a user asks for a definition, explanation, comparison, feature description, or how-to guidance, prioritize the documentation in this source over live report data.
+
+Only return live sales figures when the user explicitly asks for a sales amount, total, value, report result, current report metric, or report figure. Never include report totals when answering definition, comparison, feature, or how-to questions.
+
+## Action guide: answer questions about the page
+
+When a user asks how to use Sales Summary:
+
+1. Choose a quick date range (Today, Yesterday, This Week, Last Week, This Month, Last Month, Last 7 Days, or Last 30 Days), or enter a start and end date. A manual range must have both dates, and the start date must not be after the end date.
+2. Optionally select a store and/or cashier. The available choices are scoped to the signed-in user's access. Changing a filter reloads the report.
+3. Optionally choose **Custom Period** and set start/end hours; the default is **All Day**. The report applies the selected dates and hours to transaction timestamps.
+4. Read the summary cards for totals across the selected filters. Select a metric card to chart that metric.
+5. Use the chart type selector for Area, Line, or Bar. The chart interval is automatic: up to 31 selected days is daily, up to 180 days weekly, up to 730 days monthly, and longer ranges yearly.
+6. Review the daily table. Use **Displayed Fields** to hide/show columns, the pager and rows-per-page control (10, 25, 50, or 100) to navigate, and Export to download CSV/Excel or print to PDF.
+
+If report values fail to load or are marked unavailable, do not infer them from the chart or invent replacements. Explain that the report could not load and that the user should check filters and the server/database connection.
+
+## Asking for a cashier's sales
+
+The Sales Summary page has an **All Cashiers** filter (also labeled Employee Filter). To view one cashier's sales:
+
+1. Set the date range being asked about.
+2. Select the store if the cashier works across stores or the question names a branch.
+3. Select the cashier in the cashier filter.
+4. Read the filtered summary cards for the selected date/store/cashier; the table gives that cashier's daily metrics for the selected range.
+
+The backend applies the cashier filter to the transaction's `cashier_id`. The filter options list active users with the cashier role and are scoped to authorized/selected stores. The owner/manager role and branch access checks still apply; the UI or this document cannot grant access to another cashier's data.
+
+Important: this page aggregates the selected cashier's results by date. It does not show a transaction-by-transaction cashier ledger, rank cashiers, or compare cashiers.
+
+- For cashier performance/ranking, use **Sales by Cashier**: `/views/owner/reports/sales-by-employee.html` (listed as Sales by Cashier in owner navigation). The manager workspace also has a Sales by Employee report.
+- For individual receipts/refund records, use the authorized **Receipts & Refunds** page: `/views/owner/reports/receipts.html` or the corresponding manager report.
+- If the requested cashier is missing from the filter, first confirm the selected store and the signed-in user's branch access. The filter excludes inactive users and users without cashier role; do not assume the missing cashier had zero sales.
+
+## Filters and defaults
+
+- The page initially requests the last 7 days.
+- Quick ranges: Today, Yesterday, This Week, Last Week, This Month, Last Month, Last 7 Days, Last 30 Days.
+- Manual date range: start and end are required and start must be on/before end.
+- Time filter: All Day or Custom Period; custom choices are hours from 12 AM through 11 PM. The report supports overnight ranges.
+- Store filter: All Stores or an authorized store. Available stores are restricted to the signed-in user's store access.
+- Cashier filter: All Cashiers or one active cashier in the relevant authorized store scope.
+- Each filter change requests a new server report; the cards, chart, and table all reflect the same selected filters.
+- If a selected store is outside the user's allowed stores, the backend returns an empty report rather than expanding access.
+- The report API response is private and marked non-cacheable.
+
+## What the page displays
+
+### Summary cards
+
+- Gross Sales
+- Refunds
+- Discounts
+- Net Sales
+- Gross Profit
+
+Cards show totals for the selected filters. They do not show a previous-period comparison or a percentage change.
+
+### Chart
+
+The chart plots one of the five card metrics over the selected date range. Area, Line, and Bar are presentation styles; they do not change the calculation. The chart interval is selected automatically based on range length. Missing days/buckets are represented as zero in the continuous chart series.
+
+### Daily table
+
+The report returns daily rows, newest date first. The columns are:
+
+- Date
+- Gross Sales
+- Refunds
+- Discounts
+- Net Sales
+- Cost of Goods
+- Gross Profit
+- Margin
+- Taxes
+
+Displayed Fields changes visibility only; it does not remove a metric from the report or change calculations. Pagination and rows-per-page affect the visible table only.
+
+For current-value questions, the assistant uses the authorized live summary for the requested date range and active store, cashier, and time filters. Report the exact returned metric values and date range. If there are no matching records, report that clearly; never substitute sample, cached, or made-up figures. Definition, comparison, feature, and how-to answers must not include live totals.
+
+### Export
+
+- CSV exports the current report rows and report columns.
+- Excel exports an Excel-compatible `.xls` file containing the current report rows and columns.
+- PDF uses the browser print flow.
+- Apply the intended filters before exporting. A display-column toggle is not a data-security boundary.
+
+## Metric definitions and calculation rules
+
+- **Gross Sales:** sum of sale-line quantity multiplied by unit price before transaction discounts and refunds. Redemption lines contribute no sales.
+- **Refunds:** returned sale value, less the share of transaction discount attributable to the returned items.
+- **Discounts:** transaction-level discount allocated proportionally to each sale line by its share of transaction gross.
+- **Net Sales:** Gross Sales minus Refunds minus Discounts.
+- **Cost of Goods:** non-returned quantity multiplied by unit cost. Cost source precedence is transaction-item `unit_cost` when non-zero, then store inventory default purchase cost, store supplier cost, product default purchase cost, product cost, and finally zero.
+- **Gross Profit:** Net Sales minus Cost of Goods.
+- **Margin:** Gross Profit divided by Net Sales, multiplied by 100. It is zero when Net Sales is zero.
+- **Taxes:** tax calculated from net sales using the applicable VAT tax profile. Non-VAT, inactive, exempt, or zero-rate profiles return zero.
+- Monetary results are rounded to two decimal places by the shared report calculation rules.
+
+The summary aggregates the daily report rows. The daily chart series comes from the same calculations. This is operational POS reporting, not a separate accounting-ledger balance.
+
+## Included records and caveats
+
+- Included statuses: `Completed`, `Paid`, `Partially Refunded`, and `Refunded`.
+- Returned quantity is capped at the sold quantity for a line.
+- Refunds reduce sales; a refunded transaction is not automatically omitted.
+- Redemptions may have a reference price, but are excluded from sales and discounts.
+- Do not assume a universal 12% tax rate. Transaction tax-profile snapshots are used when present; configured tax information is a fallback. Branch-specific tax profiles may apply.
+- If a date/store/cashier combination returns no records, say that no matching report records were returned; do not claim that no sales ever occurred outside those filters.
+
+## Connected pages and data relationships
+
+These are related sources, not permission bypasses. The report's live API is the source for current totals; this document contains no current figures.
+
+| Related page/source | Relationship to Sales Summary | Use it when the user asks... |
+|---|---|---|
+| Owner Sales by Cashier `/views/owner/reports/sales-by-employee.html`; manager Sales by Employee report | Separate report for cashier/employee performance, unlike this page's cashier-filtered daily aggregates | for cashier ranking or performance comparison |
+| Owner Receipts & Refunds `/views/owner/reports/receipts.html`; manager receipts report | Receipt-level view of transactions/refunds underlying reported sales | for a particular receipt or transaction detail |
+| Owner/Manager Receipt & Tax Settings `/views/{owner|manager}/store/tax-information.html` | Tax configuration supplies fallback tax profiles; branch tax settings can affect report tax values | how tax settings affect the Taxes column |
+| Owner Employee page `/views/owner/employees/employess.html`; Manager Cashier List `/views/manager/cashier%20list/cashier.html` | Employee/cashier identity and active role are relevant to who appears in the cashier filter; these pages do not calculate this report | about cashier account/availability, not sales totals |
+| Sales transaction and transaction-item records | Direct underlying data for date, cashier, store, quantities, returns, prices, discounts, saved cost, and transaction status | about the meaning/source of a calculated figure |
+| Store inventory and product cost records | Fallback unit-cost sources when the transaction item has no non-zero saved unit cost | why Cost of Goods/Gross Profit depends on product cost data |
+
+Page relationship distinctions:
+
+- Owner and manager Sales Summary pages use the same shared report UI and report service, with the authenticated route and access scope appropriate to the user.
+- The Sales by Cashier, Receipts & Refunds, employee, tax-settings, inventory, and product pages are separate pages. Do not imply that changing a filter on one of them changes Sales Summary, or that Sales Summary itself links directly to their records.
+- A cashier name in the filter is not evidence that the cashier has sales in the selected range.
+
+## Live-data and safety rules for the chatbot
+
+- This file explains page behavior and metric meaning; it does not contain live sales totals, cashier names, store names, or receipts.
+- Answer current-value questions (for example, "How much did cashier Ana sell this week?") only from a fresh response from the authorized Sales Summary/report API with the requested date, store, and cashier filters applied.
+- If no authorized live API result is connected or available, say so plainly and guide the user to the Sales Summary page/filter steps above. Never estimate, invent, or reuse an old result.
+- Do not disclose another user's or branch's sales without the authenticated user's authorization.
+- For cashier ranking, receipt-level details, or tax setup workflows, direct the user to the corresponding related report/settings page above rather than claiming this page provides those details.
+- This knowledge source is restricted to the Sales Summary report and its directly related sources; it is not a general POS manual.

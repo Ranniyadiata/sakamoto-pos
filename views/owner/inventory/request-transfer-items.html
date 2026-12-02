@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <link rel="stylesheet" href="../../../assets/css/add-transfer-order.css?v=request-transfer-items-7">
+</head>
+<body>
+  <script>
+    window.location.replace("request-transfer-items-v3.html");
+  </script>
+  <div data-owner-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/request-transfer-items-page.js?v=request-transfer-items-7"></script>
+  <script>
+    (function () {
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (character) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+        });
+      }
+      function addBranchField() {
+        if (document.querySelector("[data-request-from-branch]")) return;
+        var grid = document.querySelector(".request-transfer-page .form-card[aria-label='Request Information'] .form-grid");
+        if (!grid) return;
+        var currentBranch = "";
+        var currentInput = document.querySelector("#requesting-branch");
+        if (currentInput) currentBranch = currentInput.value;
+        var branches = ["Main branch", "Second Branch", "Warehouse Branch"].filter(function (branch) {
+          return branch !== currentBranch;
+        });
+        grid.insertAdjacentHTML("beforeend", '<div class="field request-from-branch-field" data-request-from-branch-field><label for="request-from-branch">Where to Request Branch</label><select id="request-from-branch" data-request-from-branch><option value="">Select branch where to request</option>' + branches.map(function (branch) { return '<option value="' + escapeHtml(branch) + '">' + escapeHtml(branch) + '</option>'; }).join("") + '</select></div>');
+      }
+      [300, 900, 1800, 3200].forEach(function (delay) { window.setTimeout(addBranchField, delay); });
+    })();
+  </script>
+</body>
+</html>

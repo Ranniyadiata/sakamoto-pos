@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .items-page {
+      display: grid;
+      gap: 18px;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    .items-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .items-page,
+    .items-toolbar,
+    .items-toolbar .toolbar-group {
+      overflow: visible;
+    }
+
+    .items-toolbar,
+    .items-toolbar .toolbar-group {
+      position: relative;
+      z-index: 7000;
+    }
+
+    .items-page .filter-control.system-select-open {
+      z-index: 10000;
+    }
+
+    .items-page .system-select-menu {
+      z-index: 10001;
+      max-height: min(320px, calc(100vh - 160px));
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .items-toolbar .search-field {
+      margin-left: auto;
+    }
+
+    .items-toolbar > .add-item-button {
+      margin-left: auto;
+    }
+
+    .primary-button,
+    .tool-button,
+    .filter-control,
+    .search-field {
+      min-height: 42px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 13px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+      cursor: pointer;
+    }
+
+    .primary-button {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .tool-button:hover,
+    .filter-control:hover {
+      border-color: #b9c1ca;
+      background: #fafbfc;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .search-field {
+      cursor: text;
+      min-width: 280px;
+    }
+
+    .search-field svg,
+    .filter-control svg,
+    .tool-button svg {
+      color: #717680;
+    }
+
+    .search-field input {
+      width: 220px;
+      border: 0;
+      outline: 0;
+      font: inherit;
+      font-weight: 700;
+      background: transparent;
+    }
+
+    .filter-select {
+      border: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .table-panel {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05);
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .table-header {
+      min-height: 74px;
+      border-bottom: 1px solid #dde1e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 22px;
+      flex-wrap: wrap;
+    }
+
+    .table-title-group {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .table-header h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .table-count {
+      color: #717680;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .table-header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      min-width: 180px;
+      margin-left: auto;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 560px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      padding-bottom: 6px;
+    }
+
+    .table-wrap::-webkit-scrollbar {
+      height: 12px;
+    }
+
+    .table-wrap::-webkit-scrollbar-track {
+      background: #edf0f3;
+      border-radius: 999px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #aeb6bf;
+      border: 3px solid #edf0f3;
+      border-radius: 999px;
+    }
+
+    .items-table {
+      width: 100%;
+      min-width: 1060px;
+      border-collapse: collapse;
+    }
+
+    .items-table th,
+    .items-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 15px 18px;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .items-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #FFF1F3;
+      color: #4b5563;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .items-table td {
+      color: #111827;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .items-table tbody tr[data-product-row] {
+      cursor: pointer;
+    }
+
+    .items-table tbody tr[data-product-row]:hover td {
+      background: #FFF1F3;
+    }
+
+    .items-table tbody tr[data-product-row]:focus-visible td {
+      outline: 2px solid #9aa4b2;
+      outline-offset: -2px;
+      background: #FFF1F3;
+    }
+
+    .items-table th:nth-child(4),
+    .items-table th:nth-child(5),
+    .items-table th:nth-child(6),
+    .items-table th:nth-child(7),
+    .items-table th:nth-child(8),
+    .items-table th:nth-child(9),
+    .items-table td:nth-child(4),
+    .items-table td:nth-child(5),
+    .items-table td:nth-child(6),
+    .items-table td:nth-child(7),
+    .items-table td:nth-child(8),
+    .items-table td:nth-child(9) {
+      text-align: center;
+    }
+
+    .items-table th:first-child,
+    .items-table td:first-child {
+      width: 44px;
+      text-align: center;
+    }
+
+    .items-table input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #20242a;
+      cursor: pointer;
+    }
+
+    .item-name {
+      display: grid;
+      gap: 3px;
+    }
+
+    .item-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 260px;
+    }
+
+    .item-name strong {
+      color: #111827;
+      font-size: 0.94rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-name span {
+      color: #717680;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-pill.in-stock {
+      background: #e8f5ee;
+      color: #267348;
+    }
+
+    .status-pill.low-stock {
+      background: #fff7db;
+      color: #8a5b00;
+    }
+
+    .status-pill.out-stock {
+      background: #fde8e8;
+      color: #b42318;
+    }
+
+    .low-row td {
+      background: #fffbeb;
+    }
+
+    .out-row td {
+      background: #fff5f5;
+    }
+
+    .table-footer {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      flex-wrap: wrap;
+    }
+
+    .pager,
+    .table-settings {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #20242a;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .pager button {
+      width: 38px;
+      height: 36px;
+      border: 1px solid #d8dde3;
+      background: #ffffff;
+      border-radius: 6px;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.1rem;
+    }
+
+    .small-input,
+    .rows-select {
+      height: 34px;
+      border: 1px solid #d8dde3;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      padding: 0 9px;
+    }
+
+    .small-input {
+      width: 46px;
+      text-align: center;
+    }
+
+    .delete-item-button {
+      min-height: 38px;
+      border: 1px solid #efb9b9;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #b42318;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 16px;
+    }
+
+    .delete-selected-button[hidden] {
+      display: none;
+    }
+
+    .delete-item-button:hover {
+      background: #fde8e8;
+    }
+
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 24, 39, 0.34);
+      padding: 20px;
+    }
+
+    .confirm-modal-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-modal {
+      width: min(420px, 100%);
+      border: 1px solid #dde1e6;
+      border-radius: 7px;
+      background: #ffffff;
+      box-shadow: 0 14px 30px rgba(17, 24, 39, 0.16);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .confirm-modal h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .confirm-modal p {
+      margin: 0;
+      color: #5f6874;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .secondary-button {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 14px;
+    }
+
+    @media (max-width: 760px) {
+      .items-toolbar,
+      .table-header,
+      .table-footer {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .toolbar-group,
+      .primary-button,
+      .tool-button,
+      .filter-control,
+      .filter-select,
+      .search-field,
+      .search-field input {
+        width: 100%;
+      }
+
+      .table-header-actions {
+        width: 100%;
+        min-width: 0;
+        justify-content: flex-start;
+        margin-left: 0;
+      }
+
+      .delete-selected-button {
+        width: 100%;
+      }
+    }
+
+    .owner-page .items-page,
+    .manager-page .items-page {
+      gap: 12px !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    .owner-page .items-toolbar,
+    .manager-page .items-toolbar {
+      gap: 8px !important;
+      align-items: flex-start !important;
+    }
+
+    .owner-page .toolbar-group,
+    .manager-page .toolbar-group {
+      gap: 8px !important;
+    }
+
+    .owner-page .primary-button,
+    .owner-page .tool-button,
+    .owner-page .filter-control,
+    .owner-page .search-field,
+    .owner-page .secondary-button,
+    .owner-page .delete-item-button,
+    .manager-page .primary-button,
+    .manager-page .tool-button,
+    .manager-page .filter-control,
+    .manager-page .search-field,
+    .manager-page .secondary-button,
+    .manager-page .delete-item-button {
+      min-height: 34px !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      padding: 0 10px !important;
+      font-size: 0.86rem !important;
+      font-weight: 600 !important;
+      transition: none !important;
+    }
+
+    .owner-page .primary-button,
+    .manager-page .primary-button {
+      background: #333333 !important;
+      border-color: #333333 !important;
+    }
+
+    .owner-page .tool-button,
+    .owner-page .filter-control,
+    .owner-page .search-field,
+    .owner-page .secondary-button,
+    .manager-page .tool-button,
+    .manager-page .filter-control,
+    .manager-page .search-field,
+    .manager-page .secondary-button {
+      background: #f5f5f5 !important;
+      border: 1px solid #bbbbbb !important;
+      color: #222222 !important;
+    }
+
+    .owner-page .delete-item-button,
+    .manager-page .delete-item-button {
+      background: #ffffff !important;
+      border: 1px solid #cc9999 !important;
+      color: #9b1c1c !important;
+    }
+
+    .owner-page .search-field,
+    .manager-page .search-field {
+      min-width: 220px !important;
+      margin-left: auto !important;
+    }
+
+    .owner-page .search-field input,
+    .manager-page .search-field input,
+    .owner-page .filter-select,
+    .manager-page .filter-select {
+      font-weight: 400 !important;
+      font-size: 0.88rem !important;
+      color: #222222 !important;
+    }
+
+    .owner-page .table-panel,
+    .manager-page .table-panel,
+    .owner-page .confirm-modal,
+    .manager-page .confirm-modal {
+      border: 1px solid #cccccc !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .table-header,
+    .manager-page .table-header {
+      min-height: 0 !important;
+      padding: 10px 12px !important;
+      border-bottom: 1px solid #dddddd !important;
+    }
+
+    .owner-page .table-header h1,
+    .manager-page .table-header h1 {
+      color: #222222 !important;
+      font-size: 0.98rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .table-count,
+    .manager-page .table-count {
+      font-size: 0.82rem !important;
+      font-weight: 400 !important;
+      color: #555555 !important;
+    }
+
+    .owner-page .table-wrap,
+    .manager-page .table-wrap {
+      max-height: 560px !important;
+      padding-bottom: 0 !important;
+      scrollbar-width: auto !important;
+    }
+
+    .owner-page .items-table,
+    .manager-page .items-table {
+      min-width: 980px !important;
+    }
+
+    .owner-page .items-table th:nth-child(4),
+    .owner-page .items-table td:nth-child(4),
+    .owner-page .items-table th:nth-child(5),
+    .owner-page .items-table td:nth-child(5),
+    .owner-page .items-table th:nth-child(6),
+    .owner-page .items-table td:nth-child(6),
+    .owner-page .items-table th:nth-child(7),
+    .owner-page .items-table td:nth-child(7),
+    .owner-page .items-table th:nth-child(8),
+    .owner-page .items-table td:nth-child(8),
+    .owner-page .items-table th:nth-child(9),
+    .owner-page .items-table td:nth-child(9) {
+      text-align: center !important;
+    }
+
+    .owner-page .items-table th,
+    .owner-page .items-table td,
+    .manager-page .items-table th,
+    .manager-page .items-table td {
+      padding: 10px 12px !important;
+      border-bottom: 1px solid #dddddd !important;
+      font-size: 0.86rem !important;
+      font-weight: 400 !important;
+      color: #222222 !important;
+    }
+
+    .owner-page .items-table th,
+    .manager-page .items-table th {
+      background: #eeeeee !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .item-name-row,
+    .manager-page .item-name-row {
+      min-width: 220px !important;
+    }
+
+    .owner-page .item-name strong,
+    .manager-page .item-name strong {
+      font-size: 0.9rem !important;
+      font-weight: 600 !important;
+    }
+
+    .owner-page .item-name span,
+    .manager-page .item-name span {
+      font-size: 0.76rem !important;
+      font-weight: 400 !important;
+      color: #666666 !important;
+    }
+
+    .owner-page .status-pill,
+    .manager-page .status-pill {
+      min-height: 22px !important;
+      border-radius: 2px !important;
+      padding: 0 7px !important;
+      font-size: 0.76rem !important;
+      font-weight: 600 !important;
+    }
+
+    .owner-page .table-footer,
+    .manager-page .table-footer {
+      min-height: 0 !important;
+      padding: 10px 12px !important;
+      gap: 10px !important;
+      border-top: 0 !important;
+    }
+
+    .owner-page .pager,
+    .owner-page .table-settings,
+    .manager-page .pager,
+    .manager-page .table-settings {
+      font-size: 0.84rem !important;
+      font-weight: 400 !important;
+      gap: 8px !important;
+    }
+
+    .owner-page .pager button,
+    .manager-page .pager button,
+    .owner-page .small-input,
+    .owner-page .rows-select,
+    .manager-page .small-input,
+    .manager-page .rows-select {
+      border-radius: 6px !important;
+      border: 1px solid #d8dde3 !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .items-page .filter-control,
+    .manager-page .items-page .filter-control {
+      min-height: 38px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 9px !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .items-page .tool-button,
+    .manager-page .items-page .tool-button {
+      min-height: 38px !important;
+      height: 38px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 9px !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .items-page .tool-button:hover,
+    .manager-page .items-page .tool-button:hover {
+      border-color: #c9d0d8 !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .items-page .tool-button svg,
+    .manager-page .items-page .tool-button svg,
+    .owner-page .items-page .filter-control svg,
+    .manager-page .items-page .filter-control svg {
+      width: 18px !important;
+      height: 18px !important;
+      color: #667085 !important;
+      flex: 0 0 auto !important;
+    }
+
+    .owner-page .items-page .filter-select,
+    .manager-page .items-page .filter-select {
+      border: 0 !important;
+      background: transparent !important;
+      color: #20242a !important;
+      cursor: pointer !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      outline: 0 !important;
+    }
+
+    .owner-page .items-page .filter-control:hover,
+    .manager-page .items-page .filter-control:hover {
+      border-color: #c9d0d8 !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .items-page .toolbar-group .filter-control.system-select-control,
+    .manager-page .items-page .toolbar-group .filter-control.system-select-control {
+      flex: 0 0 auto !important;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .owner-page .items-page .rows-select,
+    .manager-page .items-page .rows-select {
+      min-height: 38px !important;
+      height: 38px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+      cursor: pointer !important;
+      box-shadow: none !important;
+    }
+
+    @media (max-width: 1180px) {
+      .owner-page .items-table,
+      .manager-page .items-table {
+        min-width: 900px !important;
+      }
+
+      .owner-page .items-toolbar .search-field,
+      .manager-page .items-toolbar .search-field,
+      .owner-page .items-toolbar > .add-item-button,
+      .manager-page .items-toolbar > .add-item-button {
+        margin-left: 0 !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .owner-page .items-toolbar,
+      .manager-page .items-toolbar {
+        flex-direction: column !important;
+      }
+
+      .owner-page .toolbar-group,
+      .manager-page .toolbar-group,
+      .owner-page .search-field,
+      .manager-page .search-field {
+        width: 100% !important;
+      }
+
+      .owner-page .filter-control,
+      .manager-page .filter-control {
+        flex: 1 1 220px !important;
+      }
+    }
+
+    @media (min-width: 761px) and (max-width: 900px) {
+      .owner-layout > .owner-main > .owner-page:has(.items-page),
+      .manager-layout > .manager-main > .manager-page:has(.items-page),
+      .owner-layout.owner-layout > .owner-main > .owner-page.owner-page:has(.items-page),
+      .manager-layout.manager-layout > .manager-main > .manager-page.manager-page:has(.items-page) {
+        display: block !important;
+        align-content: flex-start !important;
+        justify-content: flex-start !important;
+        padding-top: 0 !important;
+      }
+
+      .owner-layout.owner-layout > .owner-main.owner-main > .owner-top-header.owner-top-header,
+      .manager-layout.manager-layout > .manager-main.manager-main > .manager-top-header.manager-top-header {
+        align-items: center !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        display: flex !important;
+        gap: 8px !important;
+        height: 60px !important;
+        min-height: 60px !important;
+        overflow: visible !important;
+        padding: 8px 14px !important;
+        pointer-events: auto !important;
+        position: relative !important;
+        top: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        z-index: 17000 !important;
+      }
+
+      .owner-layout.owner-layout > .owner-main.owner-main > .owner-top-header.owner-top-header .owner-menu-button,
+      .owner-layout.owner-layout > .owner-main.owner-main > .owner-top-header.owner-top-header .owner-notification-button,
+      .owner-layout.owner-layout > .owner-main.owner-main > .owner-top-header.owner-top-header .owner-profile-trigger,
+      .manager-layout.manager-layout > .manager-main.manager-main > .manager-top-header.manager-top-header .manager-menu-button,
+      .manager-layout.manager-layout > .manager-main.manager-main > .manager-top-header.manager-top-header .manager-notification-button,
+      .manager-layout.manager-layout > .manager-main.manager-main > .manager-top-header.manager-top-header .manager-profile-trigger {
+        flex: 0 0 44px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        min-width: 44px !important;
+        width: 44px !important;
+      }
+
+      .owner-page .items-page,
+      .manager-page .items-page {
+        align-content: flex-start !important;
+        justify-content: flex-start !important;
+        gap: 14px !important;
+        margin-top: 0 !important;
+      }
+
+      .owner-page .items-toolbar,
+      .manager-page .items-toolbar {
+        align-items: flex-start !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .toolbar-group,
+      .manager-page .toolbar-group {
+        align-items: center !important;
+        display: flex !important;
+        flex: 1 1 100% !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+        order: 2 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .filter-control,
+      .manager-page .filter-control {
+        flex: 0 0 auto !important;
+        width: auto !important;
+      }
+
+      .owner-page .items-toolbar .tool-button,
+      .manager-page .items-toolbar .tool-button {
+        flex: 0 0 auto !important;
+      }
+
+      .owner-page .search-field,
+      .manager-page .search-field {
+        flex: 1 1 240px !important;
+        min-width: min(240px, 100%) !important;
+        width: auto !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .owner-page,
+      .manager-page {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
+
+      .owner-page .toolbar-group,
+      .manager-page .toolbar-group,
+      .owner-page .table-header,
+      .manager-page .table-header,
+      .owner-page .table-footer,
+      .manager-page .table-footer,
+      .owner-page .confirm-actions,
+      .manager-page .confirm-actions {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .owner-page .primary-button,
+      .owner-page .tool-button,
+      .owner-page .filter-control,
+      .owner-page .filter-select,
+      .owner-page .search-field,
+      .owner-page .search-field input,
+      .owner-page .delete-selected-button,
+      .owner-page .secondary-button,
+      .owner-page .confirm-delete-button,
+      .manager-page .primary-button,
+      .manager-page .tool-button,
+      .manager-page .filter-control,
+      .manager-page .filter-select,
+      .manager-page .search-field,
+      .manager-page .search-field input,
+      .manager-page .delete-selected-button,
+      .manager-page .secondary-button,
+      .manager-page .confirm-delete-button {
+        width: 100% !important;
+      }
+
+      .owner-page .table-wrap,
+      .manager-page .table-wrap {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+
+      .owner-page .items-table,
+      .owner-page .items-table thead,
+      .owner-page .items-table tbody,
+      .owner-page .items-table tr,
+      .owner-page .items-table td,
+      .manager-page .items-table,
+      .manager-page .items-table thead,
+      .manager-page .items-table tbody,
+      .manager-page .items-table tr,
+      .manager-page .items-table td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      .owner-page .items-table thead,
+      .manager-page .items-table thead {
+        display: none !important;
+      }
+
+      .owner-page .items-table tr,
+      .manager-page .items-table tr {
+        border-bottom: 1px solid #cccccc !important;
+        padding: 8px 0 !important;
+      }
+
+      .owner-page .items-table td,
+      .manager-page .items-table td {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        padding: 7px 10px !important;
+        white-space: normal !important;
+        text-align: right !important;
+      }
+
+      .owner-page .items-table td::before,
+      .manager-page .items-table td::before {
+        content: attr(data-label);
+        flex: 0 0 38%;
+        color: #555555;
+        font-weight: 600;
+        text-align: left;
+      }
+
+      .owner-page .items-table td:first-child,
+      .manager-page .items-table td:first-child {
+        justify-content: flex-start !important;
+        text-align: left !important;
+      }
+
+      .owner-page .items-table td:first-child::before,
+      .manager-page .items-table td:first-child::before,
+      .owner-page .items-table .empty-row td::before,
+      .manager-page .items-table .empty-row td::before {
+        content: "";
+        display: none;
+      }
+
+      .owner-page .item-name-row,
+      .manager-page .item-name-row {
+        min-width: 0 !important;
+        justify-content: flex-end !important;
+      }
+
+      .owner-page .confirm-modal-backdrop,
+      .manager-page .confirm-modal-backdrop {
+        align-items: flex-start !important;
+        padding: 12px !important;
+      }
+
+      .owner-page .confirm-modal,
+      .manager-page .confirm-modal {
+        margin-top: 24px !important;
+      }
+    }
+
+    @media (min-width: 641px) {
+      .owner-page .items-page .toolbar-group .filter-control.system-select-control,
+      .manager-page .items-page .toolbar-group .filter-control.system-select-control {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+      }
+    }
+
+    /* Keep the toolbar host on one row while allowing its filters to wrap
+       within the available space at common laptop widths. */
+    @media (min-width: 1025px) and (max-width: 1536px) {
+      .owner-page .items-toolbar.owner-profile-toolbar-host {
+        flex-flow: row nowrap !important;
+        align-items: center !important;
+      }
+
+      .owner-page .items-toolbar.owner-profile-toolbar-host > .toolbar-group {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        flex-wrap: wrap !important;
+      }
+
+      .owner-page .items-toolbar.owner-profile-toolbar-host > .owner-notification-shell,
+      .owner-page .items-toolbar.owner-profile-toolbar-host > .owner-user-card {
+        flex: 0 0 auto !important;
+        align-self: center !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/item-list-reference.css?v=items-scroll-layout-41">
+  <style>
+    .owner-page .items-page .item-name-row.has-variants {
+      justify-content: flex-start !important;
+      gap: 7px !important;
+    }
+
+    .owner-page .items-page .variant-toggle {
+      display: inline-flex !important;
+      flex: 0 0 18px !important;
+      width: 18px !important;
+      height: 18px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      color: #717680 !important;
+      cursor: pointer;
+    }
+
+    .owner-page .items-page .variant-toggle::before {
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      content: "";
+      transform: rotate(-45deg);
+    }
+
+    .owner-page .items-page .variant-toggle[aria-expanded="true"]::before {
+      transform: rotate(45deg);
+    }
+
+    .owner-page .items-page .variant-toggle:focus-visible {
+      outline: 2px solid #9aa4b2;
+      outline-offset: 1px;
+    }
+
+    .owner-page .items-page .variant-detail-row[hidden] {
+      display: none !important;
+    }
+
+    .owner-page .items-page .variant-detail-name {
+      padding-left: 26px;
+    }
+
+    @media (max-width: 760px) {
+      .owner-page .items-page .item-name-row.has-variants {
+        justify-content: flex-end !important;
+      }
+
+      .owner-page .items-page .variant-detail-selector-cell,
+      .owner-page .items-page .variant-detail-empty-cell {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script>
+    function ensureOwnerWorkspace() {
+      if (document.querySelector(".owner-page") || !window.SakamotoRoleWorkspace) return;
+      const productIcon = '<svg viewBox="0 0 24 24"><path d="M20 7 12 3 4 7l8 4 8-4z"></path><path d="M4 7v10l8 4 8-4V7"></path><path d="M12 11v10"></path></svg>';
+      const inventoryIcon = '<svg viewBox="0 0 24 24"><path d="M3 7h18"></path><path d="M5 7l1 13h12l1-13"></path><path d="M9 7V4h6v3"></path><path d="M9 12h6"></path></svg>';
+      let user = {};
+      try {
+        user = JSON.parse(window.localStorage.getItem("sakamotoUser") || window.sessionStorage.getItem("sakamotoUser") || "null") || {};
+      } catch (error) {
+        user = {};
+      }
+      const hasAllBranchAccess = [
+        user.availableAllStores,
+        user.available_all_branches,
+        user.allBranchAccess,
+        user.all_branch_access
+      ].some(function (grant) {
+        return grant === true || grant === 1 ||
+          String(grant || "").toLowerCase() === "true" || String(grant || "") === "1";
+      });
+      window.SakamotoRoleWorkspace.init({
+        role: "owner",
+        prefix: "owner",
+        titleFallback: "Owner",
+        brandHref: "reports/sales-summary.html",
+        brandSubtitle: "Owner Workspace",
+        clearSeedData: true,
+        storeFilterPages: ["product/item-redeem-selection.html"],
+        navItems: [
+          {
+            label: "Product",
+            icon: productIcon,
+            children: [
+              ["Item List", "product/item-list.html"],
+              ...(!hasAllBranchAccess ? [["Other Branch Stock", "product/other-branch-stock.html"]] : []),
+              ["Categories", "product/categories.html"],
+              ["Discounts", "product/discount.html"],
+              ["Item Redeem Selection", "product/item-redeem-selection.html"]
+            ]
+          },
+          {
+            label: "Inventory Management",
+            icon: inventoryIcon,
+            children: [
+              ["Purchase Orders", "inventory/purchase-orders.html"],
+              ["Transfer Items", "inventory/transfer-items.html"],
+              ["Stock Adjustments", "inventory/stock-adjustments.html"],
+              ["Inventory Counts", "inventory/inventory-counts.html"],
+              ["Suppliers", "inventory/suppliers.html"],
+              ["Inventory History", "inventory/inventory-history.html"],
+              ["Inventory Valuation", "inventory/inventory-valuation.html"],
+              ["Inventory Alerts", "inventory/inventory-alerts.html"]
+            ]
+          }
+        ],
+        activePathAliases: {
+          "product/item-list.html": ["product/add-items/add-items.html"],
+          "product/categories.html": ["product/add-items/add-categories.html"],
+          "product/discount.html": ["product/add-items/add-discount.html"]
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        window.setTimeout(ensureOwnerWorkspace, 0);
+      });
+    } else {
+      window.setTimeout(ensureOwnerWorkspace, 0);
+    }
+  </script>
+  <script src="../../../assets/js/api.js"></script>
+  <script src="../../../assets/js/product-list-stock-filter.js?v=sellable-stock-4"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+      page.dataset.databaseConnected = "products";
+
+      page.innerHTML = `
+        <section class="items-page" aria-label="Item list">
+          <div class="items-toolbar">
+            <div class="toolbar-group">
+              <button class="tool-button import-button" type="button">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 8 5-5 5 5"></path><path d="M5 21h14"></path></svg>
+                Import
+              </button>
+              <input class="import-file-input" type="file" accept=".csv,.json" hidden>
+              <button class="tool-button export-button" type="button">
+                <svg viewBox="0 0 24 24"><path d="M12 21V9"></path><path d="m7 16 5 5 5-5"></path><path d="M5 3h14"></path></svg>
+                Export
+              </button>
+              <label class="filter-control" for="store-filter" hidden aria-hidden="true" style="display: none !important;">
+                <svg viewBox="0 0 24 24"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+                <select class="filter-select" id="store-filter" data-page-managed-store-filter="true" data-keep-single-store-filter="true"></select>
+              </label>
+              <label class="filter-control" for="category-filter">
+                <svg viewBox="0 0 24 24"><path d="M20 7 12 3 4 7l8 4 8-4z"></path><path d="M4 7v10l8 4 8-4V7"></path></svg>
+                <select class="filter-select" id="category-filter">
+                  <option>All categories</option>
+                </select>
+              </label>
+              <label class="filter-control" for="stock-filter">
+                <svg viewBox="0 0 24 24"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+                <select class="filter-select" id="stock-filter">
+                  <option>All Statuses</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <section class="table-panel" aria-label="Exportable item table">
+            <div class="table-header">
+              <div class="table-title-group">
+                <h1>Items</h1>
+                <div class="table-count" data-item-count>0 items</div>
+              </div>
+              <div class="table-header-actions">
+                <label class="search-field" for="item-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="item-search" type="search" placeholder="Search items">
+                </label>
+                <button class="primary-button add-item-button" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+                  Add Item
+                </button>
+                <button class="delete-item-button delete-selected-button" type="button" hidden>Delete</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="items-table">
+                <colgroup>
+                  <col class="item-select-column">
+                  <col class="item-name-column">
+                  <col class="item-stock-column">
+                  <col class="item-store-column">
+                  <col class="item-category-column">
+                  <col class="item-expiration-column">
+                  <col class="item-price-column">
+                  <col class="item-cost-column">
+                  <col class="item-margin-column">
+                  <col class="item-status-column">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th><input class="select-all" type="checkbox" aria-label="Select all items"></th>
+                    <th>Item Name</th>
+                    <th><span class="stock-quantity-heading"><span>Salable Stock</span></span></th>
+                    <th>Branch</th>
+                    <th>Category</th>
+                    <th>Exp. Date</th>
+                    <th>Price</th>
+                    <th title="Shows the latest purchase cost, or the available item cost if no purchase has been recorded">Cost</th>
+                    <th>Margin</th>
+                    <th>Stock Status</th>
+                  </tr>
+                </thead>
+                <tbody><tr class="empty-row"><td colspan="99"><strong>No records yet</strong></td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button class="previous-page" type="button" aria-label="Previous page">Previous</button>
+                <button class="next-page" type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input" type="text" value="1" aria-label="Current page">
+                <span data-total-pages>of 1</span>
+              </div>
+              <div class="table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option><option>100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <div class="confirm-modal-backdrop" data-delete-modal aria-hidden="true" hidden>
+            <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+              <h2 id="delete-title">Delete item</h2>
+              <p data-delete-message>Are you sure you want to delete this item?</p>
+              <div class="confirm-actions">
+                <button class="secondary-button cancel-delete-button" type="button">Cancel</button>
+                <button class="delete-item-button confirm-delete-button" type="button">Delete</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      `;
+
+      const selectAll = page.querySelector(".select-all");
+      const rowsBody = page.querySelector(".items-table tbody");
+      const countTarget = page.querySelector("[data-item-count]");
+      const deleteSelectedButton = page.querySelector(".delete-selected-button");
+      const deleteModal = page.querySelector("[data-delete-modal]");
+      const deleteMessage = page.querySelector("[data-delete-message]");
+      const cancelDeleteButton = page.querySelector(".cancel-delete-button");
+      const confirmDeleteButton = page.querySelector(".confirm-delete-button");
+      let itemChecks = page.querySelectorAll('tbody input[type="checkbox"]');
+      let pendingDeleteIds = [];
+      const searchInput = page.querySelector("#item-search");
+      const exportButton = page.querySelector(".export-button");
+      const importButton = page.querySelector(".import-button");
+      const importFileInput = page.querySelector(".import-file-input");
+      const addItemButton = page.querySelector(".add-item-button");
+      const storeFilter = page.querySelector("#store-filter");
+      const categoryFilter = page.querySelector("#category-filter");
+      const stockFilter = page.querySelector("#stock-filter");
+      const rowsSelect = page.querySelector(".rows-select");
+      const pageInput = page.querySelector(".small-input");
+      const totalPagesLabel = page.querySelector("[data-total-pages]");
+      const previousPageButton = page.querySelector(".previous-page");
+      const nextPageButton = page.querySelector(".next-page");
+      let allProducts = [];
+      let allStores = [];
+      let batchExpiryByBranch = new Map();
+      let variantBatchValues = new Map();
+      let batchExpiryLoadError = null;
+      let filteredProducts = [];
+      let rows = Array.from(page.querySelectorAll(".items-table tbody tr"));
+      let currentPage = 1;
+      let normalizingBranchFilter = false;
+      let hasPopulatedBranchFilter = false;
+
+      addItemButton.addEventListener("click", function () {
+        window.location.href = "add-items/add-items.html";
+      });
+
+      selectAll.addEventListener("change", function () {
+        itemChecks.forEach(function (checkbox) {
+          checkbox.checked = selectAll.checked;
+        });
+        updateDeleteSelectedButton();
+      });
+
+      searchInput.addEventListener("input", function () {
+        currentPage = 1;
+        applyFilters();
+      });
+
+      [storeFilter, categoryFilter, stockFilter].forEach(function (filter) {
+        filter.addEventListener("change", function () {
+          currentPage = 1;
+          applyFilters();
+          resizeFilterControls();
+        });
+      });
+
+      rowsSelect.addEventListener("change", function () {
+        currentPage = 1;
+        renderProducts(filteredProducts);
+      });
+
+      previousPageButton.addEventListener("click", function () {
+        if (currentPage <= 1) return;
+        currentPage -= 1;
+        renderProducts(filteredProducts);
+      });
+
+      nextPageButton.addEventListener("click", function () {
+        const totalPages = getTotalPages(filteredProducts.length);
+        if (currentPage >= totalPages) return;
+        currentPage += 1;
+        renderProducts(filteredProducts);
+      });
+
+      pageInput.addEventListener("change", function () {
+        const totalPages = getTotalPages(filteredProducts.length);
+        currentPage = Math.min(Math.max(Number(pageInput.value) || 1, 1), totalPages);
+        renderProducts(filteredProducts);
+      });
+
+      function tableData() {
+        return {
+          headers: ["Item Name", "Salable Stock", "Branch", "Category", "Exp. Date", "Price", "Cost", "Margin", "Stock Status"],
+          rows: filteredProducts.map(function (product) {
+            const status = stockStatus(product);
+            const stock = displayStock(product);
+
+            return [
+                  productNameText(product),
+                  product.trackStock && stock !== null ? String(stock) : "-",
+              branchBranchText(product),
+              product.category || "No category",
+              branchValueText(product, branchExpiryText),
+              branchValueText(product, function (stock, entry, variant) { return formatMoney(branchPrice(stock, entry, variant)); }),
+              branchValueText(product, function (stock, entry, variant) { return formatMoney(branchCost(stock, entry, variant)); }),
+              branchValueText(product, function (stock, entry, variant) { return formatMoney(branchMargin(stock, entry, variant)); }),
+              status.displayLabel || status.label
+            ];
+          })
+        };
+      }
+
+      function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      exportButton.addEventListener("click", function () {
+        const data = tableData();
+        const lines = [data.headers].concat(data.rows).map(function (row) {
+          return row.map(function (value) {
+            return '"' + value.replace(/"/g, '""') + '"';
+          }).join(",");
+        });
+        downloadFile("item-list.csv", lines.join("\n"), "text/csv;charset=utf-8");
+      });
+
+      importButton.addEventListener("click", function () {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", importProducts);
+
+      deleteSelectedButton.addEventListener("click", openDeleteModal);
+      cancelDeleteButton.addEventListener("click", closeDeleteModal);
+      confirmDeleteButton.addEventListener("click", deleteSelectedProducts);
+      deleteModal.addEventListener("click", function (event) {
+        if (event.target === deleteModal) closeDeleteModal();
+      });
+
+      loadProducts();
+      bindInventoryRefresh(loadProducts);
+
+      async function loadProducts() {
+        rowsBody.innerHTML = '<tr class="empty-row"><td colspan="10"><strong>Loading items...</strong></td></tr>';
+
+        try {
+          const result = await Promise.all([
+            window.SakamotoApi.getProducts(),
+            window.SakamotoApi.getStores()
+          ]);
+          allProducts = result[0].products || [];
+          allStores = result[1].stores || [];
+          try {
+            const batchResult = await window.SakamotoApi.getInventoryBatches();
+            const batches = batchResult.batches || [];
+            batchExpiryByBranch = window.SakamotoProductListStock.indexBatchExpiries(batches);
+            variantBatchValues = window.SakamotoProductListStock.indexVariantBatchValues(batches);
+            batchExpiryLoadError = null;
+          } catch (error) {
+            batchExpiryByBranch = new Map();
+            variantBatchValues = new Map();
+            batchExpiryLoadError = error;
+            console.error("[item-list] Unable to load branch batch expiry dates.", error);
+          }
+          populateFilters(allProducts);
+          applyFilters();
+        } catch (error) {
+          rowsBody.innerHTML = '<tr class="empty-row"><td colspan="10"><strong>' + escapeHtml(error.message) + '</strong></td></tr>';
+        }
+      }
+
+      function bindInventoryRefresh(refresh) {
+        window.addEventListener("sakamoto:inventory-updated", function () {
+          refresh();
+        });
+        window.addEventListener("storage", function (event) {
+          if (event.key === "sakamotoInventoryUpdatedAt") refresh();
+        });
+      }
+
+      function renderProducts(products) {
+        filteredProducts = products;
+        countTarget.textContent = products.length + " item" + (products.length === 1 ? "" : "s");
+        const totalPages = getTotalPages(products.length);
+        currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+        updatePaginationControls(totalPages);
+
+        if (!products.length) {
+          rowsBody.innerHTML = '<tr class="empty-row"><td colspan="10"><strong>No matching items</strong></td></tr>';
+          rows = Array.from(rowsBody.querySelectorAll("tr"));
+          itemChecks = rowsBody.querySelectorAll('input[type="checkbox"]');
+          updateDeleteSelectedButton();
+          return;
+        }
+
+        const perPage = Number(rowsSelect.value) || 10;
+        const startIndex = (currentPage - 1) * perPage;
+        const pageProducts = products.slice(startIndex, startIndex + perPage);
+
+        rowsBody.innerHTML = pageProducts.map(function (product) {
+          const status = stockStatus(product);
+          const variants = displayedProductVariants(product);
+          const variantCountMarkup = itemVariantCountMarkup(product);
+
+          return `
+            <tr class="${status.rowClass}" data-product-row data-product-id="${product.id}" tabindex="0" aria-label="Edit ${escapeHtml(product.name)}">
+              <td data-label=""><input type="checkbox" data-product-check="${product.id}" aria-label="Select ${escapeHtml(product.name)}"></td>
+              <td data-label="Item Name">
+                <div class="item-name">
+                  <div class="item-name-row${variants.length ? " has-variants" : ""}">
+                    <strong>${escapeHtml(product.name)}</strong>
+                    ${variants.length ? `<button type="button" class="variant-toggle" data-variant-toggle aria-expanded="false" aria-label="Expand variants for ${escapeHtml(product.name)}"></button>` : ""}
+                  </div>
+                  ${variantCountMarkup}
+                  <span>${escapeHtml(product.barcode || product.productCode || "")}</span>
+                </div>
+              </td>
+              <td data-label="Salable Stock">${variantParentStockMarkup(product)}</td>
+              <td data-label="Branch">${branchBranchMarkup(product)}</td>
+              <td data-label="Category">${escapeHtml(product.category || "No category")}</td>
+              <td class="item-branch-value-cell" data-label="Exp. Date">${productBranchValueMarkup(product, branchExpiryMarkup)}</td>
+              <td class="item-branch-value-cell" data-label="Price">${productBranchValueMarkup(product, function (stock, entry, variant) { return formatMoneyMarkup(branchPrice(stock, entry, variant)); })}</td>
+              <td class="item-branch-value-cell" data-label="Cost">${productBranchValueMarkup(product, function (stock, entry, variant) { return formatMoneyMarkup(branchCost(stock, entry, variant)); })}</td>
+              <td class="item-branch-value-cell" data-label="Margin">${productBranchValueMarkup(product, branchMarginMarkup)}</td>
+              <td data-label="Stock Status">${branchStockStatusMarkup(product, status)}</td>
+            </tr>
+            ${variantDetailRowsMarkup(product)}
+          `;
+        }).join("");
+
+        alignBranchStatusBadges();
+        rows = Array.from(rowsBody.querySelectorAll("[data-product-row]"));
+        itemChecks = rowsBody.querySelectorAll('input[type="checkbox"]');
+        itemChecks.forEach(function (checkbox) {
+          checkbox.addEventListener("change", updateDeleteSelectedButton);
+        });
+        rows.forEach(function (row) {
+          row.addEventListener("click", openProductFromRow);
+          row.addEventListener("keydown", openProductFromKeyboard);
+        });
+        rowsBody.querySelectorAll("[data-variant-toggle]").forEach(function (toggle) {
+          toggle.addEventListener("click", toggleVariantRows);
+        });
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+        updateDeleteSelectedButton();
+      }
+
+      function toggleVariantRows(event) {
+        event.stopPropagation();
+        const toggle = event.currentTarget;
+        const productRow = toggle.closest("[data-product-row]");
+        if (!productRow) return;
+        const expanded = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.setAttribute(
+          "aria-label",
+          (expanded ? "Collapse" : "Expand") + " variants for " + productRow.querySelector(".item-name strong").textContent
+        );
+        Array.from(rowsBody.querySelectorAll("[data-variant-parent-id]"))
+          .filter(function (row) {
+            return row.dataset.variantParentId === productRow.dataset.productId;
+          })
+          .forEach(function (row) {
+            row.hidden = !expanded;
+          });
+      }
+
+      function alignBranchStatusBadges() {
+        rowsBody.querySelectorAll("[data-product-row]").forEach(function (row) {
+          const quantityEntries = row.querySelectorAll("[data-stock-quantity-entry]");
+          const statusEntries = row.querySelectorAll("[data-stock-status-entry]");
+          if (quantityEntries.length !== statusEntries.length || !quantityEntries.length) return;
+          quantityEntries.forEach(function (quantityEntry, index) {
+            quantityEntry.style.height = "";
+            statusEntries[index].style.height = "";
+          });
+          quantityEntries.forEach(function (quantityEntry, index) {
+            const quantityHeight = quantityEntry.getBoundingClientRect().height;
+            const badge = statusEntries[index].querySelector(".status-pill");
+            const badgeHeight = badge ? badge.getBoundingClientRect().height : 0;
+            const slotHeight = Math.max(quantityHeight, badgeHeight);
+            quantityEntry.style.height = slotHeight + "px";
+            statusEntries[index].style.height = slotHeight + "px";
+          });
+        });
+      }
+
+      window.addEventListener("resize", alignBranchStatusBadges);
+
+      function getTotalPages(totalRows) {
+        const perPage = Number(rowsSelect.value) || 10;
+        return Math.max(1, Math.ceil(totalRows / perPage));
+      }
+
+      function updatePaginationControls(totalPages) {
+        pageInput.value = currentPage;
+        totalPagesLabel.textContent = "of " + totalPages;
+        previousPageButton.disabled = !filteredProducts.length || currentPage <= 1;
+        nextPageButton.disabled = !filteredProducts.length || currentPage >= totalPages;
+        rowsSelect.disabled = !filteredProducts.length;
+      }
+
+      function openProductFromRow(event) {
+        if (event.target.closest("input, button, a, label")) return;
+        const row = event.currentTarget;
+        openEditProduct(row.dataset.productId);
+      }
+
+      function openProductFromKeyboard(event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        if (event.target.closest("input, button, a, label")) return;
+        event.preventDefault();
+        openEditProduct(event.currentTarget.dataset.productId);
+      }
+
+      function openEditProduct(productId) {
+        if (!productId) return;
+        window.location.href = "add-items/add-items.html?mode=edit&id=" + encodeURIComponent(productId);
+      }
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        const selectedStoreId = storeFilter.value;
+        const selectedCategory = categoryFilter.value;
+        const selectedStock = stockFilter.value;
+
+        const products = allProducts.filter(function (product) {
+          const productBranchIds = (product.storeIds || []).map(function (id) {
+            return String(id);
+          });
+          const status = stockStatus(product).label;
+          const searchable = [
+            product.name,
+            product.category,
+            product.barcode,
+            product.productCode,
+            product.primarySupplier
+          ].join(" ").toLowerCase();
+
+          const matchesSearch = !query || searchable.includes(query);
+          const matchesBranch = selectedStoreId === "All Stores" || productBranchIds.includes(selectedStoreId);
+          const matchesCategory = selectedCategory === "All categories" || (product.category || "No category") === selectedCategory;
+          const matchesStock = window.SakamotoProductListStock && typeof window.SakamotoProductListStock.matches === "function"
+            ? window.SakamotoProductListStock.matches(product, selectedStoreId, selectedStock)
+            : selectedStock === "All Statuses" || status === selectedStock;
+
+          return matchesSearch && matchesBranch && matchesCategory && matchesStock;
+        });
+
+        renderProducts(products);
+      }
+
+      function populateFilters(products) {
+        const selectedBranch = hasPopulatedBranchFilter ? storeFilter.value : "";
+        const selectedCategory = categoryFilter.value;
+        const selectedStock = stockFilter.value;
+        const branches = uniqueStoresById(allStores).sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        const categories = uniqueOptionLabels(products.map(function (product) {
+          return product.category || "No category";
+        }), ["All categories"]);
+        const stockStatuses = window.SakamotoProductListStock && typeof window.SakamotoProductListStock.availableStatuses === "function"
+          ? window.SakamotoProductListStock.availableStatuses(products, "All Stores")
+          : uniqueOptionLabels(products.map(function (product) {
+            return stockStatus(product).label;
+          }), ["All Statuses"]);
+
+        storeFilter.replaceChildren(
+          ...(canShowAllStoresOption() ? [optionElement("All Stores", "All Branches")] : []),
+          ...branches.map(function (branch) {
+            return optionElement(String(branch.id), branch.name);
+          })
+        );
+        normalizeBranchFilterOptions();
+        categoryFilter.innerHTML = '<option>All categories</option>' + categories.map(function (category) {
+          return '<option>' + escapeHtml(category) + '</option>';
+        }).join("");
+        stockFilter.innerHTML = '<option>All Statuses</option>' + stockStatuses.map(function (status) {
+          return '<option>' + escapeHtml(status) + '</option>';
+        }).join("");
+
+        storeFilter.value = selectBranchFilterValue(selectedBranch, !hasPopulatedBranchFilter, branches);
+        hasPopulatedBranchFilter = true;
+        updateStoreFilterVisibility();
+        if (Array.from(categoryFilter.options).some(function (option) { return option.value === selectedCategory; })) {
+          categoryFilter.value = selectedCategory;
+        }
+        if (Array.from(stockFilter.options).some(function (option) { return option.value === selectedStock; })) {
+          stockFilter.value = selectedStock;
+        }
+        resizeFilterControls();
+      }
+
+      function selectBranchFilterValue(selectedBranch, isInitialPopulation, branches) {
+        const availableValues = Array.from(storeFilter.options).map(function (option) {
+          return option.value;
+        });
+        if (isInitialPopulation && availableValues.includes("All Stores")) return "All Stores";
+        if (availableValues.includes(selectedBranch)) return selectedBranch;
+        if (availableValues.includes("All Stores")) return "All Stores";
+        return branches[0] ? String(branches[0].id) : "";
+      }
+
+      async function importProducts(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        importButton.disabled = true;
+        importButton.textContent = "Importing...";
+
+        try {
+          const text = await file.text();
+          const importResult = parseImportFile(file.name, text);
+          const importedProducts = importResult.products;
+          if (!importedProducts.length) {
+            const warningText = importResult.warnings.length
+              ? "\n\nWarnings:\n" + importResult.warnings.slice(0, 8).join("\n") + (importResult.warnings.length > 8 ? "\n..." : "")
+              : "";
+            window.alert("No products were imported. Please check that each row has a valid product name, price, and cost." + warningText);
+            return;
+          }
+
+          await Promise.all(importedProducts.map(function (product) {
+            return window.SakamotoApi.saveProduct(product);
+          }));
+          await loadProducts();
+          const warningText = importResult.warnings.length
+            ? "\n\nWarnings:\n" + importResult.warnings.slice(0, 8).join("\n") + (importResult.warnings.length > 8 ? "\n..." : "")
+            : "";
+          window.alert(importedProducts.length + " product" + (importedProducts.length === 1 ? "" : "s") + " imported." + warningText);
+        } catch (error) {
+          window.alert(error.message);
+        } finally {
+          importButton.disabled = false;
+          importButton.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 8 5-5 5 5"></path><path d="M5 21h14"></path></svg>Import';
+          importFileInput.value = "";
+        }
+      }
+
+      function parseImportFile(filename, text) {
+        if (/\.json$/i.test(filename)) {
+          const data = JSON.parse(text);
+          return normalizeImportedProducts(Array.isArray(data) ? data : data.products || []);
+        }
+
+        return normalizeImportedProducts(parseCsv(text));
+      }
+
+      function normalizeImportedProducts(products) {
+        const warnings = [];
+        const normalizedProducts = products.map(function (product, index) {
+          const rowNumber = index + 2;
+          const name = firstValue(product, ["name", "item name", "item", "product name", "product"]);
+          const rawPrice = firstValue(product, ["price", "selling price", "retail price", "sale price", "unit price", "srp"]);
+          const rawCost = firstValue(product, ["cost", "purchase cost", "default purchase cost", "buying price", "supplier cost", "unit cost"]);
+          const rawMargin = firstValue(product, ["margin", "profit margin", "gross margin", "profit"]);
+          let price = parseMoney(rawPrice);
+          let cost = parseMoney(rawCost);
+          let margin = parseMoney(rawMargin);
+
+          if (price === null && cost !== null && margin !== null) price = cost + margin;
+          if (cost === null && price !== null && margin !== null) cost = price - margin;
+          if (margin === null && price !== null && cost !== null) margin = price - cost;
+
+          if (!name) return null;
+
+          const missing = [];
+          if (price === null) missing.push("price");
+          if (cost === null) missing.push("cost");
+          if (missing.length) {
+            warnings.push("Row " + rowNumber + " (" + name + "): missing or invalid " + missing.join(" and ") + ".");
+            return null;
+          }
+
+          return {
+            name: name,
+            category: firstValue(product, ["category", "product category", "department"]) || "No category",
+            description: firstValue(product, ["description", "details", "item description"]),
+            price: price,
+            cost: cost,
+            margin: margin,
+            productCode: firstValue(product, ["productCode", "product code", "sku", "code", "item code"]),
+            barcode: firstValue(product, ["barcode", "bar code", "ean", "upc"]),
+            soldBy: "each",
+            isAvailable: true,
+            isComposite: false,
+            trackStock: true,
+            inStock: parseWholeNumber(firstValue(product, ["inStock", "in stock", "stock", "stock quantity", "quantity", "qty"])),
+            lowStock: parseWholeNumber(firstValue(product, ["lowStock", "low stock", "reorder level", "minimum stock"])),
+            optimalStock: parseWholeNumber(firstValue(product, ["optimalStock", "optimal stock", "target stock", "maximum stock"])),
+            primarySupplier: firstValue(product, ["primarySupplier", "primary supplier", "supplier", "vendor"]),
+            defaultPurchaseCost: parseMoney(firstValue(product, ["defaultPurchaseCost", "default purchase cost", "purchase cost", "supplier cost"])) ?? cost
+          };
+        }).filter(function (product) {
+          return product && product.name;
+        });
+
+        return { products: normalizedProducts, warnings: warnings };
+      }
+
+      function firstValue(source, keys) {
+        const aliases = keys.map(normalizeColumnName);
+        for (const key of Object.keys(source || {})) {
+          if (aliases.includes(normalizeColumnName(key)) && source[key] !== undefined && source[key] !== null && String(source[key]).trim()) {
+            return String(source[key]).trim();
+          }
+        }
+        return "";
+      }
+
+      function normalizeColumnName(value) {
+        return String(value || "")
+          .replace(/([a-z])([A-Z])/g, "$1 $2")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+      }
+
+      function parseMoney(value) {
+        if (value === null || value === undefined || value === "") return null;
+        const cleaned = String(value)
+          .replace(/php/gi, "")
+          .replace(/[?,\s]/g, "")
+          .replace(/[^\d.-]/g, "");
+        if (!cleaned || cleaned === "." || cleaned === "-") return null;
+        const number = Number(cleaned);
+        return Number.isFinite(number) ? number : null;
+      }
+
+      function parseWholeNumber(value) {
+        const number = parseMoney(value);
+        return number === null ? "" : Math.max(0, Math.trunc(number));
+      }
+
+      function parseCsv(text) {
+        const rows = csvRows(text).filter(function (row) { return row.length && row.join("").trim(); });
+        if (rows.length < 2) return [];
+        const headers = rows[0].map(function (header) { return header.trim(); });
+        return rows.slice(1).map(function (row) {
+          return headers.reduce(function (record, header, index) {
+            record[header] = row[index] || "";
+            return record;
+          }, {});
+        });
+      }
+
+      function csvRows(text) {
+        const rows = [];
+        let row = [];
+        let value = "";
+        let quoted = false;
+
+        for (let index = 0; index < text.length; index += 1) {
+          const char = text[index];
+          const next = text[index + 1];
+
+          if (char === '"' && quoted && next === '"') {
+            value += '"';
+            index += 1;
+          } else if (char === '"') {
+            quoted = !quoted;
+          } else if (char === "," && !quoted) {
+            row.push(value);
+            value = "";
+          } else if ((char === "\n" || char === "\r") && !quoted) {
+            if (char === "\r" && next === "\n") index += 1;
+            row.push(value);
+            rows.push(row);
+            row = [];
+            value = "";
+          } else {
+            value += char;
+          }
+        }
+
+        row.push(value);
+        rows.push(row);
+        return rows;
+      }
+
+      function openDeleteModal() {
+        const selectedChecks = Array.from(rowsBody.querySelectorAll("[data-product-check]:checked"));
+        if (!selectedChecks.length) return;
+
+        pendingDeleteIds = selectedChecks.map(function (checkbox) {
+          return checkbox.dataset.productCheck;
+        });
+
+        deleteMessage.textContent = selectedChecks.length === 1
+          ? "Are you sure you want to delete this item?"
+          : "Are you sure you want to delete these " + selectedChecks.length + " items?";
+        deleteModal.classList.add("open");
+        deleteModal.hidden = false;
+        deleteModal.setAttribute("aria-hidden", "false");
+        confirmDeleteButton.focus();
+      }
+
+      function closeDeleteModal() {
+        deleteModal.classList.remove("open");
+        deleteModal.hidden = true;
+        deleteModal.setAttribute("aria-hidden", "true");
+        pendingDeleteIds = [];
+      }
+
+      async function deleteSelectedProducts() {
+        if (!pendingDeleteIds.length) return;
+
+        deleteSelectedButton.disabled = true;
+        deleteSelectedButton.textContent = "Deleting...";
+        confirmDeleteButton.disabled = true;
+        confirmDeleteButton.textContent = "Deleting...";
+
+        try {
+          await Promise.all(pendingDeleteIds.map(function (productId) {
+            return window.SakamotoApi.deleteProduct(productId);
+          }));
+          closeDeleteModal();
+          selectAll.checked = false;
+          await loadProducts();
+        } catch (error) {
+          window.alert(error.message);
+        } finally {
+          deleteSelectedButton.disabled = false;
+          deleteSelectedButton.textContent = "Delete";
+          confirmDeleteButton.disabled = false;
+          confirmDeleteButton.textContent = "Delete";
+          updateDeleteSelectedButton();
+        }
+      }
+
+      function updateDeleteSelectedButton() {
+        const selectedCount = rowsBody.querySelectorAll("[data-product-check]:checked").length;
+        deleteSelectedButton.hidden = selectedCount === 0;
+        deleteSelectedButton.textContent = selectedCount > 1 ? "Delete (" + selectedCount + ")" : "Delete";
+      }
+
+      function stockStatus(product) {
+        if (window.SakamotoProductListStock && typeof window.SakamotoProductListStock.status === "function") {
+          return window.SakamotoProductListStock.status(product, storeFilter.value, totalActiveBranchCount());
+        }
+        const inStock = displayStock(product);
+        const lowStock = displayLowStock(product);
+        if (!product.trackStock) {
+          return { label: "Not tracked", className: "in-stock", rowClass: "" };
+        }
+
+        if (inStock <= 0) {
+          return { label: "Out of Stock", className: "out-stock", rowClass: "out-row" };
+        }
+
+        if (lowStock > 0 && inStock <= lowStock) {
+          return { label: "Low Stock", className: "low-stock", rowClass: "low-row" };
+        }
+
+        return { label: "In Stock", className: "in-stock", rowClass: "" };
+      }
+
+      function stockStatusMarkup(status) {
+        const label = status.displayLabel || status.label;
+        const tooltip = status.tooltip ? ` title="${escapeHtml(status.tooltip)}"` : "";
+        const branchBadges = Array.isArray(status.branchBadges) ? status.branchBadges : [];
+        if (branchBadges.length) {
+          const badges = branchBadges.map(function (branchName) {
+            return `<span class="stock-branch-badge">${escapeHtml(branchName)}</span>`;
+          }).join("");
+          return `<span class="stock-status-detail branch-aware"><span class="status-pill ${escapeHtml(status.className)}"${tooltip}>${escapeHtml(label)}</span><span class="stock-branch-badges">${badges}</span></span>`;
+        }
+        return `<span class="status-pill ${escapeHtml(status.className)}"${tooltip}>${escapeHtml(label)}</span>`;
+      }
+
+      function branchStockStatusMarkup(product, aggregateStatus) {
+        if (!product.trackStock) return stockStatusMarkup(aggregateStatus);
+
+        const selectedBranchId = storeFilter.value;
+        const allStoresSelected = !selectedBranchId || selectedBranchId === "All Stores";
+        const branchStatuses = window.SakamotoProductListStock.branchStatuses(product, selectedBranchId);
+        if (!branchStatuses.length && allStoresSelected) return stockStatusMarkup(aggregateStatus);
+
+        const statuses = branchStatuses.length
+          ? branchStatuses
+          : [{
+            stock: { inStock: 0, lowStock: 0 },
+            status: window.SakamotoProductListStock.isExpired(product) ? "expired" : "out-stock"
+          }];
+        const labels = {
+          "in-stock": "In Stock",
+          "low-stock": "Low Stock",
+          "out-stock": "Out of Stock",
+          expired: "Expired - Not for Sale"
+        };
+        return '<span class="stock-status-branch-list">' + statuses.map(function (entry) {
+          return '<span class="stock-status-branch-entry" data-stock-status-entry><span class="status-pill ' +
+            entry.status + '">' + labels[entry.status] + "</span></span>";
+        }).join("") + "</span>";
+      }
+
+      function totalActiveBranchCount() {
+        return uniqueStoresById(allStores).filter(function (branch) {
+          return branch.isActive !== false && branch.is_active !== false &&
+            String(branch.status || "").trim().toLowerCase() !== "inactive" &&
+            String(branch.status || "").trim().toLowerCase() !== "deactivated";
+        }).length;
+      }
+
+      function displayStock(product) {
+        const selectedBranchId = storeFilter.value;
+        if (!selectedBranchId || selectedBranchId === "All Stores") {
+          return window.SakamotoProductListStock.sellableQuantity(product, product);
+        }
+        const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+        const stock = stocks.find(function (entry) {
+          return String(entry.storeId || entry.store_id) === String(selectedBranchId);
+        });
+        if (stock) return window.SakamotoProductListStock.sellableQuantity(product, stock);
+        return null;
+      }
+
+      function displayStockMarkup(product) {
+        if (!product.trackStock) return "-";
+
+        function quantityMarkup(stock) {
+          const quantity = window.SakamotoProductListStock.sellableQuantity(product, stock);
+          const status = window.SakamotoProductListStock.quantityStatus({
+            inStock: quantity,
+            lowStock: stock.lowStock ?? stock.low_stock ?? 0
+          });
+          return '<span class="stock-quantity stock-quantity-' + status + '">' +
+            escapeHtml(String(quantity)) + "</span>";
+        }
+
+        const selectedBranchId = storeFilter.value;
+        const isAllStores = !selectedBranchId || selectedBranchId === "All Stores";
+        const displayedStocks = displayedBranchStocks(product);
+
+        if (!displayedStocks.length && isAllStores) return quantityMarkup(product);
+        if (!displayedStocks.length) return "-";
+
+        const rows = displayedStocks;
+
+        const entries = rows.map(function (stock) {
+          return '<span class="stock-quantity-branch-entry" data-stock-quantity-entry>' + quantityMarkup(stock) + "</span>";
+        }).join("");
+        return '<span class="stock-quantity-branch-list">' + entries + "</span>";
+      }
+
+      function displayedBranchStocks(product) {
+        const selectedBranchId = storeFilter.value;
+        const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+        const isAllStores = !selectedBranchId || selectedBranchId === "All Stores";
+        if (isAllStores) return stocks;
+        const matchingStock = stocks.find(function (stock) {
+          return String(stock.storeId ?? stock.store_id ?? "") === String(selectedBranchId);
+        });
+        if (matchingStock) return [matchingStock];
+        return [];
+      }
+
+      function displayedVariantBranchStocks(product, variant) {
+        const branchStocks = displayedBranchStocks(product);
+        const variantStocks = Array.isArray(variant && variant.storeStocks) ? variant.storeStocks : [];
+        return branchStocks.map(function (stock) {
+          const storeId = stock.storeId ?? stock.store_id;
+          const variantStock = variantStocks.find(function (entry) {
+            return String(entry.storeId ?? entry.store_id ?? "") === String(storeId ?? "");
+          });
+          if (!variantStock) return null;
+          const isAvailable = variantStock.isAvailable ?? variantStock.is_available;
+          const isMarkedUnavailable = isAvailable === false || isAvailable === 0 || isAvailable === "0" ||
+            String(isAvailable).toLowerCase() === "false";
+          const inStock = Number(variantStock.inStock ?? variantStock.in_stock ?? 0);
+          const sellableStock = Number(variantStock.sellableStock ?? variantStock.sellable_stock ?? 0);
+          if (isMarkedUnavailable && inStock <= 0 && sellableStock <= 0) return null;
+          return Object.assign({}, stock, { isAvailable: isAvailable });
+        }).filter(Boolean);
+      }
+
+      function displayedProductVariants(product) {
+        return productVariants(product).filter(function (variant) {
+          return displayedVariantBranchStocks(product, variant).length > 0;
+        });
+      }
+
+      function branchBranchNames(product) {
+        const branches = uniqueStoresById(allStores);
+        return displayedBranchStocks(product).map(function (stock) {
+          const storeId = stock.storeId ?? stock.store_id;
+          const branch = branches.find(function (entry) {
+            return String(entry.id) === String(storeId);
+          });
+          return String(stock.storeName || stock.store_name || (branch && branch.name) || "").trim();
+        }).filter(Boolean);
+      }
+
+      function branchBranchText(product) {
+        const names = branchBranchNames(product);
+        return names.length ? names.join(", ") : "-";
+      }
+
+      function branchBranchMarkup(product) {
+        const branches = uniqueStoresById(allStores);
+        const stocks = displayedBranchStocks(product);
+        if (!stocks.length) return "-";
+        return '<span class="item-store-branch-list">' + stocks.map(function (stock) {
+          const storeId = stock.storeId ?? stock.store_id;
+          const branch = branches.find(function (entry) {
+            return String(entry.id) === String(storeId);
+          });
+          const name = String(stock.storeName || stock.store_name || (branch && branch.name) || "").trim();
+          return '<span class="item-store-branch-entry">' + escapeHtml(name) + "</span>";
+        }).join("") + "</span>";
+      }
+
+      function branchValueMarkup(product, renderValue) {
+        const branchStocks = displayedBranchStocks(product);
+        if (!branchStocks.length) return '<span class="item-branch-value-list"><span class="item-branch-value-entry">-</span></span>';
+        return '<span class="item-branch-value-list">' + branchStocks.map(function (stock) {
+          const variants = productVariants(product);
+          const valueMarkup = variants.length
+            ? '<span class="item-variant-value-list">' + variants.map(function (variant) {
+              return '<span class="item-variant-value-entry">' + renderValue(stock, product, variant) + "</span>";
+            }).join("") + "</span>"
+            : renderValue(stock, product);
+          return '<span class="item-branch-value-entry">' + valueMarkup + "</span>";
+        }).join("") + "</span>";
+      }
+
+      function productBranchValueMarkup(product, renderValue) {
+        if (!productVariants(product).length) return branchValueMarkup(product, renderValue);
+        const branchStocks = displayedBranchStocks(product);
+        if (!branchStocks.length) {
+          return '<span class="item-branch-value-list"><span class="item-branch-value-entry">Varies</span></span>';
+        }
+        return '<span class="item-branch-value-list">' + branchStocks.map(function () {
+          return '<span class="item-branch-value-entry">Varies</span>';
+        }).join("") + "</span>";
+      }
+
+      function variantParentStockMarkup(product) {
+        if (!productVariants(product).length) return displayStockMarkup(product);
+        if (!product.trackStock) return "-";
+
+        const selectedBranchId = storeFilter.value;
+        const branchStocks = displayedBranchStocks(product);
+        let quantity;
+        let lowStock = product.lowStock ?? product.low_stock ?? 0;
+        if (!selectedBranchId || selectedBranchId === "All Stores") {
+          quantity = branchStocks.length
+            ? branchStocks.reduce(function (total, stock) {
+              return total + window.SakamotoProductListStock.sellableQuantity(product, stock);
+            }, 0)
+            : window.SakamotoProductListStock.sellableQuantity(product, product);
+        } else {
+          if (!branchStocks.length) return "-";
+          quantity = window.SakamotoProductListStock.sellableQuantity(product, branchStocks[0]);
+          lowStock = branchStocks[0].lowStock ?? branchStocks[0].low_stock ?? lowStock;
+        }
+
+        const status = window.SakamotoProductListStock.quantityStatus({ inStock: quantity, lowStock });
+        return '<span class="stock-quantity stock-quantity-' + status + '">' +
+          escapeHtml(String(quantity)) + "</span>";
+      }
+
+      function variantBranchValueMarkup(product, variant, renderValue) {
+        const branchStocks = displayedVariantBranchStocks(product, variant);
+        if (!branchStocks.length) return '<span class="item-branch-value-list"><span class="item-branch-value-entry">-</span></span>';
+        return '<span class="item-branch-value-list">' + branchStocks.map(function (stock) {
+          return '<span class="item-branch-value-entry">' + renderValue(stock, product, variant) + "</span>";
+        }).join("") + "</span>";
+      }
+
+      function branchValueText(product, getValue) {
+        const branchStocks = displayedBranchStocks(product);
+        if (!branchStocks.length) return "-";
+        const variants = displayedProductVariants(product);
+        return branchStocks.map(function (stock) {
+          if (!variants.length) return getValue(stock, product);
+          return variants.map(function (variant) {
+            return productVariantName(variant) + ": " + getValue(stock, product, variant);
+          }).join("; ");
+        }).join(" | ");
+      }
+
+      function branchExpiryText(stock, product, variant) {
+        if (stock._notRegistered) return "-";
+        if (batchExpiryLoadError) return "Unavailable";
+        if (variant) {
+          const data = variantBatchValue(product, variant, stock);
+          return data && data.expirationDate ? formatDate(data.expirationDate) : "-";
+        }
+        const storeId = stock.storeId ?? stock.store_id;
+        const date = window.SakamotoProductListStock.batchExpiryDate(batchExpiryByBranch, product.id, storeId);
+        return date ? formatDate(date) : "-";
+      }
+
+      function branchExpiryMarkup(stock, product, variant) {
+        if (stock._notRegistered) return "-";
+        if (batchExpiryLoadError) return '<span title="Branch batch expiry dates could not be loaded">Unavailable</span>';
+        if (variant) {
+          const data = variantBatchValue(product, variant, stock);
+          return data && data.expirationDate ? escapeHtml(formatDate(data.expirationDate)) : "-";
+        }
+        const date = window.SakamotoProductListStock.batchExpiryDate(
+          batchExpiryByBranch,
+          product.id,
+          stock.storeId ?? stock.store_id
+        );
+        return date ? escapeHtml(formatDate(date)) : "-";
+      }
+
+      function branchPrice(stock, product, variant) {
+        if (stock._notRegistered) return null;
+        const variantStoreStock = variant && Array.isArray(variant.storeStocks)
+          ? variant.storeStocks.find(function (entry) {
+            return String(entry.storeId ?? entry.store_id) === String(stock.storeId ?? stock.store_id);
+          })
+          : null;
+        const value = variant
+          ? (variantStoreStock && (variantStoreStock.sellingPrice ?? variantStoreStock.selling_price)) ??
+            variant.price ?? variant.sellingPrice ?? variant.selling_price
+          : stock.price ?? stock.sellingPrice ?? stock.selling_price;
+        return value === null || value === undefined || value === "" ? null : Number(value);
+      }
+
+      function branchCost(stock, product, variant) {
+        if (stock._notRegistered) return null;
+        const latestCost = branchLatestPurchaseCost(stock, product, variant);
+        if (latestCost !== null) return latestCost;
+        if (variant) {
+          const data = variantBatchValue(product, variant, stock);
+          if (data && data.unitCost !== null && data.unitCost !== undefined) return Number(data.unitCost);
+        }
+        const value = stock.effectiveCost ?? stock.effective_cost ?? stock.supplierCost ?? stock.supplier_cost ??
+          stock.defaultPurchaseCost ?? stock.default_purchase_cost;
+        return value === null || value === undefined || value === "" ? null : Number(value);
+      }
+
+      function branchLatestPurchaseCost(stock, product, variant) {
+        if (stock._notRegistered) return null;
+        const variantStock = variant && Array.isArray(variant.storeStocks)
+          ? variant.storeStocks.find(function (entry) {
+            return String(entry.storeId ?? entry.store_id) === String(stock.storeId ?? stock.store_id);
+          })
+          : null;
+        const value = variant
+          ? variantStock && (variantStock.latestPurchaseCost ?? variantStock.latest_purchase_cost)
+          : stock.latestPurchaseCost ?? stock.latest_purchase_cost;
+        return value === null || value === undefined || value === "" ? null : Number(value);
+      }
+
+      function branchMargin(stock, product, variant) {
+        const price = branchPrice(stock, product, variant);
+        const cost = branchCost(stock, product, variant);
+        return price !== null && cost !== null ? price - cost : null;
+      }
+
+      function branchMarginMarkup(stock, product, variant) {
+        const margin = branchMargin(stock, product, variant);
+        const formattedMargin = formatMoneyMarkup(margin);
+        if (margin === null || margin >= 0) return formattedMargin;
+        return '<span class="item-margin-negative" title="Selling price is below cost; review the selling price." aria-label="Negative margin: selling price is below cost; review the selling price.">' +
+          formattedMargin + "</span>";
+      }
+
+      function formatMoneyMarkup(value) {
+        return escapeHtml(formatMoney(value));
+      }
+
+      function itemVariantCountMarkup(product) {
+        const variants = displayedProductVariants(product);
+        if (!variants.length) return "";
+        const label = variants.length === 1 ? "Variant" : "Variants";
+        return '<div class="item-variant-names"><div class="item-variant-name">' +
+          variants.length + " " + label + "</div></div>";
+      }
+
+      function variantDetailRowsMarkup(product) {
+        return displayedProductVariants(product).map(function (variant) {
+          return `
+            <tr class="variant-detail-row" data-variant-parent-id="${escapeHtml(product.id)}" hidden>
+              <td class="variant-detail-selector-cell" aria-hidden="true"></td>
+              <td data-label="Item Name">
+                <div class="item-name variant-detail-name">
+                  <span class="item-variant-name">${escapeHtml(productVariantName(variant))}</span>
+                </div>
+              </td>
+              <td data-label="Salable Stock">${variantStockMarkup(product, variant)}</td>
+              <td data-label="Branch">${branchBranchMarkup({
+                storeStocks: displayedVariantBranchStocks(product, variant)
+              })}</td>
+              <td data-label="Category">${escapeHtml(product.category || "No category")}</td>
+              <td class="item-branch-value-cell" data-label="Exp. Date">${variantBranchValueMarkup(product, variant, branchExpiryMarkup)}</td>
+              <td class="item-branch-value-cell" data-label="Price">${variantBranchValueMarkup(product, variant, function (stock, entry, variantEntry) { return formatMoneyMarkup(branchPrice(stock, entry, variantEntry)); })}</td>
+              <td class="item-branch-value-cell" data-label="Cost">${variantBranchValueMarkup(product, variant, function (stock, entry, variantEntry) { return formatMoneyMarkup(branchCost(stock, entry, variantEntry)); })}</td>
+              <td class="item-branch-value-cell" data-label="Margin">${variantBranchValueMarkup(product, variant, branchMarginMarkup)}</td>
+              <td data-label="Stock Status">${variantStockStatusMarkup(product, variant)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function variantStockMarkup(product, variant) {
+        if (!product.trackStock) return "-";
+        if (batchExpiryLoadError) return '<span title="Branch batch inventory could not be loaded">Unavailable</span>';
+        const branchStocks = displayedVariantBranchStocks(product, variant);
+        if (!branchStocks.length) {
+          const selectedBranchId = storeFilter.value;
+          if (selectedBranchId && selectedBranchId !== "All Stores") return "-";
+          if (Array.isArray(variant.storeStocks) && variant.storeStocks.length) return "-";
+          return variantQuantityMarkup(variantStockTotal(product, variant), product.lowStock);
+        }
+        return '<span class="stock-quantity-branch-list">' + branchStocks.map(function (stock) {
+          return '<span class="stock-quantity-branch-entry">' +
+            variantQuantityMarkup(
+              variantSellableQuantity(product, variant, stock),
+              stock.lowStock ?? stock.low_stock ?? product.lowStock
+            ) +
+            "</span>";
+        }).join("") + "</span>";
+      }
+
+      function variantStockStatusMarkup(product, variant) {
+        if (!product.trackStock) {
+          return stockStatusMarkup({ label: "Not tracked", className: "in-stock" });
+        }
+        if (batchExpiryLoadError) return '<span title="Branch batch inventory could not be loaded">Unavailable</span>';
+
+        const selectedBranchId = storeFilter.value;
+        const allStoresSelected = !selectedBranchId || selectedBranchId === "All Stores";
+        let stockRows = displayedVariantBranchStocks(product, variant);
+        if (!stockRows.length && Array.isArray(variant.storeStocks) && variant.storeStocks.length) return "-";
+        if (!stockRows.length && !allStoresSelected) {
+          stockRows = [{ storeId: selectedBranchId, lowStock: product.lowStock }];
+        } else if (!stockRows.length) {
+          stockRows = variantStockRows(product, variant);
+        }
+
+        if (!stockRows.length) {
+          return variantStatusMarkup(product, variant);
+        }
+
+        const labels = {
+          "in-stock": "In Stock",
+          "low-stock": "Low Stock",
+          "out-stock": "Out of Stock",
+          expired: "Expired - Not for Sale"
+        };
+        return '<span class="stock-status-branch-list">' + stockRows.map(function (stock) {
+          const inventoryStock = variantInventoryStock(product, variant, stock);
+          const status = window.SakamotoProductListStock.isExpired(product, undefined, inventoryStock)
+            ? "expired"
+            : window.SakamotoProductListStock.quantityStatus({
+              inStock: window.SakamotoProductListStock.sellableQuantity(product, inventoryStock),
+              lowStock: stock.lowStock ?? stock.low_stock ?? product.lowStock ?? 0
+            });
+          return '<span class="stock-status-branch-entry" data-stock-status-entry><span class="status-pill ' +
+            status + '">' + labels[status] + "</span></span>";
+        }).join("") + "</span>";
+      }
+
+      function variantQuantityMarkup(quantity, lowStock) {
+        const status = window.SakamotoProductListStock.quantityStatus({
+          inStock: quantity,
+          lowStock: lowStock ?? 0
+        });
+        return '<span class="stock-quantity stock-quantity-' + status + '">' +
+          escapeHtml(String(quantity)) + "</span>";
+      }
+
+      function variantStockForStore(variant, storeId) {
+        const stocks = variant && variant.stocks;
+        if (stocks && Object.prototype.hasOwnProperty.call(stocks, String(storeId))) {
+          const quantity = Number(stocks[String(storeId)]);
+          return Number.isFinite(quantity) ? quantity : 0;
+        }
+        const storeStocks = Array.isArray(variant && variant.storeStocks) ? variant.storeStocks : [];
+        const stock = storeStocks.find(function (entry) {
+          return String(entry.storeId ?? entry.store_id) === String(storeId);
+        });
+        const quantity = Number(stock && (stock.inStock ?? stock.in_stock ?? stock.quantity) || 0);
+        return Number.isFinite(quantity) ? quantity : 0;
+      }
+
+      function variantStockRows(product, variant) {
+        const displayedStocks = displayedVariantBranchStocks(product, variant);
+        if (displayedStocks.length) return displayedStocks;
+        const selectedBranchId = storeFilter.value;
+        if (selectedBranchId && selectedBranchId !== "All Stores") return [];
+        const stocks = variant && variant.stocks;
+        const storeStocks = Array.isArray(variant && variant.storeStocks) ? variant.storeStocks : [];
+        if (storeStocks.length) {
+          return storeStocks.filter(function (entry) {
+            const isAvailable = entry.isAvailable ?? entry.is_available;
+            return isAvailable !== false && isAvailable !== 0 && isAvailable !== "0" &&
+              String(isAvailable).toLowerCase() !== "false";
+          });
+        }
+        if (stocks && typeof stocks === "object" && !Array.isArray(stocks)) {
+          return Object.keys(stocks).map(function (storeId) {
+            return { storeId, lowStock: product.lowStock };
+          });
+        }
+        return storeStocks;
+      }
+
+      function variantInventoryStock(product, variant, stock) {
+        const storeId = stock.storeId ?? stock.store_id;
+        const batchValue = variantBatchValue(product, variant, stock);
+        const quantity = batchValue
+          ? batchValue.quantity
+          : variantStockForStore(variant, storeId);
+        return Object.assign({}, stock, {
+          storeId,
+          inStock: quantity,
+          sellableStock: batchValue ? batchValue.sellableQuantity : quantity,
+          expiredStock: batchValue ? batchValue.expiredQuantity : 0,
+          damagedStock: batchValue ? batchValue.damagedQuantity : 0
+        });
+      }
+
+      function variantSellableQuantity(product, variant, stock) {
+        return window.SakamotoProductListStock.sellableQuantity(
+          product,
+          variantInventoryStock(product, variant, stock)
+        );
+      }
+
+      function variantStockTotal(product, variant) {
+        return variantStockRows(product, variant).reduce(function (total, stock) {
+          return total + variantSellableQuantity(product, variant, stock);
+        }, 0);
+      }
+
+      function variantStatusMarkup(product, variant) {
+        const stockRows = variantStockRows(product, variant);
+        const totals = stockRows.reduce(function (summary, stock) {
+          const inventoryStock = variantInventoryStock(product, variant, stock);
+          summary.sellable += window.SakamotoProductListStock.sellableQuantity(product, inventoryStock);
+          summary.expired += Number(inventoryStock.expiredStock || 0);
+          return summary;
+        }, { sellable: 0, expired: 0 });
+        const status = window.SakamotoProductListStock.isExpired(product, undefined, {
+          sellableStock: totals.sellable,
+          expiredStock: totals.expired
+        })
+          ? "expired"
+          : window.SakamotoProductListStock.quantityStatus({
+            inStock: totals.sellable,
+            lowStock: product.lowStock ?? 0
+          });
+        const labels = {
+          "in-stock": "In Stock",
+          "low-stock": "Low Stock",
+          "out-stock": "Out of Stock",
+          expired: "Expired - Not for Sale"
+        };
+        return stockStatusMarkup({ label: labels[status], className: status });
+      }
+
+      function productVariants(product) {
+        if (!product || !product.hasVariants || !Array.isArray(product.variants)) return [];
+        return product.variants.filter(function (variant) {
+          return Boolean(productVariantName(variant));
+        });
+      }
+
+      function productVariantName(variant) {
+        return String(variant && (variant.name || variant.variantName) || "").trim();
+      }
+
+      function variantBatchValue(product, variant, stock) {
+        const storeId = stock.storeId ?? stock.store_id;
+        const registeredVariants = productVariants(product).filter(function (entry) {
+          return (Array.isArray(entry.storeStocks) ? entry.storeStocks : []).some(function (entryStock) {
+            return String(entryStock.storeId ?? entryStock.store_id) === String(storeId);
+          });
+        });
+        return window.SakamotoProductListStock.variantBatchValue(
+          variantBatchValues,
+          product.id,
+          variant.id,
+          storeId,
+          registeredVariants.length === 1 && Number(registeredVariants[0].id) === Number(variant.id)
+        );
+      }
+
+      function productNameText(product) {
+        const variants = displayedProductVariants(product);
+        return String(product.name || "") + (variants.length
+          ? " (" + variants.map(productVariantName).join(", ") + ")"
+          : "");
+      }
+
+      function displayPrice(product) {
+        const selectedBranchId = storeFilter.value;
+        if (selectedBranchId && selectedBranchId !== "All Stores") {
+          const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+          const stock = stocks.find(function (entry) {
+            return String(entry.storeId || entry.store_id) === String(selectedBranchId);
+          });
+          const branchPrice = stock && (stock.price ?? stock.sellingPrice ?? stock.selling_price);
+          if (branchPrice !== null && branchPrice !== undefined && branchPrice !== "") return Number(branchPrice);
+          return null;
+        }
+        const value = product && (product.price ?? product.productPrice ?? product.product_price);
+        return value === null || value === undefined || value === "" ? null : Number(value);
+      }
+
+      function displayLowStock(product) {
+        const selectedBranchId = storeFilter.value;
+        if (selectedBranchId && selectedBranchId !== "All Stores") {
+          const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+          const stock = stocks.find(function (entry) {
+            return String(entry.storeId || entry.store_id) === String(selectedBranchId);
+          });
+          if (stock) return Number(stock.lowStock ?? stock.low_stock ?? 0);
+        }
+        return Number(product.lowStock || product.low_stock || 0);
+      }
+
+      function formatMoney(value) {
+        if (value === null || value === undefined || value === "") return "-";
+        return "PHP " + Number(value).toFixed(2);
+      }
+
+      function effectiveCost(product) {
+        const selectedBranchId = storeFilter.value;
+        if (selectedBranchId && selectedBranchId !== "All Stores") {
+          const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+          const stock = stocks.find(function (entry) {
+            return String(entry.storeId || entry.store_id) === String(selectedBranchId);
+          });
+          const branchCost = stock && (stock.effectiveCost ?? stock.effective_cost ?? stock.supplierCost ?? stock.supplier_cost ?? stock.defaultPurchaseCost ?? stock.default_purchase_cost);
+          if (branchCost !== null && branchCost !== undefined && branchCost !== "") return Number(branchCost);
+        }
+        const value = product && (product.effectiveCost ?? product.effective_cost ?? product.cost ?? product.defaultPurchaseCost ?? product.default_purchase_cost);
+        return value === null || value === undefined || value === "" ? null : Number(value);
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const dateOnly = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const date = dateOnly
+          ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+          : new Date(value);
+        if (dateOnly && (
+          date.getFullYear() !== Number(dateOnly[1]) ||
+          date.getMonth() !== Number(dateOnly[2]) - 1 ||
+          date.getDate() !== Number(dateOnly[3])
+        )) return String(value).slice(0, 10) || "-";
+        if (Number.isNaN(date.getTime())) return String(value).slice(0, 10) || "-";
+        return date.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        });
+      }
+
+      function uniqueStoresById(branches) {
+        const seen = new Set();
+        return (branches || []).reduce(function (acc, branch) {
+          const id = Number(branch && branch.id);
+          const name = String(branch && branch.name || "").trim();
+          const key = normalizeOptionLabel(name);
+          if (!Number.isInteger(id) || id <= 0 || !name) return acc;
+          if (key === "all branches" || key === "all branch" || seen.has(key)) return acc;
+          seen.add(key);
+          acc.push({ id, name });
+          return acc;
+        }, []);
+      }
+
+      function uniqueOptionLabels(values, reservedLabels) {
+        const seen = new Set((reservedLabels || []).map(normalizeOptionLabel));
+        return (values || []).map(function (value) {
+          return String(value || "").trim();
+        }).filter(function (value) {
+          const key = normalizeOptionLabel(value);
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).sort(function (a, b) {
+          return a.localeCompare(b);
+        });
+      }
+
+      function normalizeOptionLabel(value) {
+        return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+      }
+
+      function optionElement(value, label) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        if (value !== "All Stores") option.dataset.storeId = value;
+        return option;
+      }
+
+      function normalizeBranchFilterOptions() {
+        if (normalizingBranchFilter) return;
+        normalizingBranchFilter = true;
+        const validBranchIds = new Set(uniqueStoresById(allStores).map(function (branch) {
+          return String(branch.id);
+        }));
+        const seenBranchIds = new Set();
+        let hasAllStores = false;
+
+        Array.from(storeFilter.options).forEach(function (option) {
+          if (option.value === "All Stores") {
+            if (!canShowAllStoresOption() || hasAllStores) option.remove();
+            hasAllStores = true;
+            return;
+          }
+
+          const storeId = String(option.dataset.storeId || option.value || "");
+          if (!validBranchIds.has(storeId) || seenBranchIds.has(storeId)) {
+            option.remove();
+            return;
+          }
+          option.value = storeId;
+          option.dataset.storeId = storeId;
+          seenBranchIds.add(storeId);
+        });
+
+        if (!hasAllStores && canShowAllStoresOption()) {
+          storeFilter.insertBefore(optionElement("All Stores", "All Branches"), storeFilter.firstChild);
+        }
+        normalizingBranchFilter = false;
+        resizeFilterControls();
+      }
+
+      new MutationObserver(normalizeBranchFilterOptions).observe(storeFilter, { childList: true });
+
+      function canShowAllStoresOption() {
+        return accessibleBranchCountForCurrentUser() >= 2;
+      }
+
+      function updateStoreFilterVisibility() {
+        const container = storeFilter.closest(".filter-control") || storeFilter;
+        const shouldHide = accessibleBranchCountForCurrentUser() <= 1;
+        container.hidden = shouldHide;
+        container.setAttribute("aria-hidden", String(shouldHide));
+        if (shouldHide) {
+          container.style.setProperty("display", "none", "important");
+          container.classList.remove("system-select-open");
+        } else {
+          container.style.removeProperty("display");
+        }
+      }
+
+      function accessibleBranchCountForCurrentUser() {
+        const user = readCurrentUser();
+        const explicitIds = userBranchIds(user);
+        if (!hasAllBranchAccess(user) && explicitIds.length) return explicitIds.length;
+        return uniqueStoresById(allStores).length;
+      }
+
+      function hasAllBranchAccess(user) {
+        return Boolean(user && (
+          user.availableAllStores ||
+          user.available_all_stores ||
+          user.allBranchAccess ||
+          user.all_branch_access
+        ));
+      }
+
+      function userBranchIds(user) {
+        const rawIds = []
+          .concat(user && user.accessibleBranches || [])
+          .concat(user && user.accessible_branches || [])
+          .concat(user && user.storeIds || [])
+          .concat(user && user.store_ids || [])
+          .concat(user && user.branchIds || [])
+          .concat(user && user.branch_ids || [])
+          .concat([
+            user && user.branchId,
+            user && user.branch_id,
+            user && user.storeId,
+            user && user.store_id
+          ]);
+
+        return Array.from(new Set(rawIds.map(Number).filter(function (id) {
+          return Number.isInteger(id) && id > 0;
+        })));
+      }
+
+      function readCurrentUser() {
+        try {
+          return JSON.parse(window.localStorage.getItem("sakamotoUser") || window.sessionStorage.getItem("sakamotoUser") || "null") || {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function resizeFilterControls() {
+        window.setTimeout(function () {
+          if (window.SakamotoResizeFilterSelects) {
+            window.SakamotoResizeFilterSelects(page);
+          }
+        }, 0);
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+    });
+  </script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=owner-desktop-toolbar-1"></script>
+  <!-- owner-desktop-layout.js excluded so Owner uses the same 264px sidebar grid as Manager -->
+</body>
+</html>

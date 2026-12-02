@@ -1,0 +1,84 @@
+digraph G {
+    rankdir=TB;
+    splines=ortho;
+    nodesep=0.4;
+    ranksep=0.7;
+    bgcolor="white";
+    fontname="Arial";
+    newrank=true;
+    margin=5;
+
+    node [shape=box, style="filled,rounded", fillcolor="#eef2f7", fontname="Arial", fontsize=9, margin="0.10,0.04"];
+    edge [fontname="Arial", fontsize=7, dir=both, penwidth=1.2, arrowsize=0.55];
+
+    // === DEFINITIONS ===
+    R1 [label="roles", fillcolor="#4A90D9", fontcolor=white];
+    R2 [label="categories", fillcolor="#4A90D9", fontcolor=white];
+    R3 [label="suppliers", fillcolor="#4A90D9", fontcolor=white];
+    R4 [label="discounts", fillcolor="#4A90D9", fontcolor=white];
+    R5 [label="redeem_items", fillcolor="#4A90D9", fontcolor=white];
+
+    U  [label="users", fillcolor="#6AB04C", fontcolor=white];
+    P  [label="products", fillcolor="#EB5E28", fontcolor=white];
+    S  [label="stores", fillcolor="#8E44AD", fontcolor=white];
+
+    US [label="user_stores", fillcolor="#F39C12", fontcolor=white];
+    PO [label="purchase_orders", fillcolor="#F39C12", fontcolor=white];
+    CT [label="cashier_transactions", fillcolor="#F39C12", fontcolor=white];
+    TO [label="transfer_orders", fillcolor="#F39C12", fontcolor=white];
+    SI [label="store_inventory", fillcolor="#2ECC71", fontcolor=white];
+    CLA [label="loyalty_accounts", fillcolor="#F39C12", fontcolor=white];
+
+    POI [label="purch_order_items", fillcolor="#2ECC71", fontcolor=white];
+    CTI [label="transact_items", fillcolor="#2ECC71", fontcolor=white];
+    TOI [label="transfer_items", fillcolor="#2ECC71", fontcolor=white];
+    CLL [label="loyalty_ledger", fillcolor="#2ECC71", fontcolor=white];
+    CRC [label="reward_claims", fillcolor="#2ECC71", fontcolor=white];
+
+    // === RANKS ===
+    edge [style=invis, dir=none];
+    { rank=same; R1; R2; R3; R4; R5; }
+    { rank=same; U; P; S; }
+    { rank=same; US; PO; CT; TO; SI; CLA; }
+    { rank=same; POI; CTI; TOI; CLL; CRC; }
+
+    // Column ordering with invisible edges
+    R1 -> U -> US;
+    R2 -> P -> SI -> POI;
+    R3 -> P;
+    R4 -> CT -> CTI;
+    R5 -> CRC;
+    PO -> POI;
+    TO -> TOI;
+    U -> CLA -> CLL;
+    CLA -> CRC;
+
+    // === VISIBLE EDGES ===
+    edge [style=solid, dir=both, constraint=false];
+
+    // Within rows (vertical)
+    R1 -> U [arrowhead=crow, arrowtail=box, constraint=true];
+    U -> US [arrowhead=crow, arrowtail=box, constraint=true];
+    R2 -> P [arrowhead=crow, arrowtail=box, constraint=true];
+    R3 -> P [arrowhead=crow, arrowtail=box, constraint=true];
+    R4 -> CT [arrowhead=crow, arrowtail=box, constraint=true];
+    R5 -> CRC [arrowhead=crow, arrowtail=box, constraint=true];
+    CLA -> CLL [arrowhead=crow, arrowtail=box, constraint=true];
+    CLA -> CRC [arrowhead=crow, arrowtail=box, constraint=true];
+
+    // Cross-group: center/right to left
+    U -> CT [arrowhead=crow, arrowtail=box];
+    S -> US [arrowhead=crow, arrowtail=box, constraint=true];
+    S -> PO [arrowhead=crow, arrowtail=box];
+    S -> CT [arrowhead=crow, arrowtail=box];
+    S -> TO [arrowhead=crow, arrowtail=box];
+    S -> SI [arrowhead=crow, arrowtail=box];
+    P -> SI [arrowhead=crow, arrowtail=box, constraint=true];
+    P -> POI [arrowhead=crow, arrowtail=box, constraint=true];
+    P -> CTI [arrowhead=crow, arrowtail=box];
+    P -> TOI [arrowhead=crow, arrowtail=box];
+    PO -> POI [arrowhead=crow, arrowtail=box, constraint=true];
+    CT -> CTI [arrowhead=crow, arrowtail=box, constraint=true];
+    TO -> TOI [arrowhead=crow, arrowtail=box, constraint=true];
+    U -> CLA [arrowhead=box, arrowtail=box, constraint=true];
+}

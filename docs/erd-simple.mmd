@@ -1,0 +1,174 @@
+erDiagram
+    roles {
+        int id PK
+        varchar name
+    }
+    users {
+        int id PK
+        int role_id FK
+        varchar username
+        varchar email
+        varchar full_name
+        varchar phone
+        tinyint is_active
+    }
+    user_stores {
+        int user_id PK,FK
+        int store_id PK,FK
+    }
+    stores {
+        int id PK
+        varchar name
+        varchar address
+        varchar city
+        varchar province
+        varchar contact_number
+    }
+    customer_loyalty_accounts {
+        int id PK
+        int user_id FK
+        varchar customer_code
+        int points_balance
+    }
+    customer_loyalty_ledger {
+        int id PK
+        int customer_account_id FK
+        varchar action
+        int points_delta
+        int balance_after
+    }
+    customer_reward_claims {
+        int id PK
+        int customer_account_id FK
+        int redeem_item_id FK
+        varchar reward_name
+        int points_used
+        varchar status
+    }
+    redeem_items {
+        int id PK
+        varchar item_name
+        int required_points
+        tinyint is_active
+    }
+    categories {
+        int id PK
+        varchar name
+        tinyint is_active
+    }
+    suppliers {
+        int id PK
+        varchar name
+        varchar contact_person
+        varchar email
+        varchar phone_number
+    }
+    products {
+        int id PK
+        varchar name
+        varchar category
+        decimal price
+        decimal cost
+        varchar barcode
+        varchar sold_by
+        tinyint track_stock
+        decimal in_stock
+        decimal low_stock
+    }
+    product_store_inventory {
+        int product_id PK,FK
+        int store_id PK,FK
+        decimal in_stock
+        decimal low_stock
+        decimal optimal_stock
+        decimal price
+    }
+    purchase_orders {
+        int id PK
+        varchar order_number
+        int store_id FK
+        varchar status
+        decimal total_amount
+        date order_date
+    }
+    purchase_order_items {
+        int id PK
+        int purchase_order_id FK
+        int product_id FK
+        varchar item_name
+        int quantity
+        int received_quantity
+        decimal purchase_cost
+    }
+    cashier_transactions {
+        int id PK
+        varchar reference_number
+        int store_id FK
+        int cashier_id FK
+        int customer_user_id FK
+        int discount_id FK
+        decimal total_amount
+        decimal amount_paid
+        varchar payment_method
+        varchar status
+    }
+    cashier_transaction_items {
+        int id PK
+        int transaction_id FK
+        int product_id FK
+        varchar item_name
+        decimal quantity
+        decimal unit_price
+        decimal unit_cost
+    }
+    transfer_orders {
+        int id PK
+        varchar order_number
+        int source_store_id FK
+        int destination_store_id FK
+        varchar status
+        date transfer_date
+    }
+    transfer_order_items {
+        int id PK
+        int transfer_order_id FK
+        int product_id FK
+        varchar item_name
+        int quantity
+        int received_quantity
+    }
+    discounts {
+        int id PK
+        varchar name
+        varchar discount_type
+        decimal value
+        tinyint is_active
+    }
+
+    roles ||--o{ users : ""
+    users ||--o{ user_stores : ""
+    stores ||--o{ user_stores : ""
+    users ||--|| customer_loyalty_accounts : ""
+    customer_loyalty_accounts ||--o{ customer_loyalty_ledger : ""
+    customer_loyalty_accounts ||--o{ customer_reward_claims : ""
+    redeem_items ||--o{ customer_reward_claims : ""
+
+    categories ||--o{ products : ""
+    suppliers ||--o{ products : ""
+
+    stores ||--o{ purchase_orders : ""
+    purchase_orders ||--o{ purchase_order_items : ""
+    products ||--o{ purchase_order_items : ""
+
+    stores ||--o{ cashier_transactions : ""
+    cashier_transactions ||--o{ cashier_transaction_items : ""
+    products ||--o{ cashier_transaction_items : ""
+
+    stores ||--o{ transfer_orders : ""
+    transfer_orders ||--o{ transfer_order_items : ""
+    products ||--o{ transfer_order_items : ""
+
+    stores ||--o{ product_store_inventory : ""
+    products ||--o{ product_store_inventory : ""
+
+    discounts ||--o{ cashier_transactions : ""

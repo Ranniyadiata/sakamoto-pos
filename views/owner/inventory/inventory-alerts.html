@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Alerts | Sakamoto POS</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .inventory-alerts-page {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .inventory-alerts-page .page-toolbar,
+    .inventory-alerts-page .report-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .inventory-alerts-page .page-toolbar {
+      justify-content: space-between;
+    }
+
+    .inventory-alerts-page .page-title h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .inventory-alerts-page .filter-control {
+      min-height: 42px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+    }
+
+    .inventory-alerts-page .filter-control svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      stroke: #717680;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .inventory-alerts-page .filter-select {
+      min-width: 132px;
+      max-width: 180px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .inventory-alerts-page .alert-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .inventory-alerts-page .alert-summary-card {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+      border: 1px solid #dde1e6;
+      border-left: 4px solid #d97706;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+    }
+
+    .inventory-alerts-page .alert-summary-card.expired {
+      border-left-color: #dc2626;
+    }
+
+    .inventory-alerts-page .alert-summary-card.damaged {
+      border-left-color: #475569;
+    }
+
+    .inventory-alerts-page .alert-summary-card.missing {
+      border-left-color: #7c3aed;
+    }
+
+    .inventory-alerts-page .alert-summary-card span {
+      color: #667085;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .inventory-alerts-page .alert-summary-card small {
+      color: #667085;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .inventory-alerts-page .alert-summary-card strong {
+      color: #111827;
+      font-size: 1.1rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .inventory-alerts-page .alert-panel {
+      min-width: 0;
+      overflow: visible;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .inventory-alerts-page .alert-panel-header {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      border-bottom: 1px solid #e6e9ee;
+    }
+
+    .inventory-alerts-page .alert-panel-title-group {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .inventory-alerts-page .alert-panel-header h2 {
+      margin: 0;
+      color: #111827;
+      font-family: Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    .inventory-alerts-page .alert-search-field {
+      min-height: 42px;
+      min-width: 280px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 13px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+      cursor: text;
+    }
+
+    .inventory-alerts-page .alert-search-field svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      stroke: #717680;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .inventory-alerts-page .alert-search-field input {
+      width: 220px;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .inventory-alerts-page .alert-table-count {
+      color: #667085;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .inventory-alerts-page .alert-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .inventory-alerts-page .alert-table {
+      width: 100%;
+      min-width: 1020px;
+      border-collapse: collapse;
+    }
+
+    .inventory-alerts-page .alert-table th,
+    .inventory-alerts-page .alert-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #edf0f3;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .inventory-alerts-page .alert-table th {
+      background: #fff1f3;
+      color: #4b5563;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .inventory-alerts-page .alert-table th:first-child {
+      text-align: left;
+    }
+
+    .inventory-alerts-page .alert-table td {
+      color: #667085;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .inventory-alerts-page .alert-table td:first-child {
+      text-align: left;
+    }
+
+    .inventory-alerts-page .alert-cell-list {
+      display: grid;
+      grid-auto-rows: minmax(42px, auto);
+    }
+
+    .inventory-alerts-page .alert-cell-entry {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 5px 0;
+      border-bottom: 1px solid #edf0f3;
+      white-space: nowrap;
+    }
+
+    .inventory-alerts-page .alert-cell-entry:last-child {
+      border-bottom: 0;
+    }
+
+    .inventory-alerts-page .alert-unassigned-variant {
+      display: block;
+      margin-top: 3px;
+      color: #667085;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .inventory-alerts-page .alert-action-button {
+      min-height: 34px;
+      border: 1px solid #d6dbe1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1f2933;
+      padding: 0 11px;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inventory-alerts-page .alert-action-button:hover {
+      border-color: #db5b64;
+      color: #9f1d27;
+    }
+
+    .inventory-alerts-page .alert-action-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .inventory-alerts-page [data-alert-action-feedback] {
+      margin: 0;
+      color: #26734d;
+      font-size: 0.88rem;
+      font-weight: 650;
+    }
+
+    .inventory-alerts-page [data-alert-action-feedback].is-error {
+      color: #b42318;
+    }
+
+    .alert-disposition-dialog {
+      width: min(460px, calc(100vw - 32px));
+      max-width: 100%;
+      border: 1px solid #e4e7ec;
+      border-radius: 12px;
+      padding: 0;
+      color: #20242a;
+      box-shadow: 0 24px 64px rgba(16, 24, 40, 0.24);
+    }
+
+    .alert-disposition-dialog::backdrop {
+      background: rgba(16, 24, 40, 0.48);
+    }
+
+    .alert-disposition-form {
+      display: grid;
+      gap: 16px;
+      padding: 22px;
+    }
+
+    .alert-disposition-form header,
+    .alert-disposition-form footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .alert-disposition-form h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .alert-disposition-form p {
+      margin: 0;
+      color: #667085;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .alert-disposition-form [data-disposition-error] {
+      color: #b42318;
+      font-weight: 650;
+    }
+
+    .alert-disposition-form [hidden] {
+      display: none !important;
+    }
+
+    .alert-disposition-form label {
+      display: grid;
+      gap: 7px;
+      color: #344054;
+      font-size: 0.88rem;
+      font-weight: 650;
+    }
+
+    .alert-disposition-form input:not([type="checkbox"]),
+    .alert-disposition-form select,
+    .alert-disposition-form textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    .alert-disposition-form textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .alert-disposition-form .safety-confirmation {
+      grid-template-columns: auto 1fr;
+      align-items: start;
+      line-height: 1.45;
+    }
+
+    .alert-disposition-form footer {
+      justify-content: flex-end;
+    }
+
+    .alert-disposition-form footer button {
+      min-height: 38px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      background: #fff;
+      padding: 0 14px;
+      color: #344054;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .alert-disposition-form footer [type="submit"] {
+      border-color: #000000;
+      background: #000000;
+      color: #fff;
+    }
+
+    @media (max-width: 760px) {
+      .inventory-alerts-page .report-toolbar,
+      .inventory-alerts-page .filter-control,
+      .inventory-alerts-page .filter-select {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .inventory-alerts-page .alert-search-field {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .inventory-alerts-page .alert-search-field input {
+        width: 100%;
+      }
+
+      .inventory-alerts-page .alert-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      page.innerHTML = `
+        <section class="inventory-alerts-page" aria-label="Inventory Alerts">
+          <div class="page-toolbar">
+            <div class="page-title"><h1>Inventory Alerts</h1></div>
+          </div>
+          <div class="report-toolbar" aria-label="Inventory alert filters">
+            <label class="filter-control" for="alert-type-filter">
+              <svg viewBox="0 0 24 24"><path d="M4 5h16"></path><path d="M7 12h10"></path><path d="M10 19h4"></path></svg>
+              <select class="filter-select" id="alert-type-filter" aria-label="Alert Type" data-menu-skip-selected="true">
+                <option value="all" selected>All Alerts</option>
+                <option value="near-expiry">Near-Expiry</option>
+                <option value="expired">Expired</option>
+                <option value="damaged">Damaged Stock</option>
+                <option value="missing">Missing Items</option>
+              </select>
+            </label>
+          </div>
+          <section class="alert-summary-grid" aria-label="Inventory alert summary">
+            <article class="alert-summary-card near-expiry">
+              <span>Near Expire</span>
+              <strong data-near-expiry-count>—</strong>
+              <small data-near-expiry-window>Loading alert window...</small>
+            </article>
+            <article class="alert-summary-card expired">
+              <span>Expired</span>
+              <strong data-expired-count>—</strong>
+            </article>
+            <article class="alert-summary-card damaged">
+              <span>Damage</span>
+              <strong data-damaged-count>—</strong>
+              <small>Tracked separately; excluded from sales</small>
+            </article>
+            <article class="alert-summary-card missing">
+              <span>Missing Items</span>
+              <strong data-missing-count>—</strong>
+              <small data-missing-total>Estimated total value: —</small>
+            </article>
+          </section>
+          <section class="alert-panel" aria-label="Inventory alert items">
+            <div class="alert-panel-header">
+              <div class="alert-panel-title-group">
+                <h2>Inventory Alert Items</h2>
+                <span class="alert-table-count" data-alert-table-count>Loading...</span>
+              </div>
+              <label class="alert-search-field search-field" for="alert-search">
+                <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                <input id="alert-search" type="search" placeholder="Search alerts">
+              </label>
+            </div>
+            <div class="alert-table-wrap">
+              <table class="alert-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Branch</th>
+                    <th>Alert</th>
+                    <th>Qty</th>
+                    <th>Details</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody data-alerts-body>
+                  <tr><td colspan="6">No alerts to display.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-pagination" data-alert-pagination></div>
+          </section>
+          <p data-alert-action-feedback role="status" aria-live="polite" hidden></p>
+          <dialog class="alert-disposition-dialog" data-alert-disposition-dialog aria-labelledby="disposition-dialog-title">
+            <form class="alert-disposition-form" data-alert-disposition-form>
+              <header>
+                <h2 id="disposition-dialog-title" data-disposition-title>Record action</h2>
+                <button type="button" data-disposition-cancel aria-label="Close dialog">×</button>
+              </header>
+              <p data-disposition-description></p>
+              <p data-disposition-error role="alert" hidden></p>
+              <input type="hidden" name="rowKey">
+              <label>Action
+                <select name="action" required></select>
+              </label>
+              <label>Quantity
+                <input type="number" name="quantity" min="0.001" step="0.001" required>
+              </label>
+              <label class="safety-confirmation" data-disposition-safety-row hidden>
+                <input type="checkbox" name="safetyConfirmed">
+                <span>I confirm this item is safe and eligible for the selected action.</span>
+              </label>
+              <footer>
+                <button type="button" data-disposition-cancel>Cancel</button>
+                <button type="submit">Save Action</button>
+              </footer>
+            </form>
+          </dialog>
+        </section>
+      `;
+
+      const alertTypeFilter = page.querySelector("#alert-type-filter");
+      if (!alertTypeFilter) return;
+    });
+  </script>
+  <script src="../../../assets/js/api.js?v=inventory-alert-damage-expiry-2&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../../assets/js/inventory-alerts-page.js?v=inventory-alerts-grouped-13"></script>
+</body>
+</html>

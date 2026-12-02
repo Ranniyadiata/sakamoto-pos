@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .discount-form-page {
+      display: grid;
+      gap: 18px;
+      max-width: 760px;
+      min-width: 0;
+    }
+
+    .page-topbar,
+    .form-actions,
+    .discount-header,
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .page-topbar {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .discount-card {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .discount-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      border: 1px solid #dde1e6;
+      background: #ffffff;
+      color: #20242a;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .discount-title h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.18rem;
+      font-weight: 900;
+    }
+
+    .discount-title span {
+      display: block;
+      margin-top: 4px;
+      color: #717680;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label,
+    .field-label {
+      color: #5f6874;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: 0;
+      padding: 0 13px;
+    }
+
+    .field input:focus {
+      border-color: #20242a;
+      box-shadow: 0 0 0 3px rgba(32, 36, 42, 0.08);
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #f7f8fa;
+    }
+
+    .segmented-control label {
+      min-height: 34px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4b5563;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .segmented-control input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented-control label:has(input:checked) {
+      background: #20242a;
+      color: #ffffff;
+    }
+
+    .toggle-card {
+      border: 1px solid #edf0f3;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .toggle-row {
+      justify-content: space-between;
+      color: #20242a;
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .restricted-description {
+      margin: 0;
+      color: #687280;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #c9cdd3;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.24);
+      transition: 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: #20242a;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 42px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      padding: 0 16px;
+    }
+
+    .primary-button {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .secondary-button:hover {
+      background: #f3f5f7;
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 720px) {
+      .discount-form-page {
+        max-width: 100%;
+      }
+
+      .page-topbar,
+      .form-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .primary-button,
+      .secondary-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout></div>
+  <script src="../../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      page.innerHTML = `
+        <section class="discount-form-page" aria-label="Add discount form">
+          <div class="page-topbar">
+            <div class="discount-header">
+              <div class="discount-icon">
+                <svg viewBox="0 0 24 24"><path d="M19 5 5 19"></path><path d="M7 7h.01"></path><path d="M17 17h.01"></path><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"></path></svg>
+              </div>
+              <div class="discount-title">
+                <h1>Add Discount</h1>
+                <span>Set how the discount is applied at checkout.</span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="secondary-button cancel-button" type="button">Cancel</button>
+              <button class="primary-button" type="button">Save Discount</button>
+            </div>
+          </div>
+
+          <section class="discount-card">
+            <div class="form-grid">
+              <div class="field">
+                <label for="discount-name">Discount Name</label>
+                <input id="discount-name" type="text" placeholder="Discount name">
+              </div>
+
+              <div class="field">
+                <span class="field-label">Discount Type</span>
+                <div class="segmented-control">
+                  <label><input type="radio" name="discount-type" value="percentage" checked> Percentage</label>
+                  <label><input type="radio" name="discount-type" value="amount"> Fixed Amount</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="discount-value">Value</label>
+                <input id="discount-value" type="number" min="0" max="100" step="0.01" placeholder="0%">
+              </div>
+
+              <div class="toggle-card">
+                <div class="toggle-row">
+                  <span>Restricted Access</span>
+                  <label class="switch">
+                    <input id="restricted-access" type="checkbox">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <p class="restricted-description" data-restricted-description>
+                  When enabled, only authorized employees or admins can apply this discount during checkout.
+                </p>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+
+      const valueInput = page.querySelector("#discount-value");
+      const typeInputs = page.querySelectorAll('input[name="discount-type"]');
+      const cancelButton = page.querySelector(".cancel-button");
+
+      function updateValueMode() {
+        const selectedType = page.querySelector('input[name="discount-type"]:checked').value;
+        if (selectedType === "percentage") {
+          valueInput.type = "number";
+          valueInput.min = "0";
+          valueInput.max = "100";
+          valueInput.step = "0.01";
+          valueInput.placeholder = "0%";
+          valueInput.setAttribute("aria-label", "Discount percentage value");
+        } else {
+          valueInput.type = "number";
+          valueInput.min = "0";
+          valueInput.removeAttribute("max");
+          valueInput.step = "0.01";
+          valueInput.placeholder = "PHP 0.00";
+          valueInput.setAttribute("aria-label", "Discount Philippine peso amount");
+        }
+        valueInput.value = "";
+      }
+
+      typeInputs.forEach(function (input) {
+        input.addEventListener("change", updateValueMode);
+      });
+
+      cancelButton.addEventListener("click", function () {
+        window.location.href = "../discounts.html";
+      });
+
+      updateValueMode();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+

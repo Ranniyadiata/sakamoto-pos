@@ -1,0 +1,962 @@
+{
+  "schema_version": "1.0",
+  "knowledge_base": "sakamoto-manager-rag",
+  "role": "manager",
+  "status": "partial-manager-page-coverage",
+  "modules": [
+    "customers",
+    "employees",
+    "inventory",
+    "products",
+    "purchasing",
+    "reports",
+    "store-settings",
+    "notifications"
+  ],
+  "permission_groups": [
+    "reports",
+    "product",
+    "inventory",
+    "cashierList",
+    "store",
+    "customers",
+    "notifications"
+  ],
+  "documents": [
+    {
+      "document_id": "manager-customers-page-availability",
+      "page_name": "Manager Customer Pages Availability",
+      "role": "manager",
+      "module": "customers",
+      "permission_group": "customers",
+      "source_html": "views/manager/customer/customer.html",
+      "related_sources": [
+        "views/manager/customer/customer.html",
+        "views/manager/customer/loyalty-history.html",
+        "views/manager/customer/point-adjustment.html",
+        "views/manager/assets/manager-nav.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/01-customers/page-availability.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "manager-employees-cashier-list",
+      "page_name": "Cashier List",
+      "role": "manager",
+      "module": "employees",
+      "permission_group": "cashierList",
+      "source_html": "views/manager/cashier list/cashier.html",
+      "related_sources": [
+        "views/manager/cashier list/cashier.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/api/manager/managerCashiersApi.js"
+      ],
+      "documentation_path": "RAG/manager/02-employees/cashier-list.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "manager-inventory-add-inventory-count",
+      "page_name": "Add Inventory Count",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/add-inventory-count.html",
+      "related_sources": [
+        "views/manager/inventory-management/add-inventory-count.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/add-inventory-count.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-add-purchase-order",
+      "page_name": "Add Purchase Order",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/add-purchase-order.html",
+      "related_sources": [
+        "views/manager/inventory-management/add-purchase-order.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/add-purchase-order.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-add-stock-adjustment",
+      "page_name": "Add Stock Adjustment",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/add-stock-adjustment.html",
+      "related_sources": [
+        "views/manager/inventory-management/add-stock-adjustment.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/add-stock-adjustment.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-add-transfer-order",
+      "page_name": "Add Transfer Order",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/add-transfer-order.html",
+      "related_sources": [
+        "views/manager/inventory-management/add-transfer-order.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/add-transfer-order.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-inventory-alerts",
+      "page_name": "Inventory Alerts",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/inventory-alerts.html",
+      "related_sources": [
+        "views/manager/inventory-management/inventory-alerts.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/inventory-alerts.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-inventory-count-details",
+      "page_name": "Inventory Count Details",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/inventory-count-details.html",
+      "related_sources": [
+        "views/manager/inventory-management/inventory-count-details.html",
+        "views/manager/inventory-management/inventory-counting.html",
+        "views/manager/assets/manager-nav.js",
+        "backend/routes/managerRoutes.js",
+        "backend/api/manager/managerInventoryApi.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryCountService.js",
+        "backend/services/productStockService.js",
+        "backend/services/inventoryBatchService.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/inventory-count-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "manager-inventory-inventory-counting",
+      "page_name": "Inventory Counting",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/inventory-counting.html",
+      "related_sources": [
+        "views/manager/inventory-management/inventory-counting.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/inventory-counting.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-inventory-counts",
+      "page_name": "Inventory Counts",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/Inventory-counts.html",
+      "related_sources": [
+        "views/manager/inventory-management/Inventory-counts.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/inventory-counts.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-inventory-history",
+      "page_name": "Inventory History",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/Inventory-History.html",
+      "related_sources": [
+        "views/manager/inventory-management/Inventory-History.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/inventory-history.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-inventory-valuation",
+      "page_name": "Inventory Valuation",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/Inventory-valuation.html",
+      "related_sources": [
+        "views/manager/inventory-management/Inventory-valuation.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/inventory-valuation.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-inventory-valuation-details",
+      "page_name": "Inventory Valuation Details",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/inventory-valuation-details.html",
+      "related_sources": [
+        "views/manager/inventory-management/inventory-valuation-details.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/inventory-valuation-details.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-purchase-order",
+      "page_name": "Purchase Order",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/purchase-order.html",
+      "related_sources": [
+        "views/manager/inventory-management/purchase-order.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/purchase-order.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-purchase-order-details",
+      "page_name": "Purchase Order Details",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/purchase-order-details.html",
+      "related_sources": [
+        "views/manager/inventory-management/purchase-order-details.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/purchase-order-details.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-purchase-order-receiving",
+      "page_name": "Purchase Order Receiving",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/purchase-order-receiving.html",
+      "related_sources": [
+        "views/manager/inventory-management/purchase-order-receiving.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/purchase-order-receiving.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-request-transfer-items",
+      "page_name": "Request Transfer Items",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/request-transfer-items-v3.html",
+      "related_sources": [
+        "views/manager/inventory-management/request-transfer-items-v3.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/request-transfer-items.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-stock-adjustment-details",
+      "page_name": "Stock Adjustment Details",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/stock-adjustment-details.html",
+      "related_sources": [
+        "views/manager/inventory-management/stock-adjustment-details.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/stock-adjustment-details.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-stock-adjustments",
+      "page_name": "Stock Adjustments",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/stock-adjustments.html",
+      "related_sources": [
+        "views/manager/inventory-management/stock-adjustments.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/stock-adjustments.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-suppliers",
+      "page_name": "Suppliers",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/suppliers.html",
+      "related_sources": [
+        "views/manager/inventory-management/suppliers.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/suppliers.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-transfer-items",
+      "page_name": "Transfer Items",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/transfer-items.html",
+      "related_sources": [
+        "views/manager/inventory-management/transfer-items.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/transfer-items.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-transfer-receiving",
+      "page_name": "Transfer Receiving",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/transfer-receiving.html",
+      "related_sources": [
+        "views/manager/inventory-management/transfer-receiving.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/transfer-receiving.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-inventory-transfer-requests",
+      "page_name": "Transfer Requests",
+      "role": "manager",
+      "module": "inventory",
+      "permission_group": "inventory",
+      "source_html": "views/manager/inventory-management/transfer-requests.html",
+      "related_sources": [
+        "views/manager/inventory-management/transfer-requests.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/03-inventory/transfer-requests.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-notifications-notifications",
+      "page_name": "Notifications",
+      "role": "manager",
+      "module": "notifications",
+      "permission_group": "notifications",
+      "source_html": "views/manager/notifications.html",
+      "related_sources": [
+        "views/manager/notifications.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/08-notifications/notifications.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-add-categories",
+      "page_name": "Add Categories",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/add-items/add-categories.html",
+      "related_sources": [
+        "views/manager/product/add-items/add-categories.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/add-categories.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-add-discount",
+      "page_name": "Add Discount",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/add-items/add-discount.html",
+      "related_sources": [
+        "views/manager/product/add-items/add-discount.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/add-discount.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-add-items",
+      "page_name": "Add Items",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/add-items/add-items.html",
+      "related_sources": [
+        "views/manager/product/add-items/add-items.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/add-items.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-add-promo",
+      "page_name": "Add Promo",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/add-items/add-promo.html",
+      "related_sources": [
+        "views/manager/product/add-items/add-promo.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/add-promo.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-barcode-creation",
+      "page_name": "Barcode Creation",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/barcode-creation.html",
+      "related_sources": [
+        "views/manager/product/barcode-creation.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/barcode-creation.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-barcode-management",
+      "page_name": "Barcode Management",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/Barcode-management.html",
+      "related_sources": [
+        "views/manager/product/Barcode-management.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/barcode-management.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-categories",
+      "page_name": "Categories",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/categories.html",
+      "related_sources": [
+        "views/manager/product/categories.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/categories.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-discounts",
+      "page_name": "Discounts",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/discounts.html",
+      "related_sources": [
+        "views/manager/product/discounts.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/discounts.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-item-list",
+      "page_name": "Item List",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/Item-list.html",
+      "related_sources": [
+        "views/manager/product/Item-list.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/item-list.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-products-other-branch-stock",
+      "page_name": "Other Branch Stock",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/other-branch-stock.html",
+      "related_sources": [
+        "views/manager/product/other-branch-stock.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/other-branch-stock.md",
+      "verification_status": "partially_verified",
+      "branch_access": "assigned_only"
+    },
+    {
+      "document_id": "manager-products-redeemable-items",
+      "page_name": "Redeemable Items",
+      "role": "manager",
+      "module": "products",
+      "permission_group": "product",
+      "source_html": "views/manager/product/redeemable-items.html",
+      "related_sources": [
+        "views/manager/product/redeemable-items.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/04-products/redeemable-items.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-create-return",
+      "page_name": "Create Return",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/create-return.html",
+      "related_sources": [
+        "views/manager/purchasing/create-return.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/create-return.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-manual-purchase-create-list",
+      "page_name": "Manual Purchase Create List",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/manual-purchase-create-list.html",
+      "related_sources": [
+        "views/manager/purchasing/manual-purchase-create-list.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/manual-purchase-create-list.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-manual-purchase-history",
+      "page_name": "Manual Purchase History",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/manual-purchase-history.html",
+      "related_sources": [
+        "views/manager/purchasing/manual-purchase-history.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/manual-purchase-history.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-manual-purchase-list-details",
+      "page_name": "Manual Purchase List Details",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/manual-purchase-list-details.html",
+      "related_sources": [
+        "views/manager/purchasing/manual-purchase-list-details.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/manual-purchase-list-details.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-manual-purchases",
+      "page_name": "Manual Purchases",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/manual-purchases.html",
+      "related_sources": [
+        "views/manager/purchasing/manual-purchases.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/manual-purchases.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-return-details",
+      "page_name": "Return Details",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/return-details.html",
+      "related_sources": [
+        "views/manager/purchasing/return-details.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/return-details.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-return-receiving",
+      "page_name": "Return Receiving",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/return-receiving.html",
+      "related_sources": [
+        "views/manager/purchasing/return-receiving.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/return-receiving.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-purchasing-returns-and-claims",
+      "page_name": "Returns and Claims",
+      "role": "manager",
+      "module": "purchasing",
+      "permission_group": "inventory",
+      "source_html": "views/manager/purchasing/returns-and-claims.html",
+      "related_sources": [
+        "views/manager/purchasing/returns-and-claims.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/05-purchasing/returns-and-claims.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-discounts",
+      "page_name": "Discounts",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Discount.html",
+      "related_sources": [
+        "views/manager/reports/Discount.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/discount-report.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-receipts",
+      "page_name": "Receipts",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Receipts.html",
+      "related_sources": [
+        "views/manager/reports/Receipts.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/receipts.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-redeem-items",
+      "page_name": "Redeem Items",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Redeem-items.html",
+      "related_sources": [
+        "views/manager/reports/Redeem-items.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/redeem-items.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-sales-by-category",
+      "page_name": "Sales by Category",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Sales-by-category.html",
+      "related_sources": [
+        "views/manager/reports/Sales-by-category.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/sales-by-category.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-sales-by-employee",
+      "page_name": "Sales by Employee",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Sales-by-employee.html",
+      "related_sources": [
+        "views/manager/reports/Sales-by-employee.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/sales-by-employee.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-sales-by-item",
+      "page_name": "Sales by Item",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Sale-by-item.html",
+      "related_sources": [
+        "views/manager/reports/Sale-by-item.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/sales-by-item.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-sales-summary",
+      "page_name": "Sales Summary",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Sales-summary.html",
+      "related_sources": [
+        "views/manager/reports/Sales-summary.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/sales-summary.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-taxes",
+      "page_name": "Taxes",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Taxes.html",
+      "related_sources": [
+        "views/manager/reports/Taxes.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/taxes.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-voided-items",
+      "page_name": "Voided Items",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Voided-items.html",
+      "related_sources": [
+        "views/manager/reports/Voided-items.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/voided-items.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-reports-voided-sales",
+      "page_name": "Voided Sales",
+      "role": "manager",
+      "module": "reports",
+      "permission_group": "reports",
+      "source_html": "views/manager/reports/Voided-sales.html",
+      "related_sources": [
+        "views/manager/reports/Voided-sales.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/06-reports/voided-sales.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-store-settings-branch-management",
+      "page_name": "Branch Management",
+      "role": "manager",
+      "module": "store-settings",
+      "permission_group": "store",
+      "source_html": "views/manager/store/branch-management.html",
+      "related_sources": [
+        "views/manager/store/branch-management.html",
+        "assets/js/owner-store-module.js",
+        "backend/api/shared/storesApi.js",
+        "backend/services/storeService.js"
+      ],
+      "documentation_path": "RAG/manager/07-store-settings/branch-management.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "manager-store-settings-loyalty-settings",
+      "page_name": "Loyalty Settings",
+      "role": "manager",
+      "module": "store-settings",
+      "permission_group": "store",
+      "source_html": "views/manager/store/loyalty-settings.html",
+      "related_sources": [
+        "views/manager/store/loyalty-settings.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/07-store-settings/loyalty-settings.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-store-settings-settings",
+      "page_name": "Settings",
+      "role": "manager",
+      "module": "store-settings",
+      "permission_group": "store",
+      "source_html": "views/manager/store/settings.html",
+      "related_sources": [
+        "views/manager/store/settings.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/07-store-settings/settings.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-store-settings-store-information",
+      "page_name": "Store Information",
+      "role": "manager",
+      "module": "store-settings",
+      "permission_group": "store",
+      "source_html": "views/manager/store/store-information.html",
+      "related_sources": [
+        "views/manager/store/store-information.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/07-store-settings/store-information.md",
+      "verification_status": "partially_verified"
+    },
+    {
+      "document_id": "manager-store-settings-tax-information",
+      "page_name": "Tax Information",
+      "role": "manager",
+      "module": "store-settings",
+      "permission_group": "store",
+      "source_html": "views/manager/store/tax-information.html",
+      "related_sources": [
+        "views/manager/store/tax-information.html",
+        "views/manager/assets/manager-nav.js",
+        "assets/js/role-workspace.js",
+        "backend/routes/managerRoutes.js"
+      ],
+      "documentation_path": "RAG/manager/07-store-settings/tax-information.md",
+      "verification_status": "partially_verified"
+    }
+  ]
+}

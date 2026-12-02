@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .po-page {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .history-filters,
+    .filter-group,
+    .date-range,
+    .po-filters,
+    .table-header-actions,
+    .table-footer,
+    .pager,
+    .rows-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-filters {
+      justify-content: flex-start;
+    }
+
+    .filter-group {
+      min-width: 0;
+    }
+
+    .po-page .filter-group {
+      flex-wrap: nowrap;
+      flex: 1 1 720px;
+      width: auto;
+    }
+
+    .date-picker {
+      position: relative;
+    }
+
+    .po-filters,
+    .table-header-actions {
+      justify-content: flex-start;
+      min-width: 0;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .empty-panel {
+      min-height: 420px;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .panel-header,
+    .table-footer,
+    .pager,
+    .rows-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header,
+    .table-footer {
+      justify-content: space-between;
+      padding: 14px 18px;
+    }
+
+    .panel-header {
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #dde1e6;
+    }
+
+    .panel-header h2 {
+      flex: 0 0 auto;
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .po-table {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+    }
+
+    .po-table th,
+    .po-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 18px;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .po-table th {
+      color: #4b5563;
+      background: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .po-table td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .po-row {
+      cursor: pointer;
+    }
+
+    .po-row:hover {
+      background: #fafbfc;
+    }
+
+    .po-table th:nth-child(n+2),
+    .po-table td:nth-child(n+2) {
+      text-align: center;
+    }
+
+    .po-table .po-status-cell {
+      justify-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 0 10px;
+      background: #eef2f6;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: capitalize;
+    }
+
+    .status-pill.draft {
+      background: #f1f3f5;
+      border-color: #ced4da;
+      color: #495057;
+    }
+
+    .status-pill.created {
+      background: #eaf3ff;
+      border-color: #b8d4f5;
+      color: #174f8a;
+    }
+
+    .status-pill.received {
+      background: #e8f5ee;
+      border-color: #b9dfc8;
+      color: #21643d;
+    }
+
+    .status-pill.completed_refunded {
+      background: #e8f5ee;
+      border-color: #b9dfc8;
+      color: #21643d;
+    }
+
+    .status-pill.completed_resolved {
+      background: #e8f5ee;
+      border-color: #b9dfc8;
+      color: #21643d;
+    }
+
+    .status-pill.completed_missing {
+      background: #e8f5ee;
+      border-color: #b9dfc8;
+      color: #21643d;
+    }
+
+    .status-pill.partially_received {
+      background: #fff3cd;
+      border-color: #e5c564;
+      color: #7a4d00;
+    }
+
+    .status-pill.cancelled {
+      background: #f1f3f5;
+      border-color: #ced4da;
+      color: #495057;
+    }
+
+    .po-status-cell {
+      display: grid;
+      gap: 4px;
+      justify-items: start;
+    }
+
+    .date-range-button,
+    .date-nav-button,
+    .filter-control,
+    .search-field {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 12px;
+    }
+
+    .date-range-button,
+    .date-nav-button {
+      cursor: pointer;
+    }
+
+    .date-range-button {
+      min-width: 240px;
+      justify-content: flex-start;
+    }
+
+    .date-nav-button {
+      width: 40px;
+      min-height: 40px;
+      padding: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .filter-control select,
+    .search-field input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .po-page .filter-control {
+      flex: 0 1 auto;
+      min-width: 150px;
+      max-width: none;
+    }
+
+    .po-page .filter-control select {
+      min-width: 0;
+      width: auto;
+      flex: 1 1 auto;
+      padding-right: 18px;
+    }
+
+    .filter-control select {
+      cursor: pointer;
+    }
+
+    .owner-page .po-page,
+    .manager-page .po-page,
+    .owner-page .po-page .history-filters,
+    .manager-page .po-page .history-filters,
+    .owner-page .po-page .po-filters-bar,
+    .manager-page .po-page .po-filters-bar,
+    .owner-page .po-page .filter-group,
+    .manager-page .po-page .filter-group,
+    .owner-page .po-page .po-filters,
+    .manager-page .po-page .po-filters {
+      overflow: visible !important;
+    }
+
+    .owner-page .po-page .history-filters,
+    .manager-page .po-page .history-filters,
+    .owner-page .po-page .po-filters-bar,
+    .manager-page .po-page .po-filters-bar,
+    .owner-page .po-page .filter-group,
+    .manager-page .po-page .filter-group,
+    .owner-page .po-page .po-filters,
+    .manager-page .po-page .po-filters {
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .po-page [data-po-content],
+    .manager-page .po-page [data-po-content] {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .owner-page .po-page .filter-control.system-select-control,
+    .manager-page .po-page .filter-control.system-select-control {
+      position: relative !important;
+      overflow: visible !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .po-page .filter-control.system-select-control.system-select-open,
+    .manager-page .po-page .filter-control.system-select-control.system-select-open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .po-page .system-select-menu,
+    .manager-page .po-page .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+    }
+
+    .date-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(420px, calc(100vw - 48px));
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.14);
+      display: none;
+      gap: 14px;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .date-picker.open .date-popover {
+      display: grid;
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .input-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .input-field label {
+      color: #5f6874;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .input-field input {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      color: #111827;
+      font: inherit;
+      padding: 0 10px;
+    }
+
+    .date-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .date-actions button {
+      min-height: 36px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 0 12px;
+    }
+
+    .date-actions .apply-date {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .search-field {
+      cursor: text;
+      justify-content: flex-start;
+    }
+
+    .search-field input {
+      width: 220px;
+      font-weight: 600;
+    }
+
+    .pager button,
+    .rows-select,
+    .small-input {
+      height: 34px;
+      border: 1px solid #d8dde3;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      padding: 0 10px;
+    }
+
+    .small-input {
+      width: 46px;
+      text-align: center;
+    }
+
+    .empty-content {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      max-width: 440px;
+    }
+
+    .empty-content h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.18rem;
+      font-weight: 900;
+    }
+
+    .empty-content p {
+      margin: 0;
+      color: #687280;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .primary-button {
+      min-height: 40px;
+      border: 1px solid #20242a;
+      border-radius: 6px;
+      background: #20242a;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 0 14px;
+      margin-top: 8px;
+    }
+
+    .owner-page .po-page,
+    .manager-page .po-page {
+      gap: 18px !important;
+      font-family: Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif !important;
+    }
+
+    .owner-page .po-page .po-title-group,
+    .manager-page .po-page .po-title-group {
+      flex: 0 0 auto;
+      min-width: max-content;
+    }
+
+    .owner-page .po-page .po-title-group h2,
+    .manager-page .po-page .po-title-group h2 {
+      margin: 0 !important;
+      font-family: Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0 !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
+
+    .owner-page .po-page .po-title-group .table-count,
+    .manager-page .po-page .po-title-group .table-count {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      line-height: 1.2;
+    }
+
+    .owner-page .history-filters,
+    .manager-page .history-filters,
+    .owner-page .filter-group,
+    .manager-page .filter-group,
+    .owner-page .date-range,
+    .manager-page .date-range,
+    .owner-page .panel-header,
+    .manager-page .panel-header,
+    .owner-page .table-footer,
+    .manager-page .table-footer,
+    .owner-page .pager,
+    .manager-page .pager,
+    .owner-page .rows-control,
+    .manager-page .rows-control {
+      gap: 8px !important;
+    }
+
+    .owner-page .po-page .page-toolbar,
+    .manager-page .po-page .page-toolbar {
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+
+    .owner-page .po-page .filter-group,
+    .manager-page .po-page .filter-group {
+      flex-wrap: nowrap !important;
+      flex: 1 1 720px !important;
+      width: auto !important;
+    }
+
+    .owner-page .po-page .po-filters,
+    .manager-page .po-page .po-filters,
+    .owner-page .po-page .table-header-actions,
+    .manager-page .po-page .table-header-actions {
+      gap: 10px !important;
+    }
+
+    .owner-page .page-title h1,
+    .manager-page .page-title h1 {
+      color: #222222 !important;
+      font-size: 1.15rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .primary-button,
+    .manager-page .primary-button {
+      min-height: 34px !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      padding: 0 10px !important;
+      font-size: 0.86rem !important;
+      font-weight: 600 !important;
+      background: #333333 !important;
+      border-color: #333333 !important;
+      color: #ffffff !important;
+      transition: none !important;
+    }
+
+    .owner-page .po-page .panel-header,
+    .manager-page .po-page .panel-header {
+      min-height: 58px !important;
+      align-items: center !important;
+      gap: 12px !important;
+      padding: 10px 12px !important;
+    }
+
+    .owner-page .po-page .table-header-actions,
+    .manager-page .po-page .table-header-actions {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+      flex: 1 1 460px !important;
+      margin-left: auto !important;
+      min-width: 0 !important;
+    }
+
+    .owner-page .po-page .filter-control,
+    .owner-page .po-page .date-range-button,
+    .owner-page .po-page .rows-select,
+    .manager-page .po-page .filter-control,
+    .manager-page .po-page .date-range-button,
+    .manager-page .po-page .rows-select {
+      min-height: 38px !important;
+      height: 38px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .po-page .filter-control,
+    .owner-page .po-page .date-range-button,
+    .manager-page .po-page .filter-control,
+    .manager-page .po-page .date-range-button {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+    }
+
+    .owner-page .po-page .filter-control select,
+    .manager-page .po-page .filter-control select {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      width: auto !important;
+      height: 36px !important;
+      border: 0 !important;
+      outline: 0 !important;
+      background: transparent !important;
+      color: #20242a !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding-right: 18px !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .po-page .filter-control,
+    .manager-page .po-page .filter-control {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+    }
+
+    .owner-page .po-page .date-range-button,
+    .manager-page .po-page .date-range-button {
+      min-width: 240px !important;
+      justify-content: flex-start !important;
+    }
+
+    .owner-page .po-page svg,
+    .manager-page .po-page svg {
+      width: 18px !important;
+      height: 18px !important;
+      flex: 0 0 18px !important;
+      color: #667085 !important;
+      fill: none !important;
+      stroke: currentColor !important;
+      stroke-width: 2 !important;
+      stroke-linecap: round !important;
+      stroke-linejoin: round !important;
+    }
+
+    .owner-page .po-page .add-po-button,
+    .owner-page .po-page .add-po-button.system-add-button,
+    .manager-page .po-page .add-po-button,
+    .manager-page .po-page .add-po-button.system-add-button {
+      min-height: 32px !important;
+      height: 32px !important;
+      margin: 0 !important;
+      padding: 0 10px !important;
+      gap: 8px !important;
+      border-radius: 6px !important;
+      font: inherit !important;
+      font-size: 0.78rem !important;
+      font-weight: 400 !important;
+      line-height: 1 !important;
+      letter-spacing: 0 !important;
+      min-width: max-content !important;
+      white-space: nowrap !important;
+      width: auto !important;
+    }
+
+    .owner-page .po-page .add-po-button:hover,
+    .manager-page .po-page .add-po-button:hover {
+      background: #111827 !important;
+      border-color: #111827 !important;
+      color: #ffffff !important;
+    }
+
+    .owner-page .po-page .search-field,
+    .manager-page .po-page .search-field {
+      min-height: 38px !important;
+      height: 38px !important;
+      margin: 0 !important;
+      flex: 1 1 260px !important;
+      max-width: 320px !important;
+      min-width: 220px !important;
+      justify-content: flex-start !important;
+    }
+
+    .owner-page .po-page .search-field input,
+    .manager-page .po-page .search-field input {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    .owner-page .panel,
+    .manager-page .panel,
+    .owner-page .empty-panel,
+    .manager-page .empty-panel {
+      border: 1px solid #cccccc !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .empty-panel,
+    .manager-page .empty-panel {
+      min-height: 280px !important;
+      padding: 20px !important;
+    }
+
+    .owner-page .panel-header,
+    .manager-page .panel-header {
+      min-height: 0 !important;
+      padding: 10px 12px !important;
+      border-bottom: 1px solid #dddddd !important;
+    }
+
+    .owner-page .panel-header h2,
+    .manager-page .panel-header h2,
+    .owner-page .empty-content h2,
+    .manager-page .empty-content h2 {
+      color: #222222 !important;
+      font-size: 0.98rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .empty-content p,
+    .manager-page .empty-content p {
+      color: #555555 !important;
+      font-size: 0.86rem !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .po-table,
+    .manager-page .po-table {
+      min-width: 920px !important;
+    }
+
+    .owner-page .po-table th,
+    .owner-page .po-table td,
+    .manager-page .po-table th,
+    .manager-page .po-table td {
+      padding: 10px 12px !important;
+      border-bottom: 1px solid #dddddd !important;
+      font-size: 0.86rem !important;
+      font-weight: 400 !important;
+      color: #222222 !important;
+    }
+
+    .owner-page .po-table th,
+    .manager-page .po-table th {
+      background: #eeeeee !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .po-page .po-table th:nth-child(n+2),
+    .owner-page .po-page .po-table td:nth-child(n+2) {
+      text-align: center !important;
+    }
+
+    .owner-page .po-page .po-table .po-status-cell {
+      justify-items: center !important;
+    }
+
+    .owner-page .status-pill,
+    .manager-page .status-pill {
+      min-height: 22px !important;
+      border: 1px solid transparent !important;
+      border-radius: 2px !important;
+      padding: 0 7px !important;
+      font-size: 0.76rem !important;
+      font-weight: 600 !important;
+    }
+
+    .owner-page .status-pill.draft {
+      background: #f1f3f5 !important;
+      border-color: #ced4da !important;
+      color: #495057 !important;
+    }
+
+    .owner-page .status-pill.created {
+      background: #eaf3ff !important;
+      border-color: #b8d4f5 !important;
+      color: #174f8a !important;
+    }
+
+    .owner-page .status-pill.partially_received {
+      background: #fff3cd !important;
+      border-color: #e5c564 !important;
+      color: #7a4d00 !important;
+    }
+
+    .owner-page .status-pill.received {
+      background: #e8f5ee !important;
+      border-color: #b9dfc8 !important;
+      color: #21643d !important;
+    }
+
+    .owner-page .status-pill.completed_refunded {
+      background: #e8f5ee !important;
+      border-color: #b9dfc8 !important;
+      color: #21643d !important;
+    }
+
+    .owner-page .status-pill.completed_resolved {
+      background: #e8f5ee !important;
+      border-color: #b9dfc8 !important;
+      color: #21643d !important;
+    }
+
+    .owner-page .status-pill.cancelled {
+      background: #f1f3f5 !important;
+      border-color: #ced4da !important;
+      color: #495057 !important;
+    }
+
+    .owner-page .table-footer,
+    .manager-page .table-footer {
+      min-height: 0 !important;
+      padding: 10px 12px !important;
+      font-size: 0.84rem !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .pager button,
+    .manager-page .pager button,
+    .owner-page .rows-select,
+    .manager-page .rows-select,
+    .owner-page .small-input,
+    .manager-page .small-input {
+      border: 1px solid #bbbbbb !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+    }
+
+    @media (max-width: 960px) {
+      .owner-page .po-page,
+      .manager-page .po-page {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        align-content: flex-start !important;
+        align-self: flex-start !important;
+        flex: 0 0 auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        height: auto !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        gap: 14px !important;
+      }
+
+      .owner-page .po-page > .history-filters,
+      .manager-page .po-page > .history-filters {
+        align-items: flex-start !important;
+        flex-direction: column !important;
+        align-self: flex-start !important;
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        height: auto !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
+
+      .owner-page .po-page .filter-group,
+      .owner-page .po-page .table-header-actions,
+      .manager-page .po-page .filter-group,
+      .manager-page .po-page .table-header-actions {
+        width: 100% !important;
+      }
+
+      .owner-page .po-page .filter-group,
+      .manager-page .po-page .filter-group {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+      }
+
+      .owner-page .po-page [data-po-content],
+      .manager-page .po-page [data-po-content] {
+        align-self: flex-start !important;
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        height: auto !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .owner-page,
+      .manager-page {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
+
+      .owner-page .history-filters,
+      .manager-page .history-filters,
+      .owner-page .panel-header,
+      .manager-page .panel-header,
+      .owner-page .table-footer,
+      .manager-page .table-footer {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .owner-page .po-page .filter-group,
+      .manager-page .po-page .filter-group {
+        flex-wrap: wrap !important;
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+      }
+
+      .owner-page .po-page .po-filters,
+      .owner-page .po-page .table-header-actions,
+      .manager-page .po-page .po-filters,
+      .manager-page .po-page .table-header-actions {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+      }
+
+      .owner-page .po-page [data-po-content],
+      .manager-page .po-page [data-po-content] {
+        margin-top: 0 !important;
+        min-height: 0 !important;
+      }
+
+      .owner-page .po-page .panel-header,
+      .manager-page .po-page .panel-header {
+        align-items: flex-start !important;
+        gap: 12px !important;
+        padding-bottom: 12px !important;
+        text-align: left !important;
+      }
+
+      .owner-page .po-page .panel-header h2,
+      .manager-page .po-page .panel-header h2 {
+        align-self: flex-start !important;
+        justify-self: start !important;
+        text-align: left !important;
+        width: 100% !important;
+      }
+
+      .owner-page .po-page .po-title-group,
+      .manager-page .po-page .po-title-group {
+        align-self: flex-start !important;
+        justify-items: start !important;
+        width: 100% !important;
+        text-align: left !important;
+      }
+
+      .owner-page .po-page .po-title-group .table-count,
+      .manager-page .po-page .po-title-group .table-count {
+        width: 100% !important;
+        text-align: left !important;
+      }
+
+      .owner-page .po-page .table-header-actions,
+      .manager-page .po-page .table-header-actions {
+        display: flex !important;
+        align-items: stretch !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+
+      .owner-page .po-page .table-header-actions .search-field,
+      .manager-page .po-page .table-header-actions .search-field {
+        order: 1 !important;
+        flex: 0 0 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+      }
+
+      .owner-page .po-page .table-header-actions .add-po-button,
+      .manager-page .po-page .table-header-actions .add-po-button {
+        order: 2 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        justify-content: center !important;
+        font-weight: 400 !important;
+      }
+
+      .owner-page .po-page .date-range,
+      .owner-page .po-page .date-picker,
+      .owner-page .po-page .date-range-button,
+      .owner-page .po-page .po-filters,
+      .owner-page .po-page .table-header-actions,
+      .owner-page .po-page .filter-control,
+      .owner-page .po-page .search-field,
+      .owner-page .po-page .search-field input,
+      .manager-page .po-page .date-range,
+      .manager-page .po-page .date-picker,
+      .manager-page .po-page .date-range-button,
+      .manager-page .po-page .po-filters,
+      .manager-page .po-page .table-header-actions,
+      .manager-page .po-page .filter-control,
+      .manager-page .po-page .search-field,
+      .manager-page .po-page .search-field input {
+        max-width: none !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .po-page .date-grid,
+      .manager-page .po-page .date-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+      }
+
+      .owner-page .primary-button,
+      .manager-page .primary-button {
+        width: 100% !important;
+        min-height: 38px !important;
+      }
+
+      .owner-page .table-wrap,
+      .manager-page .table-wrap {
+        overflow: visible !important;
+      }
+
+      .owner-page .po-table,
+      .owner-page .po-table thead,
+      .owner-page .po-table tbody,
+      .owner-page .po-table tr,
+      .owner-page .po-table td,
+      .manager-page .po-table,
+      .manager-page .po-table thead,
+      .manager-page .po-table tbody,
+      .manager-page .po-table tr,
+      .manager-page .po-table td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      .owner-page .po-table thead,
+      .manager-page .po-table thead {
+        display: none !important;
+      }
+
+      .owner-page .po-table tr,
+      .manager-page .po-table tr {
+        border-bottom: 1px solid #cccccc !important;
+        padding: 8px 0 !important;
+      }
+
+      .owner-page .po-table td,
+      .manager-page .po-table td {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        padding: 7px 10px !important;
+        white-space: normal !important;
+        text-align: right !important;
+      }
+
+      .owner-page .po-table td::before,
+      .manager-page .po-table td::before {
+        content: attr(data-label);
+        flex: 0 0 42%;
+        color: #555555;
+        font-weight: 600;
+        text-align: left;
+      }
+
+      .owner-page .table-wrap,
+      .manager-page .table-wrap {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+
+      .owner-page .po-table.keep-table,
+      .owner-page .po-table.keep-table thead,
+      .owner-page .po-table.keep-table tbody,
+      .owner-page .po-table.keep-table tr,
+      .owner-page .po-table.keep-table td,
+      .manager-page .po-table.keep-table,
+      .manager-page .po-table.keep-table thead,
+      .manager-page .po-table.keep-table tbody,
+      .manager-page .po-table.keep-table tr,
+      .manager-page .po-table.keep-table td {
+        display: revert !important;
+        width: auto !important;
+      }
+
+      .owner-page .po-table.keep-table,
+      .manager-page .po-table.keep-table {
+        display: table !important;
+        min-width: 920px !important;
+      }
+
+      .owner-page .po-table.keep-table thead,
+      .manager-page .po-table.keep-table thead {
+        display: table-header-group !important;
+      }
+
+      .owner-page .po-table.keep-table tbody,
+      .manager-page .po-table.keep-table tbody {
+        display: table-row-group !important;
+      }
+
+      .owner-page .po-table.keep-table tr,
+      .manager-page .po-table.keep-table tr {
+        display: table-row !important;
+        padding: 0 !important;
+      }
+
+      .owner-page .po-table.keep-table td,
+      .manager-page .po-table.keep-table td {
+        display: table-cell !important;
+        white-space: nowrap !important;
+        text-align: left !important;
+      }
+
+      .owner-page .po-table.keep-table td::before,
+      .manager-page .po-table.keep-table td::before {
+        content: none !important;
+        display: none !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js"></script>
+  <script src="../../../assets/js/report-date-range-picker.js?v=local-calendar-date-10"></script>
+  <script src="../../../assets/js/purchase-orders-page.js?v=local-date-filter-6"></script>
+  <script src="../../../assets/js/report-date-range-adapter.js?v=date-range-label-2"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page || page.dataset.purchaseOrdersPageReady === "true") return;
+      let allPurchaseOrders = [];
+
+      page.innerHTML = `
+        <section class="po-page" aria-label="Purchase orders">
+          <div class="page-toolbar">
+            <div class="page-title">
+              <h1>Purchase Orders</h1>
+            </div>
+            <button class="primary-button system-add-button add-po-button" type="button">Add Purchase Order</button>
+          </div>
+
+          <div data-po-content></div>
+        </section>
+      `;
+
+      page.querySelector(".add-po-button").addEventListener("click", function () {
+        window.location.href = "add-purchase-order.html";
+      });
+
+      async function loadPurchaseOrders() {
+        const content = page.querySelector("[data-po-content]");
+        content.innerHTML = `
+          <section class="empty-panel" aria-label="Loading purchase orders">
+            <div class="empty-content">
+              <h2>Loading purchase orders...</h2>
+              <p>Please wait while purchase orders are loaded.</p>
+            </div>
+          </section>
+        `;
+
+        try {
+          const result = await window.SakamotoApi.getPurchaseOrders();
+          allPurchaseOrders = result.purchaseOrders || [];
+          renderPurchaseOrders(allPurchaseOrders);
+        } catch (error) {
+          content.innerHTML = `
+            <section class="empty-panel" aria-label="Purchase order loading error">
+              <div class="empty-content">
+                <h2>Unable to load purchase orders.</h2>
+                <p>${escapeHtml(error.message)}</p>
+                <button class="primary-button retry-button" type="button">Try Again</button>
+              </div>
+            </section>
+          `;
+          content.querySelector(".retry-button").addEventListener("click", loadPurchaseOrders);
+        }
+      }
+
+      function renderPurchaseOrders(purchaseOrders, keepSearchFocus) {
+        const content = page.querySelector("[data-po-content]");
+        const query = (page.querySelector("#purchase-order-search")?.value || "").trim().toLowerCase();
+        const visibleOrders = purchaseOrders.filter(function (order) {
+          if (!query) return true;
+          return [
+            order.orderNumber,
+            creatorName(order),
+            creatorRole(order),
+            order.supplierName,
+            order.status,
+            order.itemCount,
+            formatPeso(order.totalAmount),
+            formatDate(order.orderDate),
+            formatDate(expectedDeliveryDateFor(order))
+          ].join(" ").toLowerCase().includes(query);
+        });
+        content.innerHTML = `
+          <section class="panel" aria-label="Purchase order list">
+            <div class="panel-header">
+              <h2>All Purchase Orders</h2>
+              <div class="table-header-actions" aria-label="Purchase order actions">
+                <button class="primary-button system-add-button add-po-button" type="button">Add Purchase Order</button>
+                <label class="search-field" for="purchase-order-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="purchase-order-search" type="search" placeholder="Search purchase orders" value="${escapeHtml(page.querySelector("#purchase-order-search")?.value || "")}">
+                </label>
+              </div>
+            </div>
+            <div class="table-wrap keep-table-wrap">
+              <table class="po-table keep-table">
+                <thead>
+                  <tr>
+                    <th>PO Number</th>
+                    <th>Created By</th>
+                    <th>Role</th>
+                    <th>Supplier</th>
+                    <th>Status</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Order Date</th>
+                    <th>Expected Delivery</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${purchaseOrders.length ? (visibleOrders.length ? visibleOrders.map(function (order) {
+                    return `
+                      <tr class="po-row" data-order-id="${order.id}" tabindex="0" aria-label="View ${escapeHtml(order.orderNumber)}">
+                        <td data-label="PO Number">${escapeHtml(order.orderNumber)}</td>
+                        <td data-label="Created By">${escapeHtml(creatorName(order))}</td>
+                        <td data-label="Role">${escapeHtml(creatorRole(order) || "-")}</td>
+                        <td data-label="Supplier">${escapeHtml(order.supplierName || "-")}</td>
+                        <td data-label="Status"><span class="status-pill ${escapeHtml(order.status)}">${escapeHtml(purchaseOrderStatusLabel(order.status))}</span></td>
+                        <td data-label="Items">${order.itemCount}</td>
+                        <td data-label="Total">${formatPeso(order.totalAmount)}</td>
+                        <td data-label="Order Date">${formatDate(order.orderDate)}</td>
+                        <td data-label="Expected Delivery">${formatDate(expectedDeliveryDateFor(order))}</td>
+                      </tr>
+                    `;
+                  }).join("") : '<tr class="empty-row"><td colspan="9">No matching purchase orders.</td></tr>') : '<tr class="empty-row"><td colspan="9">No purchase orders yet.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" aria-label="Previous page">Previous</button>
+                <button type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input" type="text" value="1" aria-label="Current page">
+                <span>of 1</span>
+              </div>
+              <div class="rows-control">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option><option>100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        `;
+
+        const purchaseOrderSearch = content.querySelector("#purchase-order-search");
+        purchaseOrderSearch.addEventListener("input", function () {
+          renderPurchaseOrders(allPurchaseOrders, true);
+        });
+        if (keepSearchFocus) {
+          purchaseOrderSearch.focus();
+          purchaseOrderSearch.setSelectionRange(purchaseOrderSearch.value.length, purchaseOrderSearch.value.length);
+        }
+
+        content.querySelectorAll(".po-row").forEach(function (row) {
+          row.addEventListener("click", function () {
+            window.location.href = "purchase-order-details.html?id=" + encodeURIComponent(row.dataset.orderId);
+          });
+          row.addEventListener("keydown", function (event) {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            window.location.href = "purchase-order-details.html?id=" + encodeURIComponent(row.dataset.orderId);
+          });
+        });
+      }
+
+      function formatPeso(value) {
+        return "PHP " + Number(value || 0).toFixed(2);
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "-";
+        return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function expectedDeliveryDateFor(order) {
+        if (order.expectedDeliveryDate) return order.expectedDeliveryDate;
+        if (["received", "completed_missing", "completed_refunded", "completed_resolved"].includes(order.status)) {
+          return order.completedAt || null;
+        }
+        return null;
+      }
+
+      function creatorName(order) {
+        return String(order && (order.createdBy?.name || order.createdByName || order.creator?.name) || "").trim() || "Unknown";
+      }
+
+      function creatorRole(order) {
+        return String(order && (order.createdBy?.role || order.createdByRole || order.creator?.role) || "").trim();
+      }
+
+      function purchaseOrderStatusLabel(status) {
+        const labels = {
+          draft: "Draft",
+          created: "Pending",
+          partially_received: "Partially Received",
+          received: "Received",
+          completed_refunded: "Completed (Refunded)",
+          completed_resolved: "Completed (Resolved)",
+          completed_missing: "Completed (Missing Reported)",
+          cancelled: "Cancelled"
+        };
+        return labels[status] || String(status || "Unknown").replace(/_/g, " ");
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+
+      loadPurchaseOrders();
+      window.addEventListener("sakamoto:inventory-updated", loadPurchaseOrders);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") loadPurchaseOrders();
+      });
+    });
+  </script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=owner-desktop-toolbar-1"></script>
+  <script src="../../../assets/js/owner-desktop-layout.js?v=owner-wide-layout-2"></script>
+</body>
+</html>

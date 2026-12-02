@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#E11D48">
+    <title>Sakamoto Loyalty Rewards — Earn More. Redeem More. Enjoy More.</title>
+    <meta name="description"
+        content="Join Sakamoto Loyalty Rewards and earn points every time you purchase. Collect points, unlock exciting rewards, and enjoy exclusive member benefits.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=tablet-navbar-fit-2">
+</head>
+
+<body>
+    <!-- Premium Global Background -->
+    <div class="global-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="brand"><span>Sakamoto</span> Rewards</a>
+            <div class="nav-toggle" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false"
+                role="button" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <nav class="nav-menu" id="nav-menu">
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#rewards">Rewards</a></li>
+                    <li><a href="#benefits">Benefits</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <a href="../auth/customer-login.html" class="btn btn-login">Login</a>
+                    <a href="../auth/customer-register.html" class="btn btn-signup">Sign Up</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Mobile Nav Overlay -->
+    <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+
+    <!-- Hero Section -->
+    <section class="hero fade-in">
+        <!-- Decorative QR watermark -->
+        <div class="hero-watermark" aria-hidden="true">
+            <svg viewBox="0 0 147 147" xmlns="http://www.w3.org/2000/svg" aria-label="QR Code Watermark">
+                <path fill="currentColor"
+                    d="M 0,0 l 7,0 0,7 -7,0 z M 7,0 l 7,0 0,7 -7,0 z M 14,0 l 7,0 0,7 -7,0 z M 21,0 l 7,0 0,7 -7,0 z M 28,0 l 7,0 0,7 -7,0 z M 35,0 l 7,0 0,7 -7,0 z M 42,0 l 7,0 0,7 -7,0 z M 70,0 l 7,0 0,7 -7,0 z M 84,0 l 7,0 0,7 -7,0 z M 98,0 l 7,0 0,7 -7,0 z M 105,0 l 7,0 0,7 -7,0 z M 112,0 l 7,0 0,7 -7,0 z M 119,0 l 7,0 0,7 -7,0 z M 126,0 l 7,0 0,7 -7,0 z M 133,0 l 7,0 0,7 -7,0 z M 140,0 l 7,0 0,7 -7,0 z M 0,7 l 7,0 0,7 -7,0 z M 42,7 l 7,0 0,7 -7,0 z M 56,7 l 7,0 0,7 -7,0 z M 63,7 l 7,0 0,7 -7,0 z M 70,7 l 7,0 0,7 -7,0 z M 84,7 l 7,0 0,7 -7,0 z M 98,7 l 7,0 0,7 -7,0 z M 140,7 l 7,0 0,7 -7,0 z M 0,14 l 7,0 0,7 -7,0 z M 14,14 l 7,0 0,7 -7,0 z M 21,14 l 7,0 0,7 -7,0 z M 28,14 l 7,0 0,7 -7,0 z M 42,14 l 7,0 0,7 -7,0 z M 70,14 l 7,0 0,7 -7,0 z M 77,14 l 7,0 0,7 -7,0 z M 98,14 l 7,0 0,7 -7,0 z M 112,14 l 7,0 0,7 -7,0 z M 119,14 l 7,0 0,7 -7,0 z M 126,14 l 7,0 0,7 -7,0 z M 140,14 l 7,0 0,7 -7,0 z M 0,21 l 7,0 0,7 -7,0 z M 14,21 l 7,0 0,7 -7,0 z M 21,21 l 7,0 0,7 -7,0 z M 28,21 l 7,0 0,7 -7,0 z M 42,21 l 7,0 0,7 -7,0 z M 56,21 l 7,0 0,7 -7,0 z M 63,21 l 7,0 0,7 -7,0 z M 84,21 l 7,0 0,7 -7,0 z M 98,21 l 7,0 0,7 -7,0 z M 112,21 l 7,0 0,7 -7,0 z M 119,21 l 7,0 0,7 -7,0 z M 126,21 l 7,0 0,7 -7,0 z M 140,21 l 7,0 0,7 -7,0 z M 0,28 l 7,0 0,7 -7,0 z M 14,28 l 7,0 0,7 -7,0 z M 21,28 l 7,0 0,7 -7,0 z M 28,28 l 7,0 0,7 -7,0 z M 42,28 l 7,0 0,7 -7,0 z M 63,28 l 7,0 0,7 -7,0 z M 77,28 l 7,0 0,7 -7,0 z M 98,28 l 7,0 0,7 -7,0 z M 112,28 l 7,0 0,7 -7,0 z M 119,28 l 7,0 0,7 -7,0 z M 126,28 l 7,0 0,7 -7,0 z M 140,28 l 7,0 0,7 -7,0 z M 0,35 l 7,0 0,7 -7,0 z M 42,35 l 7,0 0,7 -7,0 z M 56,35 l 7,0 0,7 -7,0 z M 77,35 l 7,0 0,7 -7,0 z M 84,35 l 7,0 0,7 -7,0 z M 98,35 l 7,0 0,7 -7,0 z M 140,35 l 7,0 0,7 -7,0 z M 0,42 l 7,0 0,7 -7,0 z M 7,42 l 7,0 0,7 -7,0 z M 14,42 l 7,0 0,7 -7,0 z M 21,42 l 7,0 0,7 -7,0 z M 28,42 l 7,0 0,7 -7,0 z M 35,42 l 7,0 0,7 -7,0 z M 42,42 l 7,0 0,7 -7,0 z M 56,42 l 7,0 0,7 -7,0 z M 70,42 l 7,0 0,7 -7,0 z M 84,42 l 7,0 0,7 -7,0 z M 98,42 l 7,0 0,7 -7,0 z M 105,42 l 7,0 0,7 -7,0 z M 112,42 l 7,0 0,7 -7,0 z M 119,42 l 7,0 0,7 -7,0 z M 126,42 l 7,0 0,7 -7,0 z M 133,42 l 7,0 0,7 -7,0 z M 140,42 l 7,0 0,7 -7,0 z M 63,49 l 7,0 0,7 -7,0 z M 84,49 l 7,0 0,7 -7,0 z M 0,56 l 7,0 0,7 -7,0 z M 7,56 l 7,0 0,7 -7,0 z M 14,56 l 7,0 0,7 -7,0 z M 21,56 l 7,0 0,7 -7,0 z M 28,56 l 7,0 0,7 -7,0 z M 42,56 l 7,0 0,7 -7,0 z M 49,56 l 7,0 0,7 -7,0 z M 56,56 l 7,0 0,7 -7,0 z M 77,56 l 7,0 0,7 -7,0 z M 84,56 l 7,0 0,7 -7,0 z M 91,56 l 7,0 0,7 -7,0 z M 105,56 l 7,0 0,7 -7,0 z M 119,56 l 7,0 0,7 -7,0 z M 133,56 l 7,0 0,7 -7,0 z M 14,63 l 7,0 0,7 -7,0 z M 35,63 l 7,0 0,7 -7,0 z M 56,63 l 7,0 0,7 -7,0 z M 91,63 l 7,0 0,7 -7,0 z M 98,63 l 7,0 0,7 -7,0 z M 105,63 l 7,0 0,7 -7,0 z M 112,63 l 7,0 0,7 -7,0 z M 126,63 l 7,0 0,7 -7,0 z M 140,63 l 7,0 0,7 -7,0 z M 0,70 l 7,0 0,7 -7,0 z M 7,70 l 7,0 0,7 -7,0 z M 28,70 l 7,0 0,7 -7,0 z M 42,70 l 7,0 0,7 -7,0 z M 49,70 l 7,0 0,7 -7,0 z M 56,70 l 7,0 0,7 -7,0 z M 77,70 l 7,0 0,7 -7,0 z M 84,70 l 7,0 0,7 -7,0 z M 91,70 l 7,0 0,7 -7,0 z M 98,70 l 7,0 0,7 -7,0 z M 119,70 l 7,0 0,7 -7,0 z M 126,70 l 7,0 0,7 -7,0 z M 133,70 l 7,0 0,7 -7,0 z M 0,77 l 7,0 0,7 -7,0 z M 14,77 l 7,0 0,7 -7,0 z M 21,77 l 7,0 0,7 -7,0 z M 28,77 l 7,0 0,7 -7,0 z M 35,77 l 7,0 0,7 -7,0 z M 56,77 l 7,0 0,7 -7,0 z M 63,77 l 7,0 0,7 -7,0 z M 91,77 l 7,0 0,7 -7,0 z M 105,77 l 7,0 0,7 -7,0 z M 119,77 l 7,0 0,7 -7,0 z M 126,77 l 7,0 0,7 -7,0 z M 133,77 l 7,0 0,7 -7,0 z M 140,77 l 7,0 0,7 -7,0 z M 7,84 l 7,0 0,7 -7,0 z M 28,84 l 7,0 0,7 -7,0 z M 42,84 l 7,0 0,7 -7,0 z M 49,84 l 7,0 0,7 -7,0 z M 56,84 l 7,0 0,7 -7,0 z M 84,84 l 7,0 0,7 -7,0 z M 91,84 l 7,0 0,7 -7,0 z M 56,91 l 7,0 0,7 -7,0 z M 70,91 l 7,0 0,7 -7,0 z M 77,91 l 7,0 0,7 -7,0 z M 112,91 l 7,0 0,7 -7,0 z M 133,91 l 7,0 0,7 -7,0 z M 0,98 l 7,0 0,7 -7,0 z M 7,98 l 7,0 0,7 -7,0 z M 14,98 l 7,0 0,7 -7,0 z M 21,98 l 7,0 0,7 -7,0 z M 28,98 l 7,0 0,7 -7,0 z M 35,98 l 7,0 0,7 -7,0 z M 42,98 l 7,0 0,7 -7,0 z M 56,98 l 7,0 0,7 -7,0 z M 70,98 l 7,0 0,7 -7,0 z M 77,98 l 7,0 0,7 -7,0 z M 84,98 l 7,0 0,7 -7,0 z M 98,98 l 7,0 0,7 -7,0 z M 119,98 l 7,0 0,7 -7,0 z M 133,98 l 7,0 0,7 -7,0 z M 0,105 l 7,0 0,7 -7,0 z M 42,105 l 7,0 0,7 -7,0 z M 70,105 l 7,0 0,7 -7,0 z M 77,105 l 7,0 0,7 -7,0 z M 84,105 l 7,0 0,7 -7,0 z M 91,105 l 7,0 0,7 -7,0 z M 112,105 l 7,0 0,7 -7,0 z M 119,105 l 7,0 0,7 -7,0 z M 126,105 l 7,0 0,7 -7,0 z M 133,105 l 7,0 0,7 -7,0 z M 140,105 l 7,0 0,7 -7,0 z M 0,112 l 7,0 0,7 -7,0 z M 14,112 l 7,0 0,7 -7,0 z M 21,112 l 7,0 0,7 -7,0 z M 28,112 l 7,0 0,7 -7,0 z M 42,112 l 7,0 0,7 -7,0 z M 56,112 l 7,0 0,7 -7,0 z M 84,112 l 7,0 0,7 -7,0 z M 98,112 l 7,0 0,7 -7,0 z M 112,112 l 7,0 0,7 -7,0 z M 133,112 l 7,0 0,7 -7,0 z M 140,112 l 7,0 0,7 -7,0 z M 0,119 l 7,0 0,7 -7,0 z M 14,119 l 7,0 0,7 -7,0 z M 21,119 l 7,0 0,7 -7,0 z M 28,119 l 7,0 0,7 -7,0 z M 42,119 l 7,0 0,7 -7,0 z M 56,119 l 7,0 0,7 -7,0 z M 63,119 l 7,0 0,7 -7,0 z M 91,119 l 7,0 0,7 -7,0 z M 105,119 l 7,0 0,7 -7,0 z M 112,119 l 7,0 0,7 -7,0 z M 126,119 l 7,0 0,7 -7,0 z M 0,126 l 7,0 0,7 -7,0 z M 14,126 l 7,0 0,7 -7,0 z M 21,126 l 7,0 0,7 -7,0 z M 28,126 l 7,0 0,7 -7,0 z M 42,126 l 7,0 0,7 -7,0 z M 56,126 l 7,0 0,7 -7,0 z M 70,126 l 7,0 0,7 -7,0 z M 77,126 l 7,0 0,7 -7,0 z M 84,126 l 7,0 0,7 -7,0 z M 91,126 l 7,0 0,7 -7,0 z M 119,126 l 7,0 0,7 -7,0 z M 126,126 l 7,0 0,7 -7,0 z M 0,133 l 7,0 0,7 -7,0 z M 42,133 l 7,0 0,7 -7,0 z M 56,133 l 7,0 0,7 -7,0 z M 70,133 l 7,0 0,7 -7,0 z M 77,133 l 7,0 0,7 -7,0 z M 91,133 l 7,0 0,7 -7,0 z M 119,133 l 7,0 0,7 -7,0 z M 126,133 l 7,0 0,7 -7,0 z M 0,140 l 7,0 0,7 -7,0 z M 7,140 l 7,0 0,7 -7,0 z M 14,140 l 7,0 0,7 -7,0 z M 21,140 l 7,0 0,7 -7,0 z M 28,140 l 7,0 0,7 -7,0 z M 35,140 l 7,0 0,7 -7,0 z M 42,140 l 7,0 0,7 -7,0 z M 56,140 l 7,0 0,7 -7,0 z M 63,140 l 7,0 0,7 -7,0 z M 77,140 l 7,0 0,7 -7,0 z M 84,140 l 7,0 0,7 -7,0 z M 91,140 l 7,0 0,7 -7,0 z M 98,140 l 7,0 0,7 -7,0 z M 112,140 l 7,0 0,7 -7,0 z M 133,140 l 7,0 0,7 -7,0 z" />
+            </svg>
+        </div>
+
+        <div class="container hero-container">
+            <div class="hero-content">
+                <h1>Every Purchase Brings You Closer To Rewards</h1>
+                <p>Become a Sakamoto Rewards Member and earn points every time you shop. Redeem points for free items,
+                   and exciting rewards.</p>
+                <div class="hero-actions">
+                    <a href="../auth/customer-register.html" class="btn btn-primary">Join Rewards</a>
+                    <a href="#how-it-works" class="btn btn-outline">Learn More</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="../../assets/images/landing/hero/sample.png" alt="Customer scanning a loyalty QR code">
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-it-works fade-in">
+        <div class="container">
+            <div class="section-header">
+                <h2>How Sakamoto Loyalty Rewards Works</h2>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Register Your Account</h3>
+                    <p>Create your membership account and become a Sakamoto Rewards member.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Get your Unique QR CODE</h3>
+                    <p>Get your unique QR Code membership instantly.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Earn Points</h3>
+                    <p>Present your QR Code membership during purchases and earn points automatically.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Redeem Rewards</h3>
+                    <p>Use your points to unlock rewards.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rewards Section -->
+    <section id="rewards" class="rewards-section fade-in">
+        <div class="container">
+            <div class="section-header">
+                <h2>Rewards You Can Enjoy</h2>
+            </div>
+            <div class="rewards-grid">
+
+                <!-- Free Bottled Water -->
+                <div class="reward-item">
+                    <div class="reward-image-wrapper">
+                        <img src="../../assets/images/landing/products/1.jpg" class="reward-image" alt="Free Bottled Water">
+                    </div>
+                    <div class="reward-details">
+                        <h3>Free Bottled Water</h3>
+                    </div>
+                </div>
+
+                <!-- Free Soft Drink -->
+                <div class="reward-item">
+                    <div class="reward-image-wrapper">
+                        <img src="../../assets/images/landing/products/2.jpg" class="reward-image" alt="Free Soft Drink">
+                    </div>
+                    <div class="reward-details">
+                        <h3>Free Soft Drink</h3>
+                    </div>
+                </div>
+
+                <!-- Free Coffee -->
+                <div class="reward-item">
+                    <div class="reward-image-wrapper">
+                        <img src="../../assets/images/landing/products/3.jpg" class="reward-image" alt="Free Coffee">
+                    </div>
+                    <div class="reward-details">
+                        <h3>Free Coffee</h3>
+                    </div>
+                </div>
+
+                <!-- Free Chips -->
+                <div class="reward-item">
+                    <div class="reward-image-wrapper">
+                        <img src="../../assets/images/landing/products/4.jpg" class="reward-image" alt="Free Chips">
+                    </div>
+                    <div class="reward-details">
+                        <h3>Free Chips</h3>
+                    </div>
+                </div>
+
+                <!-- Free Instant Noodles -->
+                <div class="reward-item">
+                    <div class="reward-image-wrapper">
+                        <img src="../../assets/images/landing/products/5.jpg" class="reward-image" alt="Free Instant Noodles">
+                    </div>
+                    <div class="reward-details">
+                        <h3>Free Instant Noodles</h3>
+                    </div>
+                </div>
+
+                <!-- Free Ice Cream -->
+                <div class="reward-item">
+                    <div class="reward-image-wrapper">
+                        <img src="../../assets/images/landing/products/6.jpg" class="reward-image" alt="Free Ice Cream">
+                    </div>
+                    <div class="reward-details">
+                        <h3>Free Ice Cream</h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Membership Benefits -->
+    <section id="benefits" class="benefits-section fade-in">
+        <div class="container">
+            <div class="section-header">
+                <h2>Why Join Sakamoto Loyalty Rewards?</h2>
+            </div>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                            <path d="M5 3v4" />
+                            <path d="M7 5H3" />
+                        </svg></div>
+                    <h3>Earn Loyalty Points</h3>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="8" width="18" height="4" rx="1" />
+                            <path d="M12 8v13" />
+                            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+                            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+                        </svg></div>
+                    <h3>Redeem Rewards Easily</h3>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                            <path d="M12 18h.01" />
+                        </svg></div>
+                    <h3>Digital QR Code Membership</h3>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg></div>
+                    <h3>Fast and Convenient</h3>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14" />
+                        </svg></div>
+                    <h3>Exclusive Member Benefits</h3>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" x2="12" y1="20" y2="10" />
+                            <line x1="18" x2="18" y1="20" y2="4" />
+                            <line x1="6" x2="6" y1="20" y2="14" />
+                        </svg></div>
+                    <h3>Simple Reward Tracking</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FAQ Section -->
+    <section id="faq" class="faq-section fade-in">
+        <div class="container">
+            <div class="section-header">
+                <h2>FAQ</h2>
+            </div>
+            <div class="faq-accordion" id="faq-accordion">
+                <div class="faq-item">
+                    <div class="faq-header">
+                        <h3>Is joining free?</h3>
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-body">
+                        <p>Yes, joining our loyalty program is completely free with no hidden fees.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-header">
+                        <h3>How do I get my QR Code membership?</h3>
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-body">
+                        <p>Upon registration, a unique digital QR Code will be generated instantly and linked to your
+                            account.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-header">
+                        <h3>How do I earn points?</h3>
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-body">
+                        <p>As a registered member, present your membership QR code to the cashier when making a purchase
+                            so it can be scanned and your points credited according to the current loyalty program
+                            rules.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-header">
+                        <h3>How do I redeem rewards?</h3>
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-body">
+                        <p>Once you accumulate enough points, you can present your digital QR CODE membership to the
+                            cashier and exchange your points for rewards like free drinks or many more.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="join" class="final-cta fade-in">
+        <div class="container">
+            <h2>Start Earning Rewards Today</h2>
+            <p>Join Sakamoto Loyalty Rewards and enjoy benefits with every purchase.</p>
+            <a href="../auth/customer-register.html" class="btn btn-primary btn-large">Join Sakamoto Rewards</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <a href="#" class="footer-brand"><span>Sakamoto</span> Rewards</a>
+            <div class="footer-social">
+                <p>Follow us on Facebook for more updates:</p>
+                <a class="footer-social-link"
+                    href="https://www.facebook.com/people/Sakamoto-Convenience-Branch/61574897142768/"
+                    target="_blank" rel="noopener noreferrer">
+                    <svg class="footer-facebook-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="12" fill="#1877F2" />
+                        <path fill="#fff"
+                            d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.4-.1-2.7-.1-2.7 0-4.5 1.6-4.5 4.6v2H6.8v3.2h2.8V21h3.9Z" />
+                    </svg>
+                    <span>Sakamoto Convenience Store</span>
+                </a>
+            </div>
+            <p>&copy; 2026 Sakamoto Loyalty Rewards. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

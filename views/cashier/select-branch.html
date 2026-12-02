@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto POS | Select Branch</title>
+  <link rel="stylesheet" href="assets/cashier.css?v=modal-guard-2&sidebar-label-color=20261007-3">
+  <style>
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #eef1f4;
+      color: #111827;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      padding: 18px;
+    }
+
+    .branch-select-shell {
+      width: min(100%, 520px);
+      border: 1px solid #cfd6df;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .branch-select-header {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .branch-select-header span {
+      display: block;
+      color: #667085;
+      font-size: 0.76rem;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .branch-select-header h1 {
+      margin: 5px 0 0;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+
+    .branch-select-body {
+      display: grid;
+      gap: 14px;
+      padding: 18px 22px 20px;
+    }
+
+    .branch-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .branch-option {
+      min-height: 56px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #d8dde3;
+      border-radius: 5px;
+      background: #ffffff;
+      color: #111827;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .branch-option:hover,
+    .branch-option:focus-visible {
+      border-color: #111827;
+      background: #FFF1F3;
+      outline: 0;
+    }
+
+    .branch-option.selected {
+      border-color: #111827;
+      background: #f3f4f6;
+    }
+
+    .branch-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d8dde3;
+      border-radius: 5px;
+      background: #ffffff;
+      color: #20242a;
+    }
+
+    .branch-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .branch-option strong {
+      min-width: 0;
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 0.94rem;
+      line-height: 1.25;
+    }
+
+    .branch-message {
+      margin: 0;
+      color: #b42318;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .branch-message:empty {
+      display: none;
+    }
+
+    .branch-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .branch-actions .primary-button,
+    .branch-actions .ghost-button {
+      min-height: 40px;
+      border-radius: 5px;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 10px;
+      }
+
+      .branch-select-header,
+      .branch-select-body {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .branch-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .branch-actions .primary-button,
+      .branch-actions .ghost-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="branch-select-shell" aria-labelledby="branch-select-title">
+    <header class="branch-select-header">
+      <span data-welcome-label>Welcome</span>
+      <h1 id="branch-select-title">Select Branch</h1>
+    </header>
+    <section class="branch-select-body">
+      <div class="branch-list" data-branch-list aria-label="Assigned branches"></div>
+      <p class="branch-message" data-branch-message role="alert"></p>
+      <div class="branch-actions">
+        <button class="ghost-button" type="button" data-logout>Logout</button>
+        <button class="primary-button" type="button" data-continue disabled>Continue</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/js/api.js?v=cashier-lock-8&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script>
+    (function () {
+      const list = document.querySelector("[data-branch-list]");
+      const message = document.querySelector("[data-branch-message]");
+      const continueButton = document.querySelector("[data-continue]");
+      const logoutButton = document.querySelector("[data-logout]");
+      const welcomeLabel = document.querySelector("[data-welcome-label]");
+      let selectedBranchId = null;
+
+      loadBranches();
+
+      list.addEventListener("click", function (event) {
+        const option = event.target.closest("[data-branch-id]");
+        if (!option) return;
+        selectBranch(option.dataset.branchId);
+      });
+
+      list.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const option = event.target.closest("[data-branch-id]");
+        if (!option) return;
+        event.preventDefault();
+        selectBranch(option.dataset.branchId);
+      });
+
+      continueButton.addEventListener("click", async function () {
+        if (!selectedBranchId) {
+          showMessage("Select a branch to continue.");
+          return;
+        }
+        continueButton.disabled = true;
+        continueButton.textContent = "Opening POS...";
+        try {
+          await window.SakamotoApi.selectCashierBranch(selectedBranchId);
+          window.location.replace("dashboard.html");
+        } catch (error) {
+          showMessage(error.message || "Unable to select branch.");
+          continueButton.disabled = false;
+          continueButton.textContent = "Continue";
+        }
+      });
+
+      logoutButton.addEventListener("click", async function () {
+        try {
+          await fetch("/api/auth/logout", { method: "POST", keepalive: true });
+          localStorage.removeItem("sakamotoAuthToken");
+          localStorage.removeItem("sakamotoUser");
+          sessionStorage.removeItem("sakamotoAuthToken");
+          sessionStorage.removeItem("sakamotoUser");
+        } catch (error) {}
+        window.location.replace("/views/auth/login.html");
+      });
+
+      async function loadBranches() {
+        setLoading();
+        try {
+          const result = await window.SakamotoApi.getCashierBranches();
+          const user = result.user || readUser();
+          const branches = result.branches || [];
+          const name = user.fullName || user.full_name || user.username || "Cashier";
+          welcomeLabel.textContent = "Welcome, " + name;
+          saveUser(user);
+
+          if (!result.branchSelectionRequired && result.activeBranch && result.activeBranch.id) {
+            window.location.replace("dashboard.html");
+            return;
+          }
+          if (branches.length === 1) {
+            await window.SakamotoApi.selectCashierBranch(branches[0].id);
+            window.location.replace("dashboard.html");
+            return;
+          }
+          renderBranches(branches);
+        } catch (error) {
+          list.innerHTML = "";
+          showMessage(error.message || "Unable to load assigned branches.");
+        }
+      }
+
+      function setLoading() {
+        list.innerHTML = '<div class="branch-option" aria-live="polite"><span class="branch-icon">' + branchIcon() + '</span><strong>Loading branches...</strong></div>';
+      }
+
+      function renderBranches(branches) {
+        if (!branches.length) {
+          list.innerHTML = "";
+          showMessage("No assigned branches were found for this cashier account.");
+          return;
+        }
+        list.innerHTML = branches.map(function (branch) {
+          return '<button class="branch-option" type="button" data-branch-id="' + escapeHtml(branch.id) + '">' +
+            '<span class="branch-icon" aria-hidden="true">' + branchIcon() + '</span>' +
+            '<strong>' + escapeHtml(branch.name || ("Branch " + branch.id)) + '</strong>' +
+          '</button>';
+        }).join("");
+      }
+
+      function selectBranch(branchId) {
+        selectedBranchId = Number(branchId);
+        list.querySelectorAll("[data-branch-id]").forEach(function (option) {
+          option.classList.toggle("selected", Number(option.dataset.branchId) === selectedBranchId);
+        });
+        continueButton.disabled = !selectedBranchId;
+        showMessage("");
+      }
+
+      function showMessage(text) {
+        message.textContent = text || "";
+      }
+
+      function readUser() {
+        try {
+          return JSON.parse(localStorage.getItem("sakamotoUser") || sessionStorage.getItem("sakamotoUser") || "null") || {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function saveUser(user) {
+        if (!user) return;
+        try {
+          const value = JSON.stringify(user);
+          if (localStorage.getItem("sakamotoAuthToken")) localStorage.setItem("sakamotoUser", value);
+          if (sessionStorage.getItem("sakamotoAuthToken")) sessionStorage.setItem("sakamotoUser", value);
+        } catch (error) {}
+      }
+
+      function branchIcon() {
+        return '<svg viewBox="0 0 24 24"><path d="M4 10h16"></path><path d="M5 10l1-5h12l1 5"></path><path d="M6 10v9"></path><path d="M18 10v9"></path><path d="M4 19h16"></path><path d="M9 19v-5h6v5"></path></svg>';
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char];
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

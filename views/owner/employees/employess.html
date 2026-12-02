@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=employee-modal-controls-6&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .employees-page {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .page-toolbar,
+    .toolbar-actions,
+    .employee-top-filters,
+    .filter-row,
+    .table-header,
+    .table-actions,
+    .table-footer,
+    .pager,
+    .rows-control,
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-toolbar,
+    .table-header,
+    .table-footer,
+    .form-actions {
+      justify-content: space-between;
+    }
+
+    .form-actions {
+      justify-content: flex-end;
+    }
+
+    .employee-top-filters {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .employee-top-filters > .filter-row {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: auto;
+    }
+
+    .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host {
+      align-items: center !important;
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      gap: 14px !important;
+      justify-content: flex-start !important;
+      padding-top: 8px !important;
+      width: 100% !important;
+    }
+
+    .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row {
+      align-items: center !important;
+      display: flex !important;
+      flex: 1 1 auto !important;
+      flex-wrap: wrap !important;
+      gap: 12px !important;
+      min-width: 0 !important;
+      width: auto !important;
+    }
+
+    .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row > .filter-control {
+      flex: 0 0 auto !important;
+      min-width: 124px !important;
+      width: auto !important;
+    }
+
+    html.sakamoto-owner-desktop-profile-toolbar .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host {
+      align-items: center !important;
+      display: flex !important;
+      flex-flow: row nowrap !important;
+      justify-content: flex-start !important;
+      width: 100% !important;
+    }
+
+    html.sakamoto-owner-desktop-profile-toolbar .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row {
+      align-items: center !important;
+      display: flex !important;
+      flex: 1 1 auto !important;
+      flex-wrap: nowrap !important;
+      justify-content: flex-start !important;
+      min-width: 0 !important;
+      order: 0 !important;
+      width: auto !important;
+    }
+
+    html.sakamoto-owner-desktop-profile-toolbar .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-notification-shell,
+    html.sakamoto-owner-desktop-profile-toolbar .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-user-card {
+      flex: 0 0 auto !important;
+      order: 0 !important;
+    }
+
+    html.sakamoto-owner-desktop-profile-toolbar .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-notification-shell {
+      margin-left: auto !important;
+    }
+
+    html.sakamoto-owner-desktop-profile-toolbar .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    @media (min-width: 761px) and (max-width: 1280px) and (orientation: landscape) {
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host {
+        align-items: flex-start !important;
+        column-gap: 12px !important;
+        display: flex !important;
+        flex-flow: row wrap !important;
+        justify-content: flex-start !important;
+        row-gap: 12px !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-notification-shell,
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-user-card {
+        flex: 0 0 auto !important;
+        order: 1 !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-notification-shell {
+        margin-left: auto !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-notification-shell + .owner-user-card {
+        margin-left: 0 !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host::after {
+        content: "" !important;
+        display: block !important;
+        flex: 0 0 100% !important;
+        height: 0 !important;
+        order: 1 !important;
+        pointer-events: none !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row {
+        align-items: center !important;
+        display: flex !important;
+        flex: 1 0 100% !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        justify-content: flex-start !important;
+        min-width: 0 !important;
+        order: 2 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row > .filter-control,
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row > .filter-control.system-select-control {
+        flex: 0 0 auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        width: fit-content !important;
+      }
+    }
+
+    .owner-page .employees-page .employee-top-filters,
+    .owner-page .employees-page .filter-row {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .employees-page .employee-top-filters .filter-control {
+      box-sizing: border-box !important;
+      gap: 9px !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
+
+    .owner-page .employees-page .employee-top-filters .filter-control > svg {
+      color: #e11d48 !important;
+      fill: none !important;
+      flex: 0 0 16px !important;
+      height: 16px !important;
+      stroke: currentColor !important;
+      stroke-width: 1.8 !important;
+      width: 16px !important;
+    }
+
+    .owner-page .employees-page .employee-top-filters:has(.system-select-open),
+    .owner-page .employees-page .filter-row:has(.system-select-open) {
+      z-index: 15000 !important;
+    }
+
+    .owner-page .employees-page .table-panel,
+    .owner-page .employees-page .table-wrap {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .owner-page .employees-page .filter-control.system-select-control {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .employees-page .filter-control.system-select-control.system-select-open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .employees-page .system-select-menu {
+      display: none !important;
+      position: absolute !important;
+      top: calc(100% + 4px) !important;
+      left: -1px !important;
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .owner-page .employees-page .system-select-open > .system-select-menu {
+      display: grid !important;
+    }
+
+    .page-title h1,
+    .table-header h2,
+    .modal-header h2 {
+      margin: 0;
+      color: #111827;
+      letter-spacing: 0;
+    }
+
+    .page-title h1 {
+      font-size: 1.22rem;
+      font-weight: 750;
+    }
+
+    .table-header h2,
+    .modal-header h2 {
+      font-size: 0.98rem;
+      font-weight: 750;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .text-button,
+    .filter-control,
+    .search-field,
+    .rows-select,
+    .pager button {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0 12px;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .text-button,
+    .rows-select,
+    .pager button {
+      cursor: pointer;
+    }
+
+    .primary-button {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .owner-page .employees-page [data-save-label].primary-button {
+      font-weight: 400 !important;
+    }
+
+    .danger-button {
+      background: #b42318;
+      border-color: #b42318;
+      color: #ffffff;
+    }
+
+    .danger-button.hidden,
+    .employee-modal-backdrop.hidden {
+      display: none;
+    }
+
+    [data-resend-activation][hidden] {
+      display: none !important;
+    }
+
+    .owner-page .employees-page [data-bulk-delete].hidden {
+      display: none !important;
+    }
+
+    .text-button {
+      min-height: 32px;
+      border: 0;
+      background: transparent;
+      color: #20242a;
+      padding: 0 4px;
+    }
+
+    .text-button.delete {
+      color: #b42318;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr);
+      width: 100%;
+    }
+
+    .employee-top-filters .filter-control {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 124px;
+    }
+
+    .table-actions .search-field {
+      flex: 0 1 280px;
+      width: 280px;
+    }
+
+    .owner-page .employees-page .table-panel > .table-header:first-child {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 16px !important;
+    }
+
+    .owner-page .employees-page .table-panel > .table-header:first-child .table-actions {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      margin-left: auto !important;
+      width: auto !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .employees-page .selection-count {
+      display: none !important;
+    }
+
+    .owner-page .employees-page .table-panel > .table-header:first-child .primary-button,
+    .owner-page .employees-page .table-panel > .table-header:first-child .danger-button,
+    .owner-page .employees-page .table-panel > .table-header:first-child .search-field {
+      flex: 0 0 auto !important;
+      width: auto !important;
+    }
+
+    .owner-page .employees-page .table-panel > .table-header:first-child .search-field {
+      width: 280px !important;
+    }
+
+    @media (min-width: 1025px) {
+      .owner-page .employees-page [data-add-employee].primary-button {
+        font-weight: 400 !important;
+      }
+    }
+
+    .search-field,
+    .filter-control {
+      width: 100%;
+      justify-content: flex-start;
+      min-width: 0;
+    }
+
+    .search-field input,
+    .filter-control select,
+    .field input,
+    .field select {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #111827;
+      font: inherit;
+      font-weight: 550;
+    }
+
+    .table-panel,
+    .employee-modal {
+      min-width: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #d9dee5;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+
+    .owner-page .employees-page .table-panel {
+      overflow: visible !important;
+    }
+
+    .employee-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(17, 24, 39, 0.42);
+      animation: modalFadeIn 0.16s ease-out;
+    }
+
+    .employee-modal .system-select-menu {
+      z-index: 15002 !important;
+    }
+
+    .employee-modal {
+      width: min(640px, 100%);
+      max-height: calc(100vh - 48px);
+      display: grid;
+      overflow-y: auto;
+      animation: modalLiftIn 0.18s ease-out;
+    }
+
+    .employee-action-modal {
+      width: min(460px, 100%);
+    }
+
+    .employee-action-body {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .employee-action-body p {
+      margin: 0;
+      color: #475467;
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .employee-action-email {
+      display: block;
+      margin-top: 4px;
+      color: #111827;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .employee-action-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #20242a;
+      border-radius: 50%;
+      animation: employeeSpin 0.8s linear infinite;
+    }
+
+    .employee-action-spinner.hidden {
+      display: none;
+    }
+
+    .employee-modal-backdrop.processing .modal-close,
+    .employee-modal-backdrop.processing button {
+      pointer-events: none;
+      opacity: 0.68;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalLiftIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes employeeSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .modal-header {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #edf0f3;
+      padding: 12px 18px;
+    }
+
+    .modal-close {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .employee-form {
+      display: grid;
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field span {
+      color: #475467;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      padding: 0 11px;
+      background: #ffffff;
+    }
+
+    .employee-form .field.employee-role-select {
+      grid-column: 1 / -1;
+      position: relative;
+    }
+
+    .employee-form .field.employee-role-select > .system-select-button {
+      box-sizing: border-box !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      width: 100% !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 11px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      font-size: 0.9rem !important;
+      font-weight: 500 !important;
+      line-height: 1 !important;
+    }
+
+    .employee-form .field.employee-role-select > .system-select-button::after {
+      position: static !important;
+      top: auto !important;
+      right: auto !important;
+      flex: 0 0 8px !important;
+      margin-left: 10px !important;
+      transform: translateY(-2px) rotate(45deg) !important;
+    }
+
+    .owner-page .employees-page .employee-top-filters .system-select-button {
+      justify-content: flex-start !important;
+    }
+
+    .owner-page .employees-page .employee-top-filters .system-select-button::after {
+      position: static !important;
+      top: auto !important;
+      right: auto !important;
+      flex: 0 0 8px !important;
+      margin-left: 10px !important;
+      transform: translateY(-2px) rotate(45deg) !important;
+    }
+
+    .field input.field-invalid {
+      border-color: #b42318;
+    }
+
+    .field input.field-valid {
+      border-color: #067647;
+    }
+
+    .field-message {
+      min-height: 16px;
+      color: #667085;
+      font-size: 0.76rem;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .field-message.error {
+      color: #b42318;
+    }
+
+    .field-message.success {
+      color: #067647;
+    }
+
+    .stores-access {
+      display: grid;
+      gap: 12px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfd;
+    }
+
+    .stores-access[hidden] {
+      display: none;
+    }
+
+    .access-header {
+      display: grid;
+      gap: 3px;
+    }
+
+    .access-header strong {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .access-header span,
+    .access-note {
+      color: #667085;
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .access-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .access-list.disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .access-mode {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .store-access-search {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      padding: 0 11px;
+      outline: none;
+    }
+
+    .store-access-search[hidden],
+    .access-list[hidden] {
+      display: none;
+    }
+
+    .check-row {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #e4e7ec;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 10px;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: #20242a;
+      flex: 0 0 auto;
+    }
+
+    .check-row input:disabled + span {
+      color: #667085;
+    }
+
+    .table-header,
+    .table-footer {
+      min-height: 58px;
+      border-bottom: 1px solid #edf0f3;
+      padding: 12px 18px;
+    }
+
+    .table-footer {
+      border-top: 1px solid #edf0f3;
+      border-bottom: 0;
+    }
+
+    .table-count,
+    .selection-count,
+    .rows-control {
+      color: #667085;
+      font-size: 0.86rem;
+      font-weight: 550;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+.employees-table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+    }
+
+    .employees-table th,
+    .employees-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 18px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .employees-table th {
+      background: #FFF1F3;
+      color: #475467;
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    .employees-table td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 550;
+    }
+
+    .employee-row {
+      cursor: pointer;
+    }
+
+    .employee-row:hover td,
+    .employee-row:focus td {
+      background: #fbfcfd;
+    }
+
+    .employee-row:focus {
+      outline: 3px solid rgba(32, 36, 42, 0.1);
+      outline-offset: -3px;
+    }
+
+    .select-column {
+      width: 48px;
+      text-align: center;
+    }
+
+    .select-column input {
+      width: 16px;
+      height: 16px;
+      accent-color: #20242a;
+      cursor: pointer;
+    }
+
+    .employee-name strong {
+      display: block;
+      color: #101828;
+      font-weight: 700;
+    }
+
+    .employee-name span {
+      display: block;
+      margin-top: 2px;
+      color: #667085;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .role-badge.owner {
+      background: #eef4ff;
+      color: #344054;
+    }
+
+    .role-badge.manager {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .role-badge.cashier {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 9px;
+      background: #f2f4f7;
+      color: #344054;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .status-badge.active {
+      background: #ecfdf3;
+      color: #067647;
+    }
+
+    .status-badge.inactive {
+      background: #fef3f2;
+      color: #b42318;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .details-body {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .detail-card {
+      display: grid;
+      gap: 4px;
+      min-height: 70px;
+      border: 1px solid #edf0f3;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfd;
+    }
+
+    .detail-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-label {
+      color: #667085;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .detail-value {
+      color: #111827;
+      font-size: 0.94rem;
+      font-weight: 650;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid #edf0f3;
+      padding: 12px 18px;
+    }
+
+    .empty-row td {
+      color: #667085;
+      text-align: center;
+      padding: 34px 18px;
+    }
+
+    .pager button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 900px) {
+      .filter-row,
+      .form-grid,
+      .access-list,
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pin-actions {
+        width: 100%;
+      }
+
+      .modal-footer {
+        align-items: stretch;
+      }
+
+      .page-toolbar,
+      .toolbar-actions,
+      .employee-top-filters,
+      .table-actions,
+      .table-footer,
+      .form-actions {
+        align-items: stretch;
+      }
+
+      .toolbar-actions,
+      .table-actions,
+      .form-actions,
+      .pager,
+      .rows-control,
+      .table-settings {
+        width: 100%;
+      }
+
+      .employee-top-filters {
+        align-items: center;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .employee-top-filters .filter-control,
+      .employee-top-filters .filter-control.system-select-control {
+        flex: 0 1 50% !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+
+      .primary-button,
+      .secondary-button,
+      .danger-button,
+      .rows-select,
+      .pager button {
+        width: 100%;
+      }
+
+      .owner-page .employees-page .filter-row,
+      .owner-page .employees-page .filter-control,
+      .owner-page .employees-page .filter-control.system-select-control {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters .filter-control,
+      .owner-page .employees-page .employee-top-filters .filter-control.system-select-control {
+        flex: 0 1 50% !important;
+        width: auto !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host {
+        align-items: center !important;
+        flex-wrap: wrap !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row {
+        flex: 1 0 100% !important;
+        order: 2 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-user-card {
+        margin-left: auto !important;
+        order: 1 !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row > .filter-control,
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row > .filter-control.system-select-control {
+        flex: 1 1 calc(50% - 6px) !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+
+      .owner-page .employees-page .filter-control select,
+      .owner-page .employees-page .system-select-native,
+      .owner-page .employees-page .system-select-button {
+        flex: 1 1 auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .system-select-menu {
+        max-width: calc(100% + 2px) !important;
+        min-width: calc(100% + 2px) !important;
+        width: calc(100% + 2px) !important;
+      }
+
+      .owner-page .employees-page .search-field {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .search-field input {
+        flex: 1 1 auto !important;
+        height: 36px !important;
+        min-height: 0 !important;
+        max-height: 36px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .row-actions {
+        align-items: stretch !important;
+        display: grid !important;
+        gap: 8px !important;
+        grid-template-columns: 1fr !important;
+        justify-content: stretch !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .row-actions .text-button,
+      .owner-page .employees-page .row-actions .danger-button {
+        border: 1px solid #d8dde3 !important;
+        border-radius: 6px !important;
+        display: inline-flex !important;
+        justify-content: center !important;
+        min-width: 0 !important;
+        padding: 0 12px !important;
+        white-space: nowrap !important;
+        width: 100% !important;
+      }
+
+    }
+
+    @media (max-width: 760px) {
+      .owner-page .employees-page .employee-modal .modal-header {
+        align-items: center !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        justify-content: space-between !important;
+      }
+
+      .owner-page .employees-page .employee-modal .modal-header h2 {
+        flex: 1 1 auto;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+        min-width: 0;
+      }
+
+      .owner-page .employees-page .employee-modal .modal-close {
+        align-items: center !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        color: #667085 !important;
+        display: inline-flex !important;
+        flex: 0 0 32px !important;
+        font-size: 1.2rem !important;
+        justify-content: center !important;
+        height: 32px !important;
+        line-height: 1 !important;
+        min-height: 32px !important;
+        min-width: 32px !important;
+        max-width: 32px !important;
+        order: 0 !important;
+        padding: 0 !important;
+        width: 32px !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters,
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host {
+        align-items: center !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters > .filter-row,
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .filter-row {
+        align-items: stretch !important;
+        display: flex !important;
+        flex: 1 0 100% !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        order: 2 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters.owner-profile-toolbar-host > .owner-user-card {
+        order: 1 !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+      }
+
+      .owner-page .employees-page .employee-top-filters .filter-control,
+      .owner-page .employees-page .employee-top-filters .filter-control.system-select-control,
+      .owner-page .employees-page .employee-top-filters .system-select-button,
+      .owner-page .employees-page .employee-top-filters select {
+        max-width: none !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .table-panel > .table-header:first-child,
+      .owner-page .employees-page .table-header {
+        align-items: flex-start !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        gap: 12px !important;
+        justify-content: flex-start !important;
+        min-height: 0 !important;
+        padding: 10px 12px 12px !important;
+        text-align: left !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .table-header h2 {
+        align-self: flex-start !important;
+        text-align: left !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .table-panel > .table-header:first-child .table-actions,
+      .owner-page .employees-page .table-actions {
+        align-items: stretch !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        justify-content: flex-start !important;
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .table-panel > .table-header:first-child .primary-button,
+      .owner-page .employees-page .table-panel > .table-header:first-child .danger-button,
+      .owner-page .employees-page .table-panel > .table-header:first-child .search-field,
+      .owner-page .employees-page .table-actions .primary-button,
+      .owner-page .employees-page .table-actions .danger-button,
+      .owner-page .employees-page .table-actions .search-field {
+        max-width: none !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .table-wrap {
+        display: block !important;
+        max-height: none !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        width: 100% !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+
+      .owner-page .employees-page .employees-table {
+        display: table !important;
+        min-width: 980px !important;
+        width: 100% !important;
+      }
+
+      .owner-page .employees-page .employees-table thead {
+        display: table-header-group !important;
+      }
+
+      .owner-page .employees-page .employees-table tbody {
+        display: table-row-group !important;
+      }
+
+      .owner-page .employees-page .employees-table tr {
+        display: table-row !important;
+        padding: 0 !important;
+      }
+
+      .owner-page .employees-page .employees-table th,
+      .owner-page .employees-page .employees-table td {
+        display: table-cell !important;
+        text-align: left !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        width: auto !important;
+      }
+
+      .owner-page .employees-page .employees-table td::before {
+        content: none !important;
+        display: none !important;
+      }
+
+      .owner-page .employees-page .row-actions {
+        align-items: center !important;
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 8px !important;
+        justify-content: flex-end !important;
+        width: auto !important;
+      }
+
+      .owner-page .employees-page .row-actions .text-button {
+        border: 0 !important;
+        min-width: 0 !important;
+        padding: 0 4px !important;
+        width: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js?v=employee-pin-resend-2&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      let systemStores = [];
+      let employees = [];
+
+      let selectedIds = [];
+      let editingId = null;
+      let currentPage = 1;
+
+      page.innerHTML = `
+        <section class="employees-page" aria-label="Employee Management">
+          <div class="page-toolbar">
+            <div class="page-title">
+              <h1>Employee Management</h1>
+            </div>
+          </div>
+
+          <div class="employee-top-filters" aria-label="Employee filters">
+            <div class="filter-row">
+              <label class="filter-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+                <select data-store-filter data-menu-skip-selected="true">
+                  <option value="All">All branches</option>
+                  ${systemStores.map(function (store) {
+                    return '<option value="' + escapeHtml(store.id) + '">' + escapeHtml(store.name) + '</option>';
+                  }).join("")}
+                </select>
+              </label>
+              <label class="filter-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
+                <select data-role-filter data-menu-skip-selected="true">
+                  <option value="All">All roles</option>
+                  <option value="Owner">Owner</option>
+                  <option value="Manager">Manager</option>
+                  <option value="Cashier">Cashier</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="employee-modal-backdrop hidden" data-employee-form-panel aria-hidden="true">
+            <section class="employee-modal" role="dialog" aria-modal="true" aria-labelledby="employee-form-title">
+              <div class="modal-header">
+                <h2 id="employee-form-title" data-form-title>Add Employee</h2>
+                <button class="secondary-button modal-close" type="button" data-close-employee aria-label="Close employee form">&times;</button>
+              </div>
+            <form class="employee-form" data-employee-form>
+              <div class="form-grid">
+                <label class="field">
+                  <span>First Name</span>
+                  <input type="text" name="firstName" autocomplete="given-name" required>
+                </label>
+                <label class="field">
+                  <span>Last Name</span>
+                  <input type="text" name="lastName" autocomplete="family-name" required>
+                </label>
+                <label class="field">
+                  <span>Email</span>
+                  <input type="email" name="email" autocomplete="email" required>
+                  <small class="field-message" data-email-message></small>
+                </label>
+                <label class="field">
+                  <span>Phone</span>
+                  <input type="tel" name="phone" autocomplete="tel" inputmode="tel" pattern="(09\d{9}|\+639\d{9})" required>
+                </label>
+                <label class="field employee-role-select">
+                  <span>Role</span>
+                  <select name="role" required>
+                    <option value="Owner">Owner</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Cashier">Cashier</option>
+                  </select>
+                </label>
+              </div>
+              <section class="stores-access" data-stores-access-section hidden>
+                <div class="access-header">
+                  <strong>Branches Access</strong>
+                  <span>Select which branches this employee can access.</span>
+                </div>
+                <label class="check-row">
+                  <input type="radio" name="storeAccessMode" value="all" data-access-all-stores checked>
+                  <span>All Branches</span>
+                </label>
+                <label class="check-row">
+                  <input type="radio" name="storeAccessMode" value="specific" data-access-specific-stores>
+                  <span>Specific Branch</span>
+                </label>
+                <input class="store-access-search" type="search" data-store-access-search placeholder="Search branch" aria-label="Search branch" hidden>
+                <div class="access-list" data-store-access-list></div>
+                <span class="access-note">New branches added later will appear here automatically.</span>
+              </section>
+              <div class="form-actions">
+                <div class="toolbar-actions">
+                  <button class="secondary-button" type="button" data-cancel-employee>Cancel</button>
+                  <button class="primary-button" type="submit" data-save-label>Create Employee</button>
+                </div>
+              </div>
+            </form>
+            </section>
+          </div>
+
+          <div class="employee-modal-backdrop hidden" data-employee-details-modal aria-hidden="true">
+            <section class="employee-modal" role="dialog" aria-modal="true" aria-labelledby="employee-details-title">
+              <div class="modal-header">
+                <h2 id="employee-details-title" data-employee-details-title>Employee Details</h2>
+                <button class="secondary-button modal-close" type="button" data-close-employee-details aria-label="Close employee details">&times;</button>
+              </div>
+              <div class="details-body" data-employee-details-body></div>
+              <div class="modal-footer">
+                <button class="secondary-button" type="button" data-close-employee-details>Close</button>
+                <button class="secondary-button" type="button" data-resend-activation hidden>Resend Activation Email</button>
+                <button class="primary-button" type="button" data-edit-employee-details>Edit Employee</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="employee-modal-backdrop hidden" data-employee-action-modal aria-hidden="true">
+            <section class="employee-modal employee-action-modal" role="dialog" aria-modal="true" aria-labelledby="employee-action-title">
+              <div class="modal-header">
+                <h2 id="employee-action-title" data-employee-action-title>Create Employee Account</h2>
+                <button class="secondary-button modal-close" type="button" data-employee-action-close aria-label="Close">&times;</button>
+              </div>
+              <div class="employee-action-body">
+                <div class="employee-action-spinner hidden" data-employee-action-spinner aria-hidden="true"></div>
+                <p data-employee-action-message></p>
+              </div>
+              <div class="modal-footer" data-employee-action-buttons></div>
+            </section>
+          </div>
+
+          <section class="table-panel" aria-label="Employee accounts">
+            <div class="table-header">
+              <div>
+                <h2>Employees</h2>
+                <span class="table-count" data-employee-count></span>
+              </div>
+              <div class="table-actions">
+                <span class="selection-count" data-selection-count></span>
+                <button class="primary-button" type="button" data-add-employee>Add Employee</button>
+                <label class="search-field">
+                  <input type="search" placeholder="Search employees by name, email, role, or branch" data-search-employee>
+                </label>
+                <button class="danger-button hidden" type="button" data-bulk-delete>Delete</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="employees-table">
+                <thead>
+                  <tr>
+                    <th class="select-column">
+                      <input type="checkbox" data-select-all aria-label="Select all employees on this page">
+                    </th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Assigned Branch(es)</th>
+<th>Status</th>
+                    <th>Date Created</th>
+                  </tr>
+                </thead>
+                <tbody data-employee-rows></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" data-prev-page>Previous</button>
+                <button type="button" data-next-page>Next</button>
+                <span>Page:</span>
+                <input class="small-input page-input" type="text" inputmode="numeric" value="1" aria-label="Current page" data-page-number>
+                <span data-total-pages>of 1</span>
+              </div>
+              <label class="table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" data-rows-per-page aria-label="Rows per page">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </label>
+            </div>
+          </section>
+        </section>
+      `;
+
+      const rowsTarget = page.querySelector("[data-employee-rows]");
+      const countTarget = page.querySelector("[data-employee-count]");
+      const selectionTarget = page.querySelector("[data-selection-count]");
+      const bulkDeleteButton = page.querySelector("[data-bulk-delete]");
+      const searchInput = page.querySelector("[data-search-employee]");
+      const storeFilter = page.querySelector("[data-store-filter]");
+      const roleFilter = page.querySelector("[data-role-filter]");
+      const rowsPerPage = page.querySelector("[data-rows-per-page]");
+      const pageNumber = page.querySelector("[data-page-number]");
+      const totalPagesLabel = page.querySelector("[data-total-pages]");
+      const prevPageButton = page.querySelector("[data-prev-page]");
+      const nextPageButton = page.querySelector("[data-next-page]");
+      const selectAll = page.querySelector("[data-select-all]");
+      const formPanel = page.querySelector("[data-employee-form-panel]");
+      const employeeForm = page.querySelector("[data-employee-form]");
+      const emailInput = employeeForm.elements.email;
+      const emailMessage = page.querySelector("[data-email-message]");
+      const formTitle = page.querySelector("[data-form-title]");
+      const saveLabel = page.querySelector("[data-save-label]");
+      const storeAccessSection = page.querySelector("[data-stores-access-section]");
+      const accessAllStores = page.querySelector("[data-access-all-stores]");
+      const accessSpecificStores = page.querySelector("[data-access-specific-stores]");
+      const storeAccessSearch = page.querySelector("[data-store-access-search]");
+      const storeAccessList = page.querySelector("[data-store-access-list]");
+      const detailsModal = page.querySelector("[data-employee-details-modal]");
+      const detailsTitle = page.querySelector("[data-employee-details-title]");
+      const detailsBody = page.querySelector("[data-employee-details-body]");
+      const resendActivationButton = page.querySelector("[data-resend-activation]");
+      const actionModal = page.querySelector("[data-employee-action-modal]");
+      const actionTitle = page.querySelector("[data-employee-action-title]");
+      const actionMessage = page.querySelector("[data-employee-action-message]");
+      const actionButtons = page.querySelector("[data-employee-action-buttons]");
+      const actionSpinner = page.querySelector("[data-employee-action-spinner]");
+      const actionClose = page.querySelector("[data-employee-action-close]");
+      let activeDetailsId = null;
+      let pendingEmployeeData = null;
+      let pendingResendEmployeeId = null;
+      let lastCreatedEmployee = null;
+      let emailValidationToken = 0;
+      let emailAvailable = null;
+      let lastValidatedEmail = "";
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+
+      function roleClass(value) {
+        return String(value).toLowerCase();
+      }
+
+      function employeeRoleLabel(value) {
+        const role = String(value || "").trim().toLowerCase();
+        if (role === "owner") return "Owner";
+        if (role === "manager") return "Manager";
+        if (role === "cashier") return "Cashier";
+        return "";
+      }
+
+      function isEmployeeRole(value) {
+        return Boolean(employeeRoleLabel(value));
+      }
+
+      function statusClass(value) {
+        return String(value || "").toLowerCase() === "active" ? "active" : "inactive";
+      }
+
+      function findEmployee(id) {
+        return employees.find(function (employee) {
+          return employee.id === Number(id);
+        });
+      }
+
+      function normalizeEmployee(employee) {
+        const storeIds = uniqueBranchIds(employee.storeIds || employee.store_ids || []);
+        const storeNames = Array.isArray(employee.storeNames) ? employee.storeNames
+          : Array.isArray(employee.store_names) ? employee.store_names
+            : Array.isArray(employee.stores) ? employee.stores
+              : [];
+        const availableAllStores = Boolean(employee.availableAllStores || employee.available_all_stores || employee.storeAccess === "all");
+        const role = employeeRoleLabel(employee.role);
+        const isActive = employee.isActive !== undefined ? Boolean(employee.isActive)
+          : employee.is_active !== undefined ? Boolean(employee.is_active)
+            : String(employee.status || "").toLowerCase() !== "inactive";
+
+        return {
+          id: Number(employee.id),
+          name: employee.name || employee.fullName || employee.full_name || "",
+          email: employee.email || "",
+          phone: employee.phone || "",
+          role: role,
+          status: isActive ? "Active" : "Inactive",
+          isActivated: Boolean(employee.isActivated || employee.is_activated),
+          activationStatus: employee.activationStatus || employee.activation_status || (employee.isActivated || employee.is_activated ? "Activated" : "Pending Activation"),
+          isActive: isActive,
+          availableAllStores: availableAllStores,
+          storeIds: storeIds,
+          branches: storeNames,
+          hasAuthorizationPin: Boolean(employee.hasAuthorizationPin || employee.has_authorization_pin),
+          managerCanChangePin: Boolean(employee.managerCanChangePin || employee.manager_can_change_pin),
+          createdAt: employee.createdAt || employee.created_at || ""
+        };
+      }
+
+      function splitEmployeeName(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) {
+          return { firstName: "", lastName: "" };
+        }
+
+        if (parts.length === 1) {
+          return { firstName: parts[0], lastName: "" };
+        }
+
+        return {
+          firstName: parts.slice(0, -1).join(" "),
+          lastName: parts[parts.length - 1]
+        };
+      }
+
+      function fullEmployeeName() {
+        return [
+          employeeForm.elements.firstName.value.trim(),
+          employeeForm.elements.lastName.value.trim()
+        ].filter(Boolean).join(" ");
+      }
+
+      function syncRoleOptions(employee) {
+        const roleSelect = employeeForm.elements.role;
+        if (!roleSelect.querySelector('option[value="Owner"]')) {
+          roleSelect.insertAdjacentHTML("afterbegin", '<option value="Owner">Owner</option>');
+        }
+      }
+
+      function normalizeEmail(value) {
+        return String(value || "").trim().toLowerCase();
+      }
+
+      function setEmailMessage(text, type) {
+        emailMessage.textContent = text || "";
+        emailMessage.classList.toggle("error", type === "error");
+        emailMessage.classList.toggle("success", type === "success");
+        emailInput.classList.toggle("field-invalid", type === "error");
+        emailInput.classList.toggle("field-valid", type === "success");
+        emailInput.setAttribute("aria-invalid", type === "error" ? "true" : "false");
+      }
+
+      async function validateEmployeeEmail() {
+        const email = normalizeEmail(emailInput.value);
+        emailAvailable = null;
+        lastValidatedEmail = "";
+
+        if (!email) {
+          setEmailMessage("", "");
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setEmailMessage("Enter a valid email address.", "error");
+          return false;
+        }
+
+        const currentEmployee = editingId ? findEmployee(editingId) : null;
+        if (currentEmployee && normalizeEmail(currentEmployee.email) === email) {
+          emailAvailable = true;
+          lastValidatedEmail = email;
+          setEmailMessage("Email available.", "success");
+          return true;
+        }
+
+        const token = ++emailValidationToken;
+        setEmailMessage("Checking email...", "");
+        try {
+          const result = await window.SakamotoApi.checkEmployeeEmail(email, editingId);
+          if (token !== emailValidationToken) return false;
+          emailAvailable = Boolean(result.available);
+          lastValidatedEmail = email;
+          if (emailAvailable) {
+            setEmailMessage("Email available.", "success");
+            return true;
+          }
+          setEmailMessage("Email already registered.", "error");
+          return false;
+        } catch (error) {
+          if (token !== emailValidationToken) return false;
+          setEmailMessage(error.message || "Unable to validate email.", "error");
+          return false;
+        }
+      }
+
+      function buttonHtml(button) {
+        const variant = button.variant === "primary" ? "primary-button" : "secondary-button";
+        return '<button class="' + variant + '" type="button" data-action-button="' + escapeHtml(button.action) + '">' + escapeHtml(button.label) + '</button>';
+      }
+
+      function showActionModal(options) {
+        const buttons = options.buttons || [];
+        actionTitle.textContent = options.title || "";
+        actionMessage.innerHTML = options.message || "";
+        actionButtons.innerHTML = buttons.map(buttonHtml).join("");
+        actionSpinner.classList.toggle("hidden", !options.loading);
+        actionClose.classList.toggle("hidden", Boolean(options.loading || options.hideClose));
+        actionModal.classList.toggle("processing", Boolean(options.loading));
+        actionModal.classList.remove("hidden");
+        actionModal.setAttribute("aria-hidden", "false");
+        window.setTimeout(function () {
+          const firstButton = actionButtons.querySelector("button");
+          (firstButton || actionClose).focus();
+        }, 0);
+      }
+
+      function closeActionModal() {
+        if (actionModal.classList.contains("processing")) return;
+        actionModal.classList.add("hidden");
+        actionModal.setAttribute("aria-hidden", "true");
+        pendingResendEmployeeId = null;
+      }
+
+      function showResendConfirmation(employee) {
+        pendingResendEmployeeId = employee.id;
+        showActionModal({
+          title: "Resend Activation Email?",
+          message: 'Are you sure you want to send a new activation email to this employee?<br><span class="employee-action-email">' + escapeHtml(employee.email) + '</span>',
+          buttons: [
+            { label: "Cancel", action: "cancel" },
+            { label: "Send Email", action: "resend-email", variant: "primary" }
+          ]
+        });
+      }
+
+      function showPinResetConfirmation(employee) {
+        showActionModal({
+          title: "Authorization PIN Required",
+          message: 'This pending employee has no recoverable Authorization PIN. Generate a new PIN and resend the activation email to:<br><span class="employee-action-email">' + escapeHtml(employee.email) + '</span>',
+          buttons: [
+            { label: "Cancel", action: "cancel" },
+            { label: "Generate PIN & Send Email", action: "reset-pin-resend", variant: "primary" }
+          ]
+        });
+      }
+
+      function showResendSuccess(email) {
+        showActionModal({
+          title: "Activation Email Sent Successfully",
+          message: 'A new activation email has been sent to:<br><span class="employee-action-email">' + escapeHtml(email) + '</span>',
+          buttons: [
+            { label: "OK", action: "close", variant: "primary" }
+          ],
+          hideClose: true
+        });
+      }
+
+      function showResendError() {
+        showActionModal({
+          title: "Failed to Send Activation Email",
+          message: "Unable to send the activation email. Please try again.",
+          buttons: [
+            { label: "OK", action: "close", variant: "primary" }
+          ]
+        });
+      }
+
+      function closeResendProgress() {
+        actionModal.classList.remove("processing");
+        actionModal.classList.add("hidden");
+        actionModal.setAttribute("aria-hidden", "true");
+        pendingResendEmployeeId = null;
+      }
+
+      async function sendEmployeeInvitation(resetAuthorizationPin) {
+        const employee = findEmployee(pendingResendEmployeeId);
+        if (!employee) {
+          closeActionModal();
+          return;
+        }
+
+        const sendAction = resetAuthorizationPin ? "reset-pin-resend" : "resend-email";
+        const sendButton = actionButtons.querySelector('[data-action-button="' + sendAction + '"]');
+        if (sendButton) {
+          sendButton.disabled = true;
+          sendButton.textContent = "Sending...";
+        }
+        actionModal.classList.add("processing");
+        actionClose.classList.add("hidden");
+
+        try {
+          const result = await window.SakamotoApi.resendEmployeeInvitation(employee.id, resetAuthorizationPin
+            ? { resetAuthorizationPin: true }
+            : undefined);
+          if (!result || result.emailSent !== true) {
+            throw new Error("The activation email was not confirmed as sent.");
+          }
+          if (resetAuthorizationPin) {
+            employee.hasAuthorizationPin = true;
+          }
+          closeResendProgress();
+          showResendSuccess(employee.email);
+        } catch (error) {
+          if (!resetAuthorizationPin && /no recoverable Authorization PIN/i.test(error.message || "")) {
+            showPinResetConfirmation(employee);
+            return;
+          }
+          if (/already activated/i.test(error.message || "")) {
+            employee.isActivated = true;
+            employee.status = "Active";
+            resendActivationButton.hidden = true;
+          }
+          closeResendProgress();
+          showResendError();
+        }
+      }
+
+      function showCreateConfirmation(employeeData) {
+        pendingEmployeeData = employeeData;
+        showActionModal({
+          title: "Create Employee Account",
+          message: "Are you sure you want to create this employee account?\n\nAn activation email will be sent to the employee's email address, allowing them to create their own password and activate their account.",
+          buttons: [
+            { label: "Cancel", action: "cancel" },
+            { label: "Create Account", action: "create", variant: "primary" }
+          ]
+        });
+      }
+
+      function showCreateLoading() {
+        showActionModal({
+          title: "Create Employee Account",
+          message: "Creating employee account...\n\nPlease wait while we create the account and send the activation email.",
+          loading: true,
+          hideClose: true
+        });
+      }
+
+      function showCreateSuccess(email) {
+        showActionModal({
+          title: "Employee Account Created Successfully",
+          message: 'The employee account has been created successfully.\n\nAn activation email has been sent to:\n<span class="employee-action-email">' + escapeHtml(email) + '</span>\nThe employee must activate their account and create a password before they can log in.',
+          buttons: [
+            { label: "View Employee List", action: "view-list", variant: "primary" }
+          ],
+          hideClose: true
+        });
+      }
+
+      function showEmailWarning(email) {
+        showActionModal({
+          title: "Account Created, Email Not Sent",
+          message: "The employee account was created successfully, but the activation email could not be sent.\n\nPlease verify the email address and try again.",
+          buttons: [
+            { label: "Resend Invitation", action: "resend", variant: "primary" },
+            { label: "Close", action: "close" }
+          ]
+        });
+      }
+
+      function showCreateError(error) {
+        const duplicate = /already exists/i.test(error && error.message || "");
+        const email = normalizeEmail(emailInput.value || pendingEmployeeData && pendingEmployeeData.email);
+        showActionModal({
+          title: "Unable to Create Employee",
+          message: duplicate
+            ? 'An account with this email address already exists.\n<span class="employee-action-email">' + escapeHtml(email) + '</span>\nPlease use a different email address.'
+            : escapeHtml(error && error.message || "Unable to create employee account."),
+          buttons: [
+            { label: "OK", action: "close", variant: "primary" }
+          ]
+        });
+      }
+
+      function showUpdateConfirmation(employeeData) {
+        pendingEmployeeData = employeeData;
+        showActionModal({
+          title: "Confirm Changes",
+          message: "Are you sure you want to save these changes to this employee?\n\nThe employee's information and assigned branch access will be updated.",
+          buttons: [
+            { label: "Cancel", action: "cancel" },
+            { label: "Save Changes", action: "update", variant: "primary" }
+          ]
+        });
+      }
+
+      function showUpdateLoading() {
+        showActionModal({
+          title: "Saving Changes",
+          message: "Saving employee changes...\n\nPlease wait.",
+          loading: true,
+          hideClose: true
+        });
+      }
+
+      function showUpdateSuccess() {
+        showActionModal({
+          title: "Employee Updated Successfully",
+          message: "The employee's information has been updated successfully.",
+          buttons: [
+            { label: "OK", action: "close", variant: "primary" }
+          ],
+          hideClose: true
+        });
+      }
+
+      function showUpdateError(error) {
+        showActionModal({
+          title: "Unable to Update Employee",
+          message: escapeHtml(error && error.message || "Unable to update employee."),
+          buttons: [
+            { label: "OK", action: "close", variant: "primary" }
+          ]
+        });
+      }
+
+      async function createEmployeeFromPending() {
+        if (!pendingEmployeeData || editingId) return;
+        showCreateLoading();
+        saveLabel.disabled = true;
+        saveLabel.textContent = "Creating...";
+
+        try {
+          const result = await window.SakamotoApi.saveEmployee(pendingEmployeeData);
+          const savedEmployee = normalizeEmployee(result.employee || {});
+          lastCreatedEmployee = savedEmployee;
+
+          employees.unshift(savedEmployee);
+          currentPage = 1;
+          renderRows();
+
+          if (result.emailSent === false) {
+            showEmailWarning(savedEmployee.email || pendingEmployeeData.email);
+          } else {
+            resetForm();
+            showCreateSuccess(savedEmployee.email || pendingEmployeeData.email);
+          }
+        } catch (error) {
+          showCreateError(error);
+        } finally {
+          saveLabel.disabled = false;
+          saveLabel.textContent = editingId ? "Save Changes" : "Create Employee";
+        }
+      }
+
+      async function updateEmployeeFromPending() {
+        const employeeId = editingId;
+        if (!pendingEmployeeData || !employeeId) return;
+
+        showUpdateLoading();
+        saveLabel.disabled = true;
+        saveLabel.textContent = "Saving...";
+
+        try {
+          const result = await window.SakamotoApi.updateEmployee(employeeId, pendingEmployeeData);
+          const savedEmployee = normalizeEmployee(result.employee || {});
+          employees = employees.map(function (employee) {
+            return employee.id === employeeId ? savedEmployee : employee;
+          });
+          renderRows();
+          resetForm();
+          showUpdateSuccess();
+        } catch (error) {
+          showUpdateError(error);
+        } finally {
+          if (editingId === employeeId) {
+            saveLabel.disabled = false;
+            saveLabel.textContent = "Save Changes";
+          }
+        }
+      }
+
+      async function resendLastInvitation() {
+        if (!lastCreatedEmployee || !lastCreatedEmployee.id) {
+          closeActionModal();
+          return;
+        }
+
+        showActionModal({
+          title: "Account Created, Email Not Sent",
+          message: "Creating employee account...\n\nPlease wait while we create the account and send the activation email.",
+          loading: true,
+          hideClose: true
+        });
+
+        try {
+          const result = await window.SakamotoApi.resendEmployeeInvitation(lastCreatedEmployee.id);
+          resetForm();
+          showCreateSuccess(result.email || lastCreatedEmployee.email);
+        } catch (error) {
+          showCreateError(error);
+        }
+      }
+
+      function roleUsesPin(role) {
+        const value = String(role || "").toLowerCase();
+        return value === "owner" || value === "manager";
+      }
+
+      function sanitizePhone(value) {
+        var result = String(value).replace(/[^\d+]/g, "");
+        var hasLeadingPlus = result.charAt(0) === "+";
+        result = result.replace(/\+/g, "");
+        return hasLeadingPlus ? "+" + result : result;
+      }
+
+      function employeeStores(employee) {
+        if (employee && employee.availableAllStores) {
+          return systemStores.map(function (branch) { return branch.name; });
+        }
+
+        if (Array.isArray(employee.storeIds) && employee.storeIds.length) {
+          return employee.storeIds.map(function (id) {
+            const branch = storeById(id);
+            return branch ? branch.name : "";
+          }).filter(Boolean);
+        }
+
+        if (Array.isArray(employee.stores) && employee.stores.length) {
+          return employee.stores;
+        }
+
+        return employee.store ? [employee.store] : [];
+      }
+
+      function employeeBranchIds(employee) {
+        if (employee && employee.availableAllStores) {
+          return systemStores.map(function (branch) { return branch.id; });
+        }
+        return uniqueBranchIds(employee && employee.storeIds || []);
+      }
+
+      function storeSummary(branches) {
+        if (systemStores.length > 1 && branches.length === systemStores.length) {
+          return "All branches";
+        }
+
+        return branches.length ? branches.join(", ") : "No branch access";
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return String(value || "-");
+        return date.toLocaleDateString("en-US", {
+          month: "short",
+          day: "2-digit",
+          year: "numeric"
+        });
+      }
+
+      function pinSummary(employee) {
+        if (!roleUsesPin(employee.role)) {
+          return "Not required";
+        }
+
+        return employee.hasAuthorizationPin ? "Enabled" : "Not set";
+      }
+
+      function renderBranchAccessControls() {
+        storeAccessSection.hidden = false;
+        if (!systemStores.length) {
+          storeAccessList.innerHTML = '<span class="access-note">No branches available yet.</span>';
+          syncBranchAccessControls();
+          return;
+        }
+
+        storeAccessList.innerHTML = visibleStoresForAccess().map(function (branch) {
+          return `
+            <label class="check-row">
+              <input type="checkbox" value="${escapeHtml(branch.id)}" data-store-access data-store-name="${escapeHtml(branch.name)}">
+              <span>${escapeHtml(branch.name)}</span>
+            </label>
+          `;
+        }).join("") || '<span class="access-note">No matching stores found.</span>';
+        syncBranchAccessControls();
+      }
+
+      function setSelectedStores(storeIds, allStores) {
+        const selectedIds = uniqueBranchIds(storeIds || []);
+        const hasAllAccess = Boolean(allStores);
+
+        accessAllStores.checked = hasAllAccess;
+        accessSpecificStores.checked = !hasAllAccess;
+        storeAccessList.querySelectorAll("[data-store-access]").forEach(function (checkbox) {
+          checkbox.checked = !hasAllAccess && selectedIds.includes(Number(checkbox.value));
+        });
+        syncBranchAccessControls();
+      }
+
+      function selectedAccessBranchIds() {
+        if (accessAllStores.checked) return [];
+        return Array.from(storeAccessList.querySelectorAll("[data-store-access]:checked")).map(function (checkbox) {
+          return Number(checkbox.value);
+        }).filter(Boolean);
+      }
+
+      function syncBranchAccessControls() {
+        const hasAllAccess = accessAllStores.checked;
+        storeAccessSearch.hidden = hasAllAccess;
+        storeAccessList.hidden = hasAllAccess;
+        storeAccessList.classList.toggle("disabled", hasAllAccess);
+
+        storeAccessList.querySelectorAll("[data-store-access]").forEach(function (checkbox) {
+          checkbox.disabled = hasAllAccess;
+        });
+      }
+
+      function syncBranchFilter() {
+        const selected = storeFilter.value;
+        storeFilter.innerHTML = '<option value="All">All branches</option>' + systemStores.map(function (store) {
+          return '<option value="' + escapeHtml(store.id) + '">' + escapeHtml(store.name) + '</option>';
+        }).join("");
+        if (Array.from(storeFilter.options).some(function (option) { return option.value === selected; })) {
+          storeFilter.value = selected;
+        }
+        refreshFilterDropdown(storeFilter);
+      }
+
+      function refreshFilterDropdown(select) {
+        if (!select) return;
+        const refresh = function () {
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        refresh();
+        window.setTimeout(refresh, 80);
+      }
+
+      function visibleStoresForAccess() {
+        const query = storeAccessSearch.value.trim().toLowerCase();
+        return systemStores.filter(function (branch) {
+          return !query || String(branch.name || "").toLowerCase().includes(query);
+        });
+      }
+
+      function storeById(id) {
+        return systemStores.find(function (branch) {
+          return Number(branch.id) === Number(id);
+        });
+      }
+
+      function uniqueBranchIds(ids) {
+        const seen = new Set();
+        return (ids || []).map(Number).filter(function (id) {
+          if (!Number.isInteger(id) || id <= 0 || seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        });
+      }
+
+      function uniqueStoresById(items) {
+        const seen = new Set();
+        return (items || []).reduce(function (acc, branch) {
+          const id = Number(branch && branch.id);
+          const name = String(branch && branch.name || "").trim();
+          if (!Number.isInteger(id) || id <= 0 || !name || seen.has(id)) return acc;
+          seen.add(id);
+          acc.push(Object.assign({}, branch, { id: id, name: name }));
+          return acc;
+        }, []);
+      }
+
+      function keepOneCashierBranch() {
+        const checked = Array.from(storeAccessList.querySelectorAll("[data-store-access]:checked"));
+        checked.slice(1).forEach(function (checkbox) {
+          checkbox.checked = false;
+        });
+      }
+
+      async function loadData() {
+        rowsTarget.innerHTML = '<tr class="empty-row"><td colspan="7">Loading employees...</td></tr>';
+        try {
+          const results = await Promise.all([
+            window.SakamotoApi.getStores(),
+            window.SakamotoApi.getEmployees()
+          ]);
+          systemStores = uniqueStoresById(results[0].stores || []);
+          employees = (results[1].employees || []).map(normalizeEmployee).filter(function (employee) {
+            return employee.id && isEmployeeRole(employee.role);
+          });
+          syncBranchFilter();
+          renderBranchAccessControls();
+          setSelectedStores([], true);
+          renderRows();
+        } catch (error) {
+          rowsTarget.innerHTML = '<tr class="empty-row"><td colspan="7">Unable to load employees from the database.</td></tr>';
+          countTarget.textContent = "0 employees";
+          window.alert(error.message || "Unable to load employees.");
+        }
+      }
+
+      function filteredEmployees() {
+        const query = searchInput.value.trim().toLowerCase();
+        const branch = storeFilter.value;
+        const role = roleFilter.value;
+
+        return employees.filter(function (employee) {
+          const branches = employeeStores(employee);
+          const searchable = [
+            employee.name,
+            employee.email,
+            employee.role,
+            employee.status,
+            formatDate(employee.createdAt),
+            branches.join(" ")
+          ].join(" ").toLowerCase();
+
+          return (!query || searchable.includes(query)) &&
+            (branch === "All" || employeeBranchIds(employee).includes(Number(branch))) &&
+            (role === "All" || employee.role === role);
+        });
+      }
+
+      function pageEmployees() {
+        const visible = filteredEmployees();
+        const perPage = Number(rowsPerPage.value);
+        const totalPages = Math.max(1, Math.ceil(visible.length / perPage));
+
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * perPage;
+        return {
+          visible: visible,
+          totalPages: totalPages,
+          rows: visible.slice(start, start + perPage),
+          start: start
+        };
+      }
+
+      function resetForm() {
+        editingId = null;
+        employeeForm.reset();
+        syncRoleOptions();
+        formTitle.textContent = "Add Employee";
+        saveLabel.textContent = "Create Employee";
+        saveLabel.disabled = false;
+        pendingEmployeeData = null;
+        emailAvailable = null;
+        lastValidatedEmail = "";
+        setEmailMessage("", "");
+        setSelectedStores([], true);
+        formPanel.classList.add("hidden");
+        formPanel.setAttribute("aria-hidden", "true");
+      }
+
+      function openForm(employee) {
+        editingId = null;
+        employeeForm.reset();
+        syncRoleOptions(employee);
+        formTitle.textContent = "Add Employee";
+        saveLabel.textContent = "Create Employee";
+        pendingEmployeeData = null;
+        emailAvailable = null;
+        lastValidatedEmail = "";
+        setEmailMessage("", "");
+
+        if (employee) {
+          editingId = employee.id;
+          formTitle.textContent = "Edit Employee";
+          saveLabel.textContent = "Save Changes";
+          const employeeName = splitEmployeeName(employee.name);
+          employeeForm.elements.firstName.value = employeeName.firstName;
+          employeeForm.elements.lastName.value = employeeName.lastName;
+          employeeForm.elements.email.value = employee.email;
+          employeeForm.elements.phone.value = employee.phone;
+          employeeForm.elements.role.value = employee.role;
+          setSelectedStores(employee.storeIds, employee.availableAllStores);
+        } else {
+          setSelectedStores([], true);
+        }
+
+        formPanel.classList.remove("hidden");
+        formPanel.setAttribute("aria-hidden", "false");
+        window.setTimeout(function () {
+          employeeForm.elements.firstName.focus();
+        }, 0);
+      }
+
+      function updateBulkActions() {
+        const selectedCount = selectedIds.length;
+        selectionTarget.textContent = "";
+        bulkDeleteButton.classList.toggle("hidden", !selectedCount);
+        bulkDeleteButton.textContent = selectedCount > 1 ? "Delete (" + selectedCount + ")" : "Delete";
+      }
+
+      function renderRows() {
+        const pageData = pageEmployees();
+        const visibleIds = pageData.visible.map(function (employee) {
+          return employee.id;
+        });
+        selectedIds = selectedIds.filter(function (id) {
+          return visibleIds.includes(id);
+        });
+
+        countTarget.textContent = pageData.visible.length + " employee" + (pageData.visible.length === 1 ? "" : "s");
+        pageNumber.value = currentPage;
+        totalPagesLabel.textContent = "of " + pageData.totalPages;
+        prevPageButton.disabled = currentPage <= 1;
+        nextPageButton.disabled = currentPage >= pageData.totalPages;
+
+        if (!pageData.visible.length) {
+          rowsTarget.innerHTML = '<tr class="empty-row"><td colspan="7">No employees found.</td></tr>';
+          selectAll.checked = false;
+          selectAll.indeterminate = false;
+          updateBulkActions();
+          return;
+        }
+
+        rowsTarget.innerHTML = pageData.rows.map(function (employee) {
+          const checked = selectedIds.includes(employee.id) ? " checked" : "";
+          const stores = employeeStores(employee);
+          return `
+            <tr class="employee-row" data-employee-id="${employee.id}" tabindex="0" aria-label="View ${escapeHtml(employee.name)} details">
+              <td class="select-column">
+                <input type="checkbox" data-select-row value="${employee.id}" aria-label="Select ${escapeHtml(employee.name)}"${checked}>
+              </td>
+              <td class="employee-name">
+                <strong>${escapeHtml(employee.name)}</strong>
+              </td>
+              <td>${escapeHtml(employee.email)}</td>
+              <td><span class="role-badge ${roleClass(employee.role)}">${escapeHtml(employee.role)}</span></td>
+              <td>${escapeHtml(storeSummary(stores))}</td>
+              <td><span class="status-badge ${statusClass(employee.status)}">${escapeHtml(employee.status)}</span></td>
+<td>${escapeHtml(formatDate(employee.createdAt))}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const pageIds = pageData.rows.map(function (employee) {
+          return employee.id;
+        });
+        const selectedOnPage = pageIds.filter(function (id) {
+          return selectedIds.includes(id);
+        }).length;
+
+        selectAll.checked = pageIds.length > 0 && selectedOnPage === pageIds.length;
+        selectAll.indeterminate = selectedOnPage > 0 && selectedOnPage < pageIds.length;
+        updateBulkActions();
+      }
+
+      async function deleteEmployees(ids) {
+        if (!ids.length) return;
+        const message = ids.length === 1
+          ? "Are you sure you want to delete this employee?"
+          : "Are you sure you want to delete " + ids.length + " selected employees?";
+
+        if (!window.confirm(message)) return;
+
+        try {
+          await Promise.all(ids.map(function (id) {
+            return window.SakamotoApi.deleteEmployee(id);
+          }));
+          employees = employees.filter(function (employee) {
+            return !ids.includes(employee.id);
+          });
+          selectedIds = selectedIds.filter(function (id) {
+            return !ids.includes(id);
+          });
+          if (activeDetailsId && ids.includes(activeDetailsId)) {
+            closeEmployeeDetails();
+          }
+        } catch (error) {
+          window.alert(error.message || "Unable to delete employee.");
+        }
+        renderRows();
+      }
+
+      function openEmployeeDetails(employee) {
+        const stores = employeeStores(employee);
+        activeDetailsId = employee.id;
+        detailsTitle.textContent = employee.name;
+        resendActivationButton.hidden = employee.isActivated;
+        detailsBody.innerHTML = `
+          <div class="details-grid">
+            <div class="detail-card">
+              <span class="detail-label">Name</span>
+              <span class="detail-value">${escapeHtml(employee.name)}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Role</span>
+              <span class="detail-value">${escapeHtml(employee.role)}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">${escapeHtml(employee.email)}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Status</span>
+              <span class="detail-value">${escapeHtml(employee.status)}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Date Created</span>
+              <span class="detail-value">${escapeHtml(formatDate(employee.createdAt))}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Phone</span>
+              <span class="detail-value">${escapeHtml(employee.phone || "-")}</span>
+            </div>
+            <div class="detail-card full">
+              <span class="detail-label">Branches Access</span>
+              <span class="detail-value">${escapeHtml(storeSummary(stores))}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">PIN</span>
+          <span class="detail-value">${escapeHtml(pinSummary(employee))}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Manager PIN Change</span>
+              <span class="detail-value">${employee.role === "Manager" && employee.managerCanChangePin ? "Allowed" : "Not allowed"}</span>
+            </div>
+          </div>
+        `;
+        detailsModal.classList.remove("hidden");
+        detailsModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeEmployeeDetails() {
+        activeDetailsId = null;
+        detailsModal.classList.add("hidden");
+        detailsModal.setAttribute("aria-hidden", "true");
+      }
+
+      renderBranchAccessControls();
+      setSelectedStores([], true);
+
+      accessAllStores.addEventListener("change", syncBranchAccessControls);
+      accessSpecificStores.addEventListener("change", syncBranchAccessControls);
+      storeAccessSearch.addEventListener("input", function () {
+        const selected = selectedAccessBranchIds();
+        renderBranchAccessControls();
+        setSelectedStores(selected, accessAllStores.checked);
+      });
+      storeAccessList.addEventListener("change", function (event) {
+        if (!event.target.matches("[data-store-access]")) return;
+        if (employeeForm.elements.role.value === "Cashier" && event.target.checked) {
+          storeAccessList.querySelectorAll("[data-store-access]").forEach(function (checkbox) {
+            if (checkbox !== event.target) checkbox.checked = false;
+          });
+        }
+      });
+      employeeForm.elements.role.addEventListener("change", function () {
+        if (employeeForm.elements.role.value === "Cashier" && accessSpecificStores.checked) {
+          keepOneCashierBranch();
+        }
+      });
+      employeeForm.elements.phone.addEventListener("input", function () {
+        employeeForm.elements.phone.value = sanitizePhone(employeeForm.elements.phone.value);
+      });
+      emailInput.addEventListener("input", function () {
+        emailInput.value = normalizeEmail(emailInput.value);
+        emailAvailable = null;
+        lastValidatedEmail = "";
+        setEmailMessage("", "");
+      });
+      emailInput.addEventListener("blur", validateEmployeeEmail);
+      page.querySelector("[data-add-employee]").addEventListener("click", function () {
+        openForm();
+      });
+
+      page.querySelector("[data-cancel-employee]").addEventListener("click", resetForm);
+      page.querySelector("[data-close-employee]").addEventListener("click", resetForm);
+
+      formPanel.addEventListener("click", function (event) {
+        if (event.target === formPanel) {
+          resetForm();
+        }
+      });
+
+      detailsModal.addEventListener("click", function (event) {
+        if (event.target === detailsModal) {
+          closeEmployeeDetails();
+        }
+      });
+
+      actionModal.addEventListener("click", function (event) {
+        if (event.target === actionModal) {
+          closeActionModal();
+        }
+      });
+
+      actionClose.addEventListener("click", closeActionModal);
+
+      actionButtons.addEventListener("click", async function (event) {
+        const button = event.target.closest("[data-action-button]");
+        if (!button) return;
+
+        const action = button.dataset.actionButton;
+        if (action === "cancel" || action === "close") {
+          closeActionModal();
+          return;
+        }
+        if (action === "create") {
+          await createEmployeeFromPending();
+          return;
+        }
+        if (action === "update") {
+          await updateEmployeeFromPending();
+          return;
+        }
+        if (action === "view-list") {
+          closeActionModal();
+          resetForm();
+          currentPage = 1;
+          await loadData();
+          renderRows();
+          window.location.href = "employess.html";
+          return;
+        }
+        if (action === "resend") {
+          await resendLastInvitation();
+          return;
+        }
+        if (action === "resend-email") {
+          await sendEmployeeInvitation(false);
+          return;
+        }
+        if (action === "reset-pin-resend") {
+          await sendEmployeeInvitation(true);
+        }
+      });
+
+      page.querySelectorAll("[data-close-employee-details]").forEach(function (button) {
+        button.addEventListener("click", closeEmployeeDetails);
+      });
+
+      page.querySelector("[data-edit-employee-details]").addEventListener("click", function () {
+        const employee = findEmployee(activeDetailsId);
+        if (!employee) return;
+
+        closeEmployeeDetails();
+        openForm(employee);
+      });
+
+      resendActivationButton.addEventListener("click", function () {
+        const employee = findEmployee(activeDetailsId);
+        if (!employee || employee.isActivated) {
+          resendActivationButton.hidden = true;
+          return;
+        }
+        showResendConfirmation(employee);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+
+        if (!actionModal.classList.contains("hidden")) {
+          closeActionModal();
+        } else if (!formPanel.classList.contains("hidden")) {
+          resetForm();
+        } else if (!detailsModal.classList.contains("hidden")) {
+          closeEmployeeDetails();
+        }
+      });
+
+      employeeForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const role = employeeForm.elements.role.value;
+        const allStoresAccess = accessAllStores.checked;
+        const selectedBranchIds = selectedAccessBranchIds();
+        const editingEmployee = editingId ? findEmployee(editingId) : null;
+        if (editingId && !editingEmployee) {
+          showUpdateError({ message: "The employee could not be found. Refresh the list and try again." });
+          return;
+        }
+
+        const emailOk = emailAvailable === true && lastValidatedEmail === normalizeEmail(emailInput.value)
+          ? true
+          : await validateEmployeeEmail();
+        if (!emailOk && emailAvailable === false) {
+          (editingId ? showUpdateError : showCreateError)({ message: "An employee with that email already exists." });
+          return;
+        }
+        if (!emailOk && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(emailInput.value))) {
+          emailInput.focus();
+          return;
+        }
+        if (!allStoresAccess && !selectedBranchIds.length) {
+          (editingId ? showUpdateError : showCreateError)({ message: "Select at least one branch this employee can access." });
+          return;
+        }
+        if (role === "Cashier" && !allStoresAccess && selectedBranchIds.length !== 1) {
+          (editingId ? showUpdateError : showCreateError)({ message: "Cashier accounts must be assigned to one branch." });
+          return;
+        }
+
+        const pin = "";
+        const confirmPin = "";
+
+        const employeeData = {
+          name: fullEmployeeName(),
+          email: normalizeEmail(employeeForm.elements.email.value),
+          phone: sanitizePhone(employeeForm.elements.phone.value),
+          role: role,
+          availableAllStores: allStoresAccess,
+          available_all_stores: allStoresAccess,
+          storeIds: selectedBranchIds,
+          store_ids: selectedBranchIds,
+          authorizationPin: pin,
+          authorization_pin: pin,
+          confirmAuthorizationPin: confirmPin,
+          confirm_authorization_pin: confirmPin,
+          managerCanChangePin: role === "Manager" && Boolean(editingEmployee && editingEmployee.role === "Manager" && editingEmployee.managerCanChangePin)
+        };
+
+        if (editingEmployee) {
+          showUpdateConfirmation(employeeData);
+        } else {
+          showCreateConfirmation(employeeData);
+        }
+      });
+
+      [searchInput, storeFilter, roleFilter, rowsPerPage].forEach(function (control) {
+        control.addEventListener("input", function () {
+          currentPage = 1;
+          selectedIds = [];
+          renderRows();
+        });
+        control.addEventListener("change", function () {
+          currentPage = 1;
+          selectedIds = [];
+          renderRows();
+        });
+      });
+
+      prevPageButton.addEventListener("click", function () {
+        if (currentPage > 1) {
+          currentPage -= 1;
+          renderRows();
+        }
+      });
+
+      nextPageButton.addEventListener("click", function () {
+        const totalPages = pageEmployees().totalPages;
+        if (currentPage < totalPages) {
+          currentPage += 1;
+          renderRows();
+        }
+      });
+
+      pageNumber.addEventListener("change", function () {
+        const totalPages = pageEmployees().totalPages;
+        const requestedPage = Math.min(totalPages, Math.max(1, Number(pageNumber.value) || 1));
+        currentPage = requestedPage;
+        renderRows();
+      });
+
+      pageNumber.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          pageNumber.blur();
+        }
+      });
+
+      selectAll.addEventListener("change", function () {
+        const pageIds = pageEmployees().rows.map(function (employee) {
+          return employee.id;
+        });
+
+        if (selectAll.checked) {
+          pageIds.forEach(function (id) {
+            if (!selectedIds.includes(id)) selectedIds.push(id);
+          });
+        } else {
+          selectedIds = selectedIds.filter(function (id) {
+            return !pageIds.includes(id);
+          });
+        }
+
+        renderRows();
+      });
+
+      rowsTarget.addEventListener("change", function (event) {
+        if (!event.target.matches("[data-select-row]")) return;
+
+        const id = Number(event.target.value);
+        if (event.target.checked) {
+          if (!selectedIds.includes(id)) selectedIds.push(id);
+        } else {
+          selectedIds = selectedIds.filter(function (selectedId) {
+            return selectedId !== id;
+          });
+        }
+
+        renderRows();
+      });
+
+rowsTarget.addEventListener("click", function (event) {
+        const row = event.target.closest("[data-employee-id]");
+
+        if (event.target.closest("input, button, a, select, textarea")) {
+          return;
+        }
+
+        if (row) {
+          const employee = findEmployee(row.dataset.employeeId);
+          if (employee) openEmployeeDetails(employee);
+        }
+      });
+
+      rowsTarget.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+
+        const row = event.target.closest("[data-employee-id]");
+        if (!row || event.target.closest("input, button, a, select, textarea")) {
+          return;
+        }
+
+        event.preventDefault();
+        const employee = findEmployee(row.dataset.employeeId);
+        if (employee) {
+          openEmployeeDetails(employee);
+        }
+      });
+
+      bulkDeleteButton.addEventListener("click", function () {
+        deleteEmployees(selectedIds.slice());
+      });
+
+      loadData();
+    });
+  </script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=owner-desktop-toolbar-1"></script>
+</body>
+</html>

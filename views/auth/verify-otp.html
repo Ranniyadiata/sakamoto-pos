@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <style>
+    :root {
+      --panel: rgba(255, 255, 255, 0.94);
+      --primary: #1f2329;
+      --primary-hover: #0f1115;
+      --warning: #f59e0b;
+      --text: #182230;
+      --muted: #566274;
+      --border: rgba(151, 162, 181, 0.34);
+      --shadow: 0 24px 70px rgba(12, 18, 28, 0.32), 0 2px 10px rgba(12, 18, 28, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(90deg, rgba(9, 13, 18, 0.5), rgba(9, 13, 18, 0.14) 46%, rgba(9, 13, 18, 0.48)),
+        linear-gradient(rgba(245, 246, 248, 0.08), rgba(245, 246, 248, 0.08)),
+        url("../../assets/images/loginbackground.png") center / cover no-repeat fixed;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      padding: 32px 18px;
+      overflow-y: auto;
+    }
+
+    .login-shell {
+      width: min(100%, 430px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 28px 18px;
+      text-align: center;
+    }
+
+    .brand-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid rgba(229, 233, 240, 0.9);
+      box-shadow: 0 6px 16px rgba(16, 24, 40, 0.1);
+    }
+
+    .login-header strong {
+      display: block;
+      font-size: 0.93rem;
+      line-height: 1.2;
+    }
+
+    .login-header span span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .form-panel {
+      padding: 0 30px 28px;
+    }
+
+    .verify-card {
+      width: 100%;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .help-text {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .otp-inputs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .otp-inputs input {
+      width: 48px;
+      height: 56px;
+      border: 1px solid #d8dee8;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      padding: 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      border-radius: 9px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .otp-inputs input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(32, 36, 42, 0.1);
+    }
+
+    .otp-inputs input.field-invalid {
+      border-color: #b42318;
+      box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.08);
+    }
+
+    .verify-button {
+      width: 100%;
+      min-height: 50px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      box-shadow: 0 12px 24px rgba(16, 24, 40, 0.16);
+    }
+
+    .verify-button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 15px 28px rgba(16, 24, 40, 0.22);
+    }
+
+    .verify-button:disabled {
+      cursor: wait;
+      opacity: 0.78;
+      transform: none;
+    }
+
+    .resend-button {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #d8dee8;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 750;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .resend-button:hover,
+    .resend-button:focus-visible {
+      border-color: var(--primary);
+      background: #ffffff;
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .resend-button:disabled {
+      cursor: wait;
+      opacity: 0.72;
+      transform: none;
+    }
+
+    .verify-message {
+      min-height: 20px;
+      margin: 14px 0 0;
+      color: #b42318;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    .verify-message.success { color: #166534; }
+
+    .verify-message:empty { display: none; }
+
+    .back-link {
+      display: block;
+      margin-top: 16px;
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .secure-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-top: 18px;
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .secure-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--warning);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.14);
+      margin-top: 4px;
+      flex: 0 0 auto;
+    }
+
+    @media (min-width: 1440px) {
+      body { padding: 48px 24px; }
+      .login-shell { width: min(100%, 460px); }
+      .brand-logo { width: 86px; height: 86px; }
+    }
+
+    @media (max-width: 1024px) {
+      .login-shell { width: min(100%, 420px); }
+    }
+
+    @media (max-width: 820px) {
+      body { padding: 24px 18px; }
+      .login-shell { width: min(100%, 410px); }
+      .brand-logo { width: 64px; height: 64px; }
+      .form-panel { padding: 0 24px 30px; }
+      .otp-inputs input { width: 42px; height: 50px; font-size: 1.2rem; }
+    }
+
+    @media (max-height: 560px) and (min-width: 641px) {
+      body { align-items: start; padding-top: 18px; padding-bottom: 18px; }
+      .login-header { padding: 18px 24px 12px; }
+      .brand-logo { width: 54px; height: 54px; }
+      .form-panel { padding: 0 26px 22px; }
+      .otp-inputs input { width: 38px; height: 44px; font-size: 1rem; }
+      .verify-button, .resend-button { min-height: 44px; }
+      .secure-note { margin-top: 12px; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .login-shell { width: 100%; border-radius: 14px; }
+      .login-header { gap: 8px; padding: 18px 18px 14px; }
+      .brand-logo { width: 54px; height: 54px; }
+      .form-panel { padding: 0 18px 24px; }
+      .otp-inputs { gap: 6px; }
+      .otp-inputs input { width: 36px; height: 44px; font-size: 1rem; }
+      .verify-button, .resend-button { min-height: 44px; }
+      h1 { font-size: 1.15rem; }
+      .help-text { font-size: 0.84rem; }
+      .verify-message, .back-link { overflow-wrap: anywhere; }
+    }
+
+    @media (max-width: 360px) {
+      body { padding: 10px; }
+      .login-header strong { font-size: 0.86rem; }
+      .otp-inputs { gap: 4px; }
+      .otp-inputs input { width: 30px; height: 38px; font-size: 0.86rem; }
+      .form-panel { padding: 0 14px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-shell" aria-label="Verify identity">
+    <header class="login-header">
+      <img class="brand-logo" src="../../assets/images/cropped_circle_image.png" alt="Sakamoto Convenience Store logo">
+      <span>
+        <strong>Sakamoto Convenience Store</strong>
+        <span>Account Recovery</span>
+      </span>
+    </header>
+
+    <section class="form-panel">
+      <form class="verify-card" novalidate>
+        <p class="help-text">Enter the 6-digit verification code sent to your email</p>
+
+        <div class="otp-inputs">
+          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" data-otp-index="0" required>
+          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" data-otp-index="1" required>
+          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" data-otp-index="2" required>
+          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" data-otp-index="3" required>
+          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" data-otp-index="4" required>
+          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" data-otp-index="5" required>
+        </div>
+
+        <button class="verify-button" type="submit" data-verify-submit>Verify Code</button>
+        <button class="resend-button" type="button" data-resend-code>Resend Code</button>
+
+        <p class="verify-message" role="alert"></p>
+
+        <a class="back-link" href="forgot-password.html">Back to Account Recovery</a>
+
+        <p class="secure-note">
+          <span class="secure-dot" aria-hidden="true"></span>
+          For your security, the verification code expires in 10 minutes.
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    var form = document.querySelector(".verify-card");
+    var inputs = Array.from(form.querySelectorAll("[data-otp-index]"));
+    var verifyButton = form.querySelector("[data-verify-submit]");
+    var resendButton = form.querySelector("[data-resend-code]");
+    var messageEl = form.querySelector(".verify-message");
+    var email = "";
+    var cooldownTimer = null;
+    var RESET_SESSION_KEY = "sakamotoPasswordResetSession";
+
+    inputs.forEach(function (input, index) {
+      input.addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, "").slice(0, 1);
+        if (this.value && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
+
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Backspace" && !this.value && index > 0) {
+          inputs[index - 1].focus();
+        }
+        if (e.key === "ArrowLeft" && index > 0) {
+          inputs[index - 1].focus();
+        }
+        if (e.key === "ArrowRight" && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
+
+      input.addEventListener("paste", function (e) {
+        e.preventDefault();
+        var paste = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+        for (var i = 0; i < paste.length && i < inputs.length; i++) {
+          inputs[i].value = paste[i];
+        }
+        var nextIndex = Math.min(paste.length, inputs.length - 1);
+        inputs[nextIndex].focus();
+      });
+    });
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      messageEl.classList.remove("success");
+      messageEl.textContent = "";
+
+      var otp = inputs.map(function (inp) { return inp.value; }).join("");
+      if (otp.length !== 6) {
+        messageEl.textContent = "Enter the complete 6-digit verification code.";
+        var firstEmpty = inputs.findIndex(function (inp) { return !inp.value; });
+        if (firstEmpty >= 0) inputs[firstEmpty].focus();
+        return;
+      }
+
+      setLoading(verifyButton, "Verifying...");
+      try {
+        var result = await postJson("/api/auth/password-reset/verify-otp", {
+          email: email,
+          otp: otp
+        });
+        messageEl.classList.add("success");
+        messageEl.textContent = result.message || "Verification successful.";
+        saveResetSession(result.sessionToken, result.email, result.name);
+        verifyButton.textContent = "Verified";
+        verifyButton.disabled = true;
+        resendButton.disabled = true;
+        window.setTimeout(function () {
+          window.location.href = "reset-password.html";
+        }, 1200);
+      } catch (error) {
+        messageEl.textContent = error.message && /incorrect otp/i.test(error.message)
+          ? "Incorrect code. Please use the latest verification code sent to your email."
+          : error.message;
+        inputs.forEach(function (inp) { inp.value = ""; });
+        inputs[0].focus();
+        clearLoading(verifyButton, "Verify Code");
+      }
+    });
+
+    resendButton.addEventListener("click", async function () {
+      if (resendButton.disabled) return;
+
+      var account = email || "";
+      if (!account) {
+        messageEl.textContent = "Session not found. Please go back to Account Recovery.";
+        return;
+      }
+
+      setLoading(resendButton, "Sending...");
+      try {
+        var result = await postJson("/api/auth/forgot-password", {
+          account: account
+        });
+        messageEl.classList.add("success");
+        messageEl.textContent = result.message || "If an active account matches, a verification code has been sent.";
+        clearLoading(resendButton, "Resend Code");
+        startCooldown();
+      } catch (error) {
+        messageEl.textContent = error.message;
+        clearLoading(resendButton, "Resend Code");
+      }
+    });
+
+    function startCooldown() {
+      var seconds = 60;
+      resendButton.disabled = true;
+      resendButton.textContent = "Resend Code (" + seconds + "s)";
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      cooldownTimer = setInterval(function () {
+        seconds--;
+        if (seconds <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          resendButton.disabled = false;
+          resendButton.textContent = "Resend Code";
+        } else {
+          resendButton.textContent = "Resend Code (" + seconds + "s)";
+        }
+      }, 1000);
+    }
+
+    function saveResetSession(sessionToken, userEmail, userName) {
+      try {
+        localStorage.setItem(RESET_SESSION_KEY, JSON.stringify({
+          sessionToken: sessionToken,
+          email: userEmail,
+          name: userName,
+          timestamp: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    async function postJson(path, payload) {
+      var response;
+      try {
+        response = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (error) {
+        throw new Error("Cannot connect to the POS server. Start the backend with npm start, then open the app from the server IP on port 3000.");
+      }
+      var data = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(data.message || "Request failed.");
+      return data;
+    }
+
+    function setLoading(button, label) {
+      button.disabled = true;
+      button.dataset.previousLabel = button.textContent;
+      button.textContent = label;
+    }
+
+    function clearLoading(button, fallbackLabel) {
+      button.disabled = false;
+      button.textContent = fallbackLabel || button.dataset.previousLabel || button.textContent;
+      delete button.dataset.previousLabel;
+    }
+
+    (function () {
+      var urlParams = new URLSearchParams(window.location.search);
+      var emailParam = urlParams.get("email");
+
+      if (!emailParam) {
+        window.location.replace("forgot-password.html");
+        return;
+      }
+
+      email = emailParam;
+      messageEl.classList.add("success");
+      messageEl.textContent = "Enter the verification code sent to " + emailParam + ".";
+      inputs[0].focus();
+    })();
+  </script>
+</body>
+</html>

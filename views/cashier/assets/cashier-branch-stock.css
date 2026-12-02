@@ -1,0 +1,192 @@
+.cashier-branch-stock {
+  min-height: 100vh;
+  background: #f3f4f6;
+  color: #20242a;
+}
+
+.branch-stock-back {
+  text-decoration: none !important;
+}
+
+.branch-stock-workspace .items-toolbar .branch-stock-back {
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  color: #20242a !important;
+  text-decoration: none;
+}
+
+.branch-stock-workspace .items-toolbar .branch-stock-back:hover {
+  border-color: #b9c1ca !important;
+  background: #fafbfc !important;
+}
+
+.branch-stock-workspace .items-toolbar .filter-control svg {
+  color: #be123c !important;
+}
+
+.branch-stock-workspace {
+  min-height: 100vh;
+}
+
+.branch-stock-workspace .items-page {
+  gap: 14px !important;
+}
+
+.branch-stock-workspace .items-table .item-name-column {
+  width: 22%;
+}
+
+.branch-stock-workspace .items-table th:first-child,
+.branch-stock-workspace .items-table td:first-child {
+  width: 22% !important;
+  text-align: left !important;
+}
+
+.branch-stock-workspace .items-table td:first-child .item-name,
+.branch-stock-workspace .items-table td:first-child .item-name-row {
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+.branch-stock-workspace .items-table .item-stock-column,
+.branch-stock-workspace .items-table .item-price-column {
+  width: 16%;
+}
+
+.branch-stock-workspace .items-table .item-store-column {
+  width: 22%;
+}
+
+.branch-stock-workspace .items-table .item-category-column,
+.branch-stock-workspace .items-table .item-status-column {
+  width: 12%;
+}
+
+.branch-stock-workspace .items-table td:nth-child(2),
+.branch-stock-workspace .items-table td:nth-child(5),
+.branch-stock-workspace .items-table td:nth-child(6) {
+  white-space: normal !important;
+  vertical-align: top !important;
+}
+
+.branch-stock-workspace .items-table td:nth-child(3),
+.branch-stock-workspace .items-table td:nth-child(4) {
+  white-space: normal !important;
+  vertical-align: top !important;
+}
+
+.branch-stock-workspace .items-table td .stock-quantity {
+  display: inline-block !important;
+  width: auto !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+
+.branch-stock-workspace .items-table .stock-quantity-branch-entry,
+.branch-stock-workspace .items-table .item-store-branch-entry,
+.branch-stock-workspace .items-table .item-branch-value-entry {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+
+.branch-stock-workspace .items-table td:nth-child(5),
+.branch-stock-workspace .items-table td:nth-child(6) {
+  text-align: center !important;
+}
+
+.branch-stock-workspace .branch-stock-price,
+.branch-stock-workspace .stock-status-branch-list {
+  width: 100% !important;
+  justify-items: center !important;
+  justify-content: center !important;
+}
+
+.branch-stock-workspace .item-branch-value-entry,
+.branch-stock-workspace .stock-status-branch-entry {
+  width: 100% !important;
+  min-width: 0 !important;
+  justify-content: center !important;
+}
+
+.branch-stock-workspace .branch-stock-inactive {
+  margin-left: 6px;
+  color: #717680;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.branch-stock-workspace .item-name-row.has-variants {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+
+.branch-stock-workspace .variant-toggle {
+  display: inline-flex;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #717680;
+  cursor: pointer;
+}
+
+.branch-stock-workspace .variant-toggle::before {
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+
+.branch-stock-workspace .variant-toggle[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.branch-stock-workspace .variant-toggle:focus-visible {
+  outline: 2px solid #9aa4b2;
+  outline-offset: 1px;
+}
+
+.branch-stock-workspace .items-page .items-table tr.variant-detail-row[hidden] {
+  display: none !important;
+}
+
+.branch-stock-workspace .variant-detail-name {
+  padding-left: 26px;
+}
+
+.branch-stock-message {
+  padding: 10px 16px;
+  border-bottom: 1px solid #dde1e6;
+  background: #fff7db;
+  color: #76520a;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.branch-stock-message[hidden] {
+  display: none;
+}
+
+.branch-stock-message.error {
+  background: #fff1f1;
+  color: #9b1c1c;
+}
+
+@media (max-width: 760px) {
+  .branch-stock-workspace {
+    padding: 14px !important;
+  }
+}

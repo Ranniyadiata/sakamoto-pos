@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .history-page {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .history-filters,
+    .filter-group,
+    .date-range,
+    .export-actions,
+    .table-footer,
+    .pager,
+    .rows-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-filters {
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      min-width: 0;
+    }
+
+    .history-page .filter-group {
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .date-picker {
+      position: relative;
+    }
+
+    .date-range-button,
+    .date-nav-button,
+    .filter-control,
+    .search-field,
+    .export-select,
+    .pager button,
+    .small-input,
+    .rows-select {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 12px;
+    }
+
+    .date-range-button,
+    .date-nav-button,
+    .export-select,
+    .pager button,
+    .rows-select {
+      cursor: pointer;
+    }
+
+    .date-range-button {
+      min-width: 240px;
+      justify-content: flex-start;
+    }
+
+    .date-nav-button {
+      width: 40px;
+      min-height: 40px;
+      padding: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .pager button {
+      width: 38px;
+      padding: 0;
+    }
+
+    .filter-control select {
+      border: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-weight: 700;
+      outline: 0;
+      cursor: pointer;
+    }
+
+    .export-select {
+      min-width: 120px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2320242a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-position: right 12px center;
+      background-repeat: no-repeat;
+      background-size: 16px 16px;
+      border-color: #d8dde3;
+      box-shadow: none;
+      padding-right: 36px;
+    }
+
+    .history-page .filter-control {
+      flex: 0 1 auto;
+      min-width: 142px;
+      max-width: min(100%, 390px);
+      position: relative;
+    }
+
+    .history-page .filter-control select {
+      position: absolute;
+      inset: 0;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0 36px 0 52px;
+      text-indent: 0;
+      background: transparent;
+      border: 0;
+    }
+
+    .history-page .filter-control select option {
+      padding-left: 52px;
+    }
+
+    .history-page .export-select {
+      flex: 0 0 108px;
+      width: 108px;
+      min-width: 108px;
+      max-width: 108px;
+    }
+
+    .history-page .export-select {
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .history-page .filter-control {
+      flex: 0 0 auto !important;
+      width: fit-content !important;
+      min-width: 96px !important;
+      max-width: min(100%, 420px) !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 12px !important;
+      justify-content: center !important;
+      gap: 9px !important;
+      white-space: nowrap !important;
+    }
+
+    .history-page .filter-control select {
+      position: static !important;
+      inset: auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      white-space: nowrap !important;
+    }
+
+    .history-page .filter-control.system-select-control .system-select-button {
+      align-items: center !important;
+      box-sizing: border-box !important;
+      display: inline-flex !important;
+      height: 36px !important;
+      justify-content: flex-start !important;
+      line-height: 1 !important;
+      min-height: 36px !important;
+      overflow: visible !important;
+      padding: 0 24px 0 0 !important;
+      text-overflow: clip !important;
+      white-space: nowrap !important;
+      width: max-content !important;
+    }
+
+    .history-page .filter-control.system-select-control .system-select-button::after {
+      right: 8px !important;
+      top: 50% !important;
+      transform: translateY(-50%) rotate(45deg) !important;
+    }
+
+    .history-page .filter-control.system-select-control .system-select-menu {
+      width: calc(100% + 2px) !important;
+      min-width: calc(100% + 2px) !important;
+      max-width: calc(100% + 2px) !important;
+    }
+
+    .history-page .filter-control.system-select-control .system-select-option {
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    .export-select:hover {
+      border-color: #c9d0d8;
+      background-color: #ffffff;
+    }
+
+    .export-select:focus {
+      border-color: #555555;
+      outline: 2px solid #dddddd;
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+
+    .search-field {
+      min-width: 260px;
+      justify-content: flex-start;
+      cursor: text;
+    }
+
+    .search-field input {
+      width: 200px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #111827;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .date-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(420px, calc(100vw - 48px));
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.14);
+      display: none;
+      gap: 14px;
+      padding: 16px;
+      z-index: 14001;
+      max-height: min(360px, calc(100vh - 150px));
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .date-picker.open .date-popover {
+      display: grid;
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .input-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .input-field label {
+      color: #5f6874;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .input-field input {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      color: #111827;
+      font: inherit;
+      padding: 0 10px;
+    }
+
+    .date-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .date-actions button {
+      min-height: 36px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 0 12px;
+    }
+
+    .date-actions .apply-date {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .export-panel {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .export-header {
+      min-height: 58px;
+      border-bottom: 1px solid #e6e9ee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      flex-wrap: wrap;
+    }
+
+    .export-header h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 560px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    .owner-page .history-page .history-filters,
+    .owner-page .history-page .filter-group,
+    .owner-page .history-page .date-range,
+    .owner-page .history-page .date-picker {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .history-page .export-panel,
+    .owner-page .history-page .table-wrap {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .owner-page .history-page .filter-control.system-select-control {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .history-page .filter-control.system-select-control.system-select-open,
+    .owner-page .history-page .date-picker.open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .history-page .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .history-table {
+      width: max-content;
+      min-width: 1080px;
+      border-collapse: collapse;
+    }
+
+    .history-table th,
+    .history-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 18px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .history-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #FFF1F3;
+      color: #4b5563;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .history-table td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .history-table th:nth-child(6),
+    .history-table td:nth-child(6),
+    .history-table th:nth-child(7),
+    .history-table td:nth-child(7) {
+      text-align: right;
+    }
+
+    .reference-link {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .reason-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0 9px;
+    }
+
+    .reason-sale {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .reason-receive {
+      background: #ecfdf3;
+      color: #16794c;
+    }
+
+    .reason-count {
+      background: #fffae6;
+      color: #936300;
+    }
+
+    .reason-edit {
+      background: #f3f4f6;
+      color: #475467;
+    }
+
+    .reason-adjust {
+      background: #fff0f0;
+      color: #b42318;
+    }
+
+    .reason-transfer {
+      background: #f5f3ff;
+      color: #6d28d9;
+    }
+
+    .reason-refund {
+      background: #fde8ef;
+      color: #be123c;
+    }
+
+    .reason-damage,
+    .reason-loss {
+      background: #fff0f0;
+      color: #b42318;
+    }
+
+    .reason-production {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .adjustment-positive {
+      color: #16794c;
+    }
+
+    .adjustment-negative {
+      color: #b42318;
+    }
+
+    .empty-row td {
+      padding: 48px 18px;
+      color: #667085;
+      text-align: center !important;
+      font-weight: 600;
+    }
+
+    .table-footer {
+      min-height: 60px;
+      border-top: 1px solid #edf0f3;
+      justify-content: space-between;
+      align-items: center;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 14px 18px;
+      padding: 12px 18px;
+      color: #20242a;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .pager,
+    .rows-control {
+      min-height: 38px;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .rows-control {
+      margin-left: auto;
+    }
+
+    .small-input {
+      width: 58px;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .rows-select {
+      width: 92px;
+      min-width: 92px;
+      height: 38px;
+      min-height: 38px;
+      padding: 0 34px 0 14px;
+      line-height: 1;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: #667085;
+      flex: 0 0 auto;
+    }
+
+    .is-hidden {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .history-filters {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .filter-group,
+      .export-actions {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .history-page .filter-group {
+        flex-wrap: wrap;
+      }
+
+      .filter-group,
+      .date-range,
+      .date-picker,
+      .date-range-button,
+      .filter-control,
+      .filter-control select,
+      .search-field,
+      .search-field input,
+      .export-select,
+      .export-actions {
+        width: 100%;
+      }
+
+      .date-range {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .date-picker {
+        min-width: 0;
+      }
+
+      .date-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .date-grid {
+        display: grid;
+      }
+
+      .export-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .owner-page .history-page .export-header,
+      .owner-page .history-page .export-actions {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+      }
+
+      .owner-page .history-page .filter-group,
+      .owner-page .history-page .filter-control,
+      .owner-page .history-page .filter-control.system-select-control {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .history-page .filter-control select,
+      .owner-page .history-page .system-select-native,
+      .owner-page .history-page .system-select-button {
+        flex: 1 1 auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .history-page .system-select-menu {
+        max-width: calc(100% + 2px) !important;
+        min-width: calc(100% + 2px) !important;
+        width: calc(100% + 2px) !important;
+      }
+
+      .owner-page .history-page .search-field {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .history-page .search-field input {
+        flex: 1 1 auto !important;
+        height: 36px !important;
+        min-height: 0 !important;
+        max-height: 36px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .table-footer {
+        align-items: center;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .pager,
+      .rows-control {
+        width: auto;
+        max-width: 100%;
+      }
+
+      .rows-control {
+        margin-left: 0;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 13px 14px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .table-footer {
+        justify-content: flex-start;
+        gap: 10px 12px;
+      }
+
+      .pager,
+      .rows-control {
+        gap: 8px;
+      }
+
+      .pager button {
+        width: 36px;
+      }
+
+      .small-input {
+        width: 52px;
+      }
+    }
+
+    @media (min-width: 761px) {
+      .owner-page .history-page .export-header {
+        align-items: center !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+      }
+
+      .owner-page .history-page .export-actions {
+        flex: 0 0 auto !important;
+        justify-content: flex-end !important;
+        margin-left: auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+
+      .owner-page .history-page .export-actions .search-field {
+        flex: 0 0 auto !important;
+        width: 260px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js"></script>
+  <script src="../../../assets/js/report-date-range-picker.js?v=local-calendar-date-9"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+      page.dataset.databaseConnected = "true";
+
+      let historyRows = [];
+      let filteredRows = [];
+      let currentPage = 1;
+
+      page.innerHTML = `
+        <section class="history-page" aria-label="Inventory history">
+          <div class="history-filters">
+            <div class="filter-group" aria-label="Inventory history filters">
+              <div class="date-range">
+                <div class="date-picker" data-default-all-dates="true">
+                  <button class="date-range-button" type="button" aria-label="Open date range filter" aria-expanded="false">
+                    <svg viewBox="0 0 24 24"><path d="M8 2v4"></path><path d="M16 2v4"></path><path d="M3 10h18"></path><path d="M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z"></path></svg>
+                    <span data-date-label></span>
+                  </button>
+                  <div class="date-popover" aria-label="Select date range">
+                    <div class="date-grid">
+                      <div class="input-field">
+                        <label for="start-date">Start date</label>
+                        <input id="start-date" type="date">
+                      </div>
+                      <div class="input-field">
+                        <label for="end-date">End date</label>
+                        <input id="end-date" type="date">
+                      </div>
+                    </div>
+                    <div class="date-actions">
+                      <button class="cancel-date" type="button">Cancel</button>
+                      <button class="apply-date" type="button">Apply</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <label class="filter-control" for="store-filter">
+                <svg viewBox="0 0 24 24"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+                <select id="store-filter" data-menu-skip-selected="true">
+                  <option value="All branches">All branches</option>
+                </select>
+              </label>
+
+              <label class="filter-control" for="employee-filter">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
+                <select id="employee-filter" data-menu-skip-selected="true">
+                  <option value="All employees">All employees</option>
+                </select>
+              </label>
+
+              <label class="filter-control" for="reason-filter">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M7 12h10"></path><path d="M10 17h4"></path></svg>
+                <select id="reason-filter" data-menu-skip-selected="true">
+                  <option value="All reasons">All reasons</option>
+                </select>
+              </label>
+
+              <select class="export-select" aria-label="Export inventory history">
+                <option value="" selected hidden>Export</option>
+                <option value="csv">CSV</option>
+                <option value="pdf">PDF</option>
+              </select>
+            </div>
+          </div>
+
+          <section class="export-panel" aria-label="Exportable inventory history table">
+            <div class="export-header">
+              <div class="history-title-group">
+                <h1>Inventory History</h1>
+                <div class="table-count" data-history-count>0 history records</div>
+              </div>
+              <div class="export-actions">
+                <label class="search-field" for="history-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="history-search" type="search" placeholder="Search history">
+                </label>
+              </div>
+            </div>
+
+            <div class="table-wrap keep-table-wrap">
+              <table class="history-table keep-table" data-dynamic-table>
+                <thead>
+                  <tr>
+                    <th>Date and Time</th>
+                    <th>Item Name</th>
+                    <th>Branch</th>
+                    <th>Employee</th>
+                    <th>Reason</th>
+                    <th>Adjustment</th>
+                    <th>Stock After</th>
+                  </tr>
+                </thead>
+                <tbody data-history-body></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button class="previous-page" type="button" aria-label="Previous page">Previous</button>
+                <button class="next-page" type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input page-input" type="text" value="1" aria-label="Current page">
+                <span data-total-pages>of 1</span>
+              </div>
+              <div class="table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+      enforceHistoryHeaderActions();
+
+      const startDateInput = page.querySelector("#start-date");
+      const endDateInput = page.querySelector("#end-date");
+      const datePicker = page.querySelector(".date-picker");
+      const dateRangeButton = page.querySelector(".date-range-button");
+      const dateLabel = page.querySelector("[data-date-label]");
+      startDateInput.value = "";
+      endDateInput.value = "";
+      const storeFilter = page.querySelector("#store-filter");
+      const employeeFilter = page.querySelector("#employee-filter");
+      const reasonFilter = page.querySelector("#reason-filter");
+      const searchInput = page.querySelector("#history-search");
+      const rowsSelect = page.querySelector(".rows-select");
+      const pageInput = page.querySelector(".page-input");
+      const totalPagesLabel = page.querySelector("[data-total-pages]");
+      const tableBody = page.querySelector("[data-history-body]");
+      const exportSelect = page.querySelector(".export-select");
+      const exportFilterGroup = exportSelect.parentElement;
+      const historyCount = page.querySelector("[data-history-count]");
+
+      function syncTabletHistoryLayout() {
+        const isTablet = window.matchMedia("(min-width: 761px) and (max-width: 960px)").matches;
+        if (!isTablet) {
+          if (exportSelect.parentElement !== exportFilterGroup) exportFilterGroup.appendChild(exportSelect);
+          return;
+        }
+        const historyPage = page.querySelector(".history-page");
+        const filtersHost = page.querySelector(".history-page > .history-filters");
+        const filterGroup = page.querySelector(".history-page .filter-group");
+        const panel = page.querySelector(".history-page > .export-panel");
+        const header = page.querySelector(".history-page .export-header");
+        const titleGroup = page.querySelector(".history-title-group");
+        const title = titleGroup.querySelector("h1");
+        const actions = page.querySelector(".history-page .export-actions");
+        const search = page.querySelector(".history-page .search-field");
+        if (exportSelect.parentElement !== actions) {
+          actions.appendChild(exportSelect);
+        }
+
+        [historyPage, filtersHost, filterGroup, panel].forEach(function (element) {
+          element.style.setProperty("height", "auto", "important");
+          element.style.setProperty("min-height", "0", "important");
+          element.style.setProperty("max-height", "none", "important");
+          element.style.setProperty("margin-top", "0", "important");
+          element.style.setProperty("margin-bottom", "0", "important");
+          element.style.setProperty("flex", "0 0 auto", "important");
+        });
+        historyPage.style.setProperty("display", "flex", "important");
+        historyPage.style.setProperty("flex-direction", "column", "important");
+        historyPage.style.setProperty("gap", "14px", "important");
+        filterGroup.style.setProperty("display", "flex", "important");
+        filterGroup.style.setProperty("flex-flow", "row wrap", "important");
+        filterGroup.style.setProperty("align-items", "center", "important");
+        filterGroup.style.setProperty("justify-content", "flex-start", "important");
+        filterGroup.style.setProperty("gap", "8px", "important");
+        filterGroup.style.setProperty("width", "100%", "important");
+
+        [[page.querySelector(".date-range"), 250]].forEach(function (setting) {
+          const element = setting[0];
+          if (!element) return;
+          const width = setting[1] + "px";
+          element.style.setProperty("flex", "0 0 " + width, "important");
+          element.style.setProperty("width", width, "important");
+          element.style.setProperty("min-width", width, "important");
+          element.style.setProperty("max-width", width, "important");
+          const button = element.querySelector && element.querySelector(".system-select-button");
+          if (button) {
+            button.style.setProperty("width", "100%", "important");
+            button.style.setProperty("min-width", "0", "important");
+            button.style.setProperty("max-width", "100%", "important");
+          }
+        });
+        [storeFilter, employeeFilter, reasonFilter].forEach(function (select) {
+          const element = select.closest(".filter-control");
+          if (!element) return;
+          element.style.setProperty("flex", "0 0 auto", "important");
+          element.style.setProperty("width", "fit-content", "important");
+          element.style.setProperty("min-width", "max-content", "important");
+          element.style.setProperty("max-width", "100%", "important");
+          const button = element.querySelector && element.querySelector(".system-select-button");
+          if (button) {
+            button.style.setProperty("width", "max-content", "important");
+            button.style.setProperty("min-width", "0", "important");
+            button.style.setProperty("max-width", "100%", "important");
+            button.style.setProperty("padding-right", "24px", "important");
+            button.style.setProperty("justify-content", "flex-start", "important");
+            button.style.setProperty("white-space", "nowrap", "important");
+            button.style.setProperty("overflow", "visible", "important");
+          }
+        });
+        [datePicker, dateRangeButton].forEach(function (element) {
+          element.style.setProperty("width", "250px", "important");
+          element.style.setProperty("min-width", "250px", "important");
+          element.style.setProperty("max-width", "250px", "important");
+        });
+
+        header.style.setProperty("display", "flex", "important");
+        header.style.setProperty("flex-flow", "row nowrap", "important");
+        header.style.setProperty("align-items", "center", "important");
+        titleGroup.style.setProperty("display", "flex", "important");
+        titleGroup.style.setProperty("flex-direction", "column", "important");
+        titleGroup.style.setProperty("align-items", "flex-start", "important");
+        titleGroup.style.setProperty("gap", "2px", "important");
+        titleGroup.style.setProperty("flex", "0 0 auto", "important");
+        title.style.setProperty("font-family", 'Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif', "important");
+        title.style.setProperty("font-size", "0.95rem", "important");
+        title.style.setProperty("font-weight", "700", "important");
+        title.style.setProperty("letter-spacing", "0", "important");
+        title.style.setProperty("line-height", "1.2", "important");
+        actions.style.setProperty("flex", "1 1 auto", "important");
+        actions.style.setProperty("width", "auto", "important");
+        actions.style.setProperty("margin-left", "auto", "important");
+        actions.style.setProperty("display", "flex", "important");
+        actions.style.setProperty("flex-flow", "row nowrap", "important");
+        actions.style.setProperty("align-items", "center", "important");
+        actions.style.setProperty("justify-content", "flex-end", "important");
+        actions.style.setProperty("gap", "8px", "important");
+        search.style.setProperty("flex", "0 0 320px", "important");
+        search.style.setProperty("width", "320px", "important");
+        search.style.setProperty("min-width", "320px", "important");
+        search.style.setProperty("max-width", "320px", "important");
+        exportSelect.style.setProperty("flex", "0 0 84px", "important");
+        exportSelect.style.setProperty("width", "84px", "important");
+        exportSelect.style.setProperty("min-width", "84px", "important");
+        exportSelect.style.setProperty("max-width", "84px", "important");
+      }
+
+      syncTabletHistoryLayout();
+      window.addEventListener("resize", syncTabletHistoryLayout);
+      [0, 100, 400].forEach(function (delay) {
+        window.setTimeout(syncTabletHistoryLayout, delay);
+      });
+
+      updateDateLabel();
+      loadHistory();
+      bindInventoryRefresh(loadHistory);
+
+      dateRangeButton.addEventListener("click", function () {
+        const isOpen = datePicker.classList.toggle("open");
+        dateRangeButton.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      page.querySelector(".cancel-date").addEventListener("click", closeDatePicker);
+      page.querySelector(".apply-date").addEventListener("click", function () {
+        currentPage = 1;
+        updateDateLabel();
+        closeDatePicker();
+        applyFilters();
+      });
+
+      storeFilter.addEventListener("change", function () {
+        currentPage = 1;
+        applyFilters();
+      });
+
+      employeeFilter.addEventListener("change", function () {
+        currentPage = 1;
+        applyFilters();
+      });
+
+      reasonFilter.addEventListener("change", function () {
+        currentPage = 1;
+        applyFilters();
+      });
+      resizeHistoryFilters();
+
+      searchInput.addEventListener("input", function () {
+        currentPage = 1;
+        applyFilters();
+      });
+
+      
+
+      rowsSelect.addEventListener("change", function () {
+        currentPage = 1;
+        renderTable();
+      });
+
+      page.querySelector(".previous-page").addEventListener("click", function () {
+        if (currentPage <= 1) return;
+        currentPage -= 1;
+        renderTable();
+      });
+
+      page.querySelector(".next-page").addEventListener("click", function () {
+        const totalPages = getTotalPages();
+        if (currentPage >= totalPages) return;
+        currentPage += 1;
+        renderTable();
+      });
+
+      pageInput.addEventListener("change", function () {
+        const requestedPage = Number(pageInput.value);
+        const totalPages = getTotalPages();
+        currentPage = Math.min(Math.max(requestedPage || 1, 1), totalPages);
+        renderTable();
+      });
+
+      exportSelect.addEventListener("change", function () {
+        runExport(exportSelect.value);
+        exportSelect.value = "";
+        resizeHistoryFilters();
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!datePicker.contains(event.target)) {
+          closeDatePicker();
+        }
+      });
+
+      function closeDatePicker() {
+        datePicker.classList.remove("open");
+        dateRangeButton.setAttribute("aria-expanded", "false");
+      }
+
+      function enforceHistoryHeaderActions() {
+        if (document.querySelector("#inventory-history-header-overrides")) return;
+        const style = document.createElement("style");
+        style.id = "inventory-history-header-overrides";
+        style.textContent = `
+          @media (min-width: 761px) {
+            .owner-page .history-page .export-header {
+              align-items: center !important;
+              flex-direction: row !important;
+              justify-content: space-between !important;
+            }
+            .owner-page .history-page .export-actions {
+              flex: 0 0 auto !important;
+              justify-content: flex-end !important;
+              margin-left: auto !important;
+              min-width: 0 !important;
+              width: auto !important;
+            }
+            .owner-page .history-page .export-actions .search-field {
+              flex: 0 0 auto !important;
+              width: 260px !important;
+            }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      function updateDateLabel() {
+        const start = startDateInput.value;
+        const end = endDateInput.value;
+        dateLabel.textContent = start && end
+          ? formatDate(start) + " - " + formatDate(end)
+          : start
+            ? "From " + formatDate(start)
+            : end
+              ? "Through " + formatDate(end)
+              : "All dates";
+      }
+
+      function runExport(value) {
+        if (value === "csv") {
+          exportCsv();
+        } else if (value === "pdf") {
+          exportPdf();
+        }
+      }
+
+      function shiftDateRange(direction) {
+        const start = parseDate(startDateInput.value);
+        const end = parseDate(endDateInput.value);
+        const days = Math.round((end - start) / 86400000) + 1;
+        start.setDate(start.getDate() + (days * direction));
+        end.setDate(end.getDate() + (days * direction));
+        startDateInput.value = toInputDate(start);
+        endDateInput.value = toInputDate(end);
+        currentPage = 1;
+        updateDateLabel();
+        applyFilters();
+      }
+
+      async function loadHistory() {
+        if (!window.SakamotoApi) {
+          tableBody.innerHTML = '<tr class="empty-row"><td colspan="7">POS server not available.</td></tr>';
+          return;
+        }
+
+        tableBody.innerHTML = '<tr class="empty-row"><td colspan="7">Loading inventory history...</td></tr>';
+        try {
+          const results = await Promise.all([
+            window.SakamotoApi.getInventoryHistory(),
+            window.SakamotoApi.getStores()
+          ]);
+          historyRows = (results[0].history || []).map(mapHistoryRow);
+          populateBranchFilter(results[1].stores || [], historyRows);
+          populateEmployeeFilter(historyRows);
+          populateReasonFilter(historyRows);
+          updateDateLabel();
+          resizeHistoryFilters();
+          applyFilters();
+        } catch (error) {
+          tableBody.innerHTML = '<tr class="empty-row"><td colspan="7">' + escapeHtml(error.message) + '</td></tr>';
+        }
+      }
+
+      function bindInventoryRefresh(refresh) {
+        window.addEventListener("sakamoto:inventory-updated", function () {
+          refresh();
+        });
+        window.addEventListener("storage", function (event) {
+          if (event.key === "sakamotoInventoryUpdatedAt") refresh();
+        });
+      }
+
+      function mapHistoryRow(row) {
+        const adjustment = Number(row.adjustment || 0);
+        const dateValue = parseDateTime(row.dateTime || row.createdAt || row.created_at);
+
+        return {
+          dateTime: dateValue ? dateValue.toISOString() : "",
+          displayDate: dateValue ? formatDateTime(dateValue) : "",
+          item: row.item || row.itemName || row.productName || "Unknown item",
+          store: row.store || row.storeName || "All branches",
+          employee: row.employee || row.employeeName || "System",
+          reason: normalizeReason(row.reason, adjustment),
+          reference: row.reference || "",
+          adjustment: adjustment,
+          stockAfter: Number(row.stockAfter || row.stock_after || 0)
+        };
+      }
+
+      function populateBranchFilter(branches, rows) {
+        const selectedBranch = storeFilter.value;
+        const storeNames = uniqueNames((branches || []).map(function (store) {
+          return store.name;
+        }).concat(rows.map(function (row) {
+          return row.store;
+        }))).filter(function (store) {
+          return normalizeLabel(store) !== "all branches";
+        });
+
+        storeFilter.innerHTML = (storeNames.length >= 2 ? '<option value="All branches">All branches</option>' : '') + storeNames.map(function (store) {
+          return '<option value="' + escapeHtml(store) + '">' + escapeHtml(store) + '</option>';
+        }).join("");
+
+        if (Array.from(storeFilter.options).some(function (option) {
+          return normalizeLabel(option.value) === normalizeLabel(selectedBranch);
+        })) {
+          storeFilter.value = selectedBranch;
+        }
+        resizeHistoryFilters();
+      }
+
+      function populateEmployeeFilter(rows) {
+        const selectedEmployee = employeeFilter.value;
+        const employeeNames = uniqueNames(rows.map(function (row) {
+          return row.employee;
+        })).filter(function (employee) {
+          return normalizeLabel(employee) !== "system";
+        });
+
+        employeeFilter.innerHTML = '<option value="All employees">All employees</option>' + employeeNames.map(function (employee) {
+          return '<option value="' + escapeHtml(employee) + '">' + escapeHtml(employee) + '</option>';
+        }).join("");
+
+        if (Array.from(employeeFilter.options).some(function (option) {
+          return normalizeLabel(option.value) === normalizeLabel(selectedEmployee);
+        })) {
+          employeeFilter.value = selectedEmployee;
+        }
+        resizeHistoryFilters();
+      }
+
+      function populateReasonFilter(rows) {
+        const selectedReason = reasonFilter.value;
+        const reasons = uniqueNames(rows.map(function (row) {
+          return row.reason;
+        })).filter(function (reason) {
+          return normalizeLabel(reason) !== "all reasons";
+        });
+
+        reasonFilter.innerHTML = '<option value="All reasons">All reasons</option>' + reasons.map(function (reason) {
+          return '<option value="' + escapeHtml(reason) + '">' + escapeHtml(reason) + '</option>';
+        }).join("");
+
+        if (Array.from(reasonFilter.options).some(function (option) {
+          return normalizeLabel(option.value) === normalizeLabel(selectedReason);
+        })) {
+          reasonFilter.value = selectedReason;
+        }
+        resizeHistoryFilters();
+      }
+
+      function resizeHistoryFilters() {
+        window.setTimeout(function () {
+          if (window.SakamotoResizeFilterSelects) {
+            window.SakamotoResizeFilterSelects(page);
+          }
+        }, 0);
+      }
+
+      function uniqueNames(values) {
+        const seen = new Set();
+        return values.reduce(function (acc, value) {
+          const name = String(value || "").trim();
+          if (!name) return acc;
+          const key = normalizeLabel(name);
+          if (seen.has(key)) return acc;
+          seen.add(key);
+          acc.push(name);
+          return acc;
+        }, []);
+      }
+
+      function normalizeLabel(value) {
+        return String(value || "").trim().toLowerCase();
+      }
+
+      function normalizeReason(value, adjustment) {
+        const key = normalizeLabel(value);
+        if (!key) return "Item edit";
+        if (key === "sale" || key === "sales") return "Sale";
+        if (key.startsWith("refund")) return "Refund";
+        if (key === "receive items" || key === "receive item" || key === "receive" || key === "received") return "Receive items";
+        if (key === "transfer out" || key === "transfer sent") return "Transfer Out";
+        if (key === "transfer in" || key === "transfer received") return "Transfer In";
+        if (key === "transfer" || key === "transfer item" || key === "transfer items" || key.startsWith("transfer ")) return "Transfer";
+        if (key === "inventory count" || key === "stock count" || key === "count") return "Inventory count";
+        if (key === "opening stock" || key === "initial stock") return "Opening stock";
+        if (key === "damage" || key === "damaged") return "Damage";
+        if (key === "loss" || key === "lost" || key === "expired item" || key === "shrink") return "Loss";
+        if (key === "production" || key === "produce" || key === "manufacturing") return "Production";
+        if (key === "item edit" || key === "item edited" || key === "edit") return "Item edit";
+        if (key === "stock adjustment" || key === "manual correction" || key === "adjustment") {
+          return Number(adjustment || 0) >= 0 ? "Production" : "Loss";
+        }
+        return "Item edit";
+      }
+
+      function parseDateTime(value) {
+        const date = value ? new Date(value) : null;
+        if (!date || Number.isNaN(date.getTime())) return null;
+        return date;
+      }
+
+      function formatDateTime(value) {
+        const date = value instanceof Date ? value : parseDateTime(value);
+        if (!date) return "";
+        return date.toLocaleString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
+      }
+
+      function applyFilters() {
+        const start = parseDate(startDateInput.value);
+        const end = parseDate(endDateInput.value);
+        if (end) end.setHours(23, 59, 59, 999);
+        const store = normalizeLabel(storeFilter.value);
+        const employee = normalizeLabel(employeeFilter.value);
+        const reason = normalizeLabel(reasonFilter.value);
+        const query = searchInput.value.trim().toLowerCase();
+
+        filteredRows = historyRows.filter(function (row) {
+          const rowDate = parseDateTime(row.dateTime);
+          const matchesDate = rowDate
+            ? (!start || rowDate >= start) && (!end || rowDate <= end)
+            : false;
+          const matchesBranch = store === normalizeLabel("All branches") || normalizeLabel(row.store) === store;
+          const matchesEmployee = employee === normalizeLabel("All employees") || normalizeLabel(row.employee) === employee;
+          const matchesReason = reason === normalizeLabel("All reasons") || normalizeLabel(row.reason) === reason;
+          const matchesSearch = !query || [
+            row.displayDate,
+            row.item,
+            row.store,
+            row.employee,
+            row.reason,
+            row.reference,
+            String(row.adjustment),
+            String(row.stockAfter)
+          ].join(" ").toLowerCase().includes(query);
+
+          return matchesDate && matchesBranch && matchesEmployee && matchesReason && matchesSearch;
+        });
+
+        renderTable();
+      }
+
+      function renderTable() {
+        historyCount.textContent = filteredRows.length + " history record" + (filteredRows.length === 1 ? "" : "s");
+        const rowsPerPage = Number(rowsSelect.value);
+        const totalPages = getTotalPages();
+        currentPage = Math.min(currentPage, totalPages);
+        pageInput.value = currentPage;
+        totalPagesLabel.textContent = "of " + totalPages;
+        page.querySelector(".previous-page").disabled = !filteredRows.length || currentPage <= 1;
+        page.querySelector(".next-page").disabled = !filteredRows.length || currentPage >= totalPages;
+        rowsSelect.disabled = !filteredRows.length;
+
+        const startIndex = (currentPage - 1) * rowsPerPage;
+        const visibleRows = filteredRows.slice(startIndex, startIndex + rowsPerPage);
+
+        if (!visibleRows.length) {
+          tableBody.innerHTML = '<tr class="empty-row"><td colspan="7">No inventory history found for the selected filters.</td></tr>';
+          return;
+        }
+
+        tableBody.innerHTML = visibleRows.map(function (row) {
+          return `
+            <tr>
+              <td>${escapeHtml(row.displayDate)}</td>
+              <td>${escapeHtml(row.item)}</td>
+              <td>${escapeHtml(row.store)}</td>
+              <td>${escapeHtml(row.employee)}</td>
+              <td>${reasonMarkup(row)}</td>
+              <td class="${row.adjustment >= 0 ? "adjustment-positive" : "adjustment-negative"}">${formatAdjustment(row.adjustment)}</td>
+              <td>${escapeHtml(row.stockAfter)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function reasonMarkup(row) {
+        const reasonClass = {
+          "Sale": "reason-sale",
+          "Refund": "reason-refund",
+          "Receive items": "reason-receive",
+          "Transfer": "reason-transfer",
+          "Transfer Out": "reason-transfer",
+          "Transfer In": "reason-transfer",
+          "Inventory count": "reason-count",
+          "Opening stock": "reason-production",
+          "Damage": "reason-damage",
+          "Loss": "reason-loss",
+          "Production": "reason-production",
+          "Item edit": "reason-edit"
+        }[row.reason] || "";
+
+        const reference = row.reference
+          ? ' <span class="reference-link">' + escapeHtml(row.reference) + "</span>"
+          : "";
+
+        return '<span class="reason-pill ' + reasonClass + '">' + escapeHtml(row.reason) + "</span>" + reference;
+      }
+
+      function getTotalPages() {
+        return Math.max(1, Math.ceil(filteredRows.length / Number(rowsSelect.value)));
+      }
+
+      function tableExportRows() {
+        return filteredRows.map(function (row) {
+          return [
+            row.displayDate,
+            row.item,
+            row.store,
+            row.employee,
+            row.reason + (row.reference ? " " + row.reference : ""),
+            formatAdjustment(row.adjustment),
+            row.stockAfter
+          ];
+        });
+      }
+
+      function exportCsv() {
+        const headers = ["Date and Time", "Item Name", "Branch", "Employee", "Reason", "Adjustment", "Stock After"];
+        const lines = [headers].concat(tableExportRows()).map(function (row) {
+          return row.map(function (value) {
+            return '"' + String(value).replace(/"/g, '""') + '"';
+          }).join(",");
+        });
+        downloadFile("inventory-history.csv", lines.join("\n"), "text/csv;charset=utf-8");
+      }
+
+      function exportPdf() {
+        const headers = ["Date and Time", "Item Name", "Branch", "Employee", "Reason", "Adjustment", "Stock After"];
+        const rows = tableExportRows();
+        const pages = [];
+        const pageWidth = 792;
+        const pageHeight = 612;
+        const margin = 36;
+        const columns = [
+          { x: 36, width: 110 },
+          { x: 156, width: 150 },
+          { x: 316, width: 92 },
+          { x: 418, width: 112 },
+          { x: 540, width: 108 },
+          { x: 658, width: 48, align: "right" },
+          { x: 716, width: 40, align: "right" }
+        ];
+        const rowsPerPage = 24;
+        const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage));
+
+        for (let pageIndex = 0; pageIndex < totalPages; pageIndex += 1) {
+          const commands = [];
+          const pageRows = rows.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage);
+          pdfText(commands, "Inventory History", margin, pageHeight - 42, 18, "F2");
+          pdfText(commands, dateLabel.textContent || "", margin, pageHeight - 62, 10, "F1");
+          pdfText(commands, "Page " + (pageIndex + 1) + " of " + totalPages, pageWidth - margin - 70, pageHeight - 62, 9, "F1");
+          pdfLine(commands, margin, pageHeight - 82, pageWidth - margin, pageHeight - 82, 1);
+
+          headers.forEach(function (header, index) {
+            pdfCell(commands, header, columns[index], pageHeight - 102, 8, "F2");
+          });
+          pdfLine(commands, margin, pageHeight - 112, pageWidth - margin, pageHeight - 112, 0.8);
+
+          if (!pageRows.length) {
+            pdfText(commands, "No inventory history found for the selected filters.", margin, pageHeight - 135, 10, "F1");
+          } else {
+            pageRows.forEach(function (row, rowIndex) {
+              const y = pageHeight - 132 - rowIndex * 18;
+              row.forEach(function (value, columnIndex) {
+                pdfCell(commands, value, columns[columnIndex], y, 8, "F1");
+              });
+            });
+          }
+
+          pages.push(commands.join("\n"));
+        }
+
+        downloadFile("inventory-history.pdf", minimalPdf(pages, { width: pageWidth, height: pageHeight }), "application/pdf");
+      }
+
+      function pdfCell(commands, value, column, y, size, font) {
+        const textValue = truncatePdfText(value, Math.max(6, Math.floor(column.width / (size * 0.48))));
+        if (column.align === "right") {
+          pdfRightText(commands, textValue, column.x + column.width, y, size, font);
+          return;
+        }
+        pdfText(commands, textValue, column.x, y, size, font);
+      }
+
+      function pdfText(commands, value, x, y, size, font) {
+        commands.push("BT /" + font + " " + size + " Tf " + x + " " + y + " Td (" + pdfEscape(value) + ") Tj ET");
+      }
+
+      function pdfRightText(commands, value, rightX, y, size, font) {
+        const textValue = String(value || "");
+        const estimatedWidth = textValue.length * size * 0.48;
+        pdfText(commands, textValue, Math.max(36, rightX - estimatedWidth), y, size, font);
+      }
+
+      function pdfLine(commands, x1, y1, x2, y2, width) {
+        commands.push(width + " w " + x1 + " " + y1 + " m " + x2 + " " + y2 + " l S");
+      }
+
+      function truncatePdfText(value, limit) {
+        const textValue = String(value === undefined || value === null ? "" : value);
+        if (textValue.length <= limit) return textValue;
+        return textValue.slice(0, Math.max(0, limit - 3)) + "...";
+      }
+
+      function pdfEscape(value) {
+        return String(value === undefined || value === null ? "" : value)
+          .replace(/[^\x20-\x7E]/g, " ")
+          .replace(/\\/g, "\\\\")
+          .replace(/\(/g, "\\(")
+          .replace(/\)/g, "\\)");
+      }
+
+      function minimalPdf(pageContents, options) {
+        const width = options.width;
+        const height = options.height;
+        const objects = ["<< /Type /Catalog /Pages 2 0 R >>", null];
+        const contentIds = [];
+        const pageIds = [];
+        pageContents.forEach(function (content) {
+          const contentId = objects.length + 1;
+          contentIds.push(contentId);
+          objects.push("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+        });
+        const fontRegularId = objects.length + 1;
+        objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>");
+        const fontBoldId = objects.length + 1;
+        objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>");
+        contentIds.forEach(function (contentId) {
+          const pageId = objects.length + 1;
+          pageIds.push(pageId);
+          objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " " + height + "] /Resources << /Font << /F1 " + fontRegularId + " 0 R /F2 " + fontBoldId + " 0 R >> >> /Contents " + contentId + " 0 R >>");
+        });
+        objects[1] = "<< /Type /Pages /Kids [" + pageIds.map(function (id) { return id + " 0 R"; }).join(" ") + "] /Count " + pageIds.length + " >>";
+        let pdf = "%PDF-1.4\n";
+        const offsets = [];
+        objects.forEach(function (object, index) {
+          offsets.push(pdf.length);
+          pdf += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
+        });
+        const xrefOffset = pdf.length;
+        pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+        offsets.forEach(function (offset) {
+          pdf += String(offset).padStart(10, "0") + " 00000 n \n";
+        });
+        pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
+        return pdf;
+      }
+
+      function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function parseDate(value) {
+        return window.SakamotoReportDateRangePicker.parseLocalDate(value);
+      }
+
+      function toInputDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+      }
+
+      function formatDate(value) {
+        return window.SakamotoReportDateRangePicker.formatDate(value);
+      }
+
+      function formatAdjustment(value) {
+        const number = Number(value || 0);
+        if (!Number.isFinite(number)) return String(value || "");
+        return (number > 0 ? "+" : "") + String(number);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+    });
+  </script>
+  <script src="../../../assets/js/report-date-range-adapter.js?v=date-range-label-2"></script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=owner-desktop-toolbar-1"></script>
+  <script src="../../../assets/js/owner-desktop-layout.js?v=owner-wide-layout-2"></script>
+</body>
+</html>
+
+
+
+
+
+

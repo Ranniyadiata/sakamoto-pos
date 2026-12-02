@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto POS | Receipts &amp; Refunds</title>
+  <link rel="stylesheet" href="assets/cashier.css?v=receipt-offline-reference-1&sidebar-label-color=20261007-3&receipt-active-branch-1">
+</head>
+<body class="cashier-no-nav cashier-secondary-page">
+  <main class="cashier-shell">
+    <section class="cashier-main">
+      <section class="content held-transactions-page receipt-history-page">
+        <div class="held-page-toolbar">
+          <a class="held-back-button" href="dashboard.html" aria-label="Back to POS">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+          </a>
+          <div class="held-filter-bar" aria-label="Receipt filters">
+            <label>
+              <select data-receipt-sort aria-label="Sort receipts">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+            </label>
+            <div class="held-date-picker" data-receipt-date-picker>
+              <button class="held-date-button" type="button" aria-label="Open date range filter" aria-expanded="false" data-receipt-date-toggle>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path d="M3 10h18"></path>
+                  <path d="M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z"></path>
+                </svg>
+                <span data-receipt-date-label>All dates</span>
+              </button>
+              <div class="held-date-popover" aria-label="Date range options">
+                <div class="held-quick-ranges">
+                  <button class="held-quick-range" type="button" data-receipt-range="today">Today</button>
+                  <button class="held-quick-range" type="button" data-receipt-range="yesterday">Yesterday</button>
+                  <button class="held-quick-range" type="button" data-receipt-range="thisWeek">This Week</button>
+                  <button class="held-quick-range" type="button" data-receipt-range="lastWeek">Last Week</button>
+                  <button class="held-quick-range" type="button" data-receipt-range="thisMonth">This Month</button>
+                  <button class="held-quick-range" type="button" data-receipt-range="lastMonth">Last Month</button>
+                  <button class="held-quick-range" type="button" data-receipt-range="last7">Last 7 Days</button>
+                  <button class="held-quick-range" type="button" data-receipt-range="last30">Last 30 Days</button>
+                </div>
+                <div class="held-manual-range">
+                  <div class="held-date-grid">
+                    <label>
+                      <span>Start date</span>
+                      <input type="date" data-receipt-date-from aria-label="Start date">
+                    </label>
+                    <label>
+                      <span>End date</span>
+                      <input type="date" data-receipt-date-to aria-label="End date">
+                    </label>
+                  </div>
+                  <div class="held-date-actions">
+                    <button type="button" data-receipt-date-clear>Clear</button>
+                    <button type="button" data-receipt-date-apply>Apply</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <label class="held-header-search" for="receipt-history-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m21 21-4.3-4.3"></path>
+              <path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+            </svg>
+            <input id="receipt-history-search" type="search" placeholder="Search receipt, customer, transaction" autocomplete="off" data-receipt-search>
+          </label>
+        </div>
+
+        <section class="panel held-transactions-panel receipt-history-panel">
+          <div class="panel-header held-transactions-header">
+            <h2>Receipts &amp; Refunds</h2>
+          </div>
+          <p class="held-list-message" data-receipt-message role="status" hidden></p>
+          <div class="held-table-wrap">
+            <table class="held-transactions-table receipt-history-table">
+              <thead>
+                <tr>
+                  <th>Receipt ID</th>
+                  <th>Date &amp; Time</th>
+                  <th>Customer Name</th>
+                  <th>Payment</th>
+                  <th>Provider</th>
+                  <th>Transaction ID</th>
+                  <th>Total Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-receipts-list>
+                <tr data-empty-row>
+                  <td colspan="8">
+                    <div class="held-empty-state">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1-2 1-2-1-2 1-2-1-2 1V3z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h4"></path></svg>
+                      <strong>Loading receipts</strong>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer receipt-pagination" data-receipt-pagination>
+            <div class="pager">
+              <button class="previous-page" type="button" aria-label="Previous page" data-receipt-page-previous>Previous</button>
+              <button class="next-page" type="button" aria-label="Next page" data-receipt-page-next>Next</button>
+              <span>Page:</span>
+              <input class="small-input" type="text" inputmode="numeric" value="1" aria-label="Current page" data-receipt-page-input>
+              <span data-receipt-page-total>of 1</span>
+            </div>
+            <label class="table-settings">
+              <span>Rows per page:</span>
+              <select class="rows-select" aria-label="Rows per page" data-receipt-page-size>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="../../assets/js/api.js?v=authorization-errors-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="assets/cashier-lock.js?v=cashier-lock-9"></script>
+  <script src="../../assets/vendor/qrcode-generator.js?v=2.0.4"></script>
+  <script src="../../assets/js/receipt-qr.js?v=single-qr-label-1"></script>
+  <script src="../../assets/js/receipt-renderer.js?v=offline-reference-4"></script>
+  <script src="assets/cashier.js?v=cashier-logout-modal-1"></script>
+  <script src="../../assets/js/report-date-range-picker.js?v=local-calendar-date-3"></script>
+  <script src="assets/cashier-receipts.js?v=receipt-offline-reference-1&receipt-active-branch-1&receipt-settings-print-consistency-1"></script>
+</body>
+</html>

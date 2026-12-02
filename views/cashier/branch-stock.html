@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto POS | Branch Stock</title>
+  <link rel="stylesheet" href="../../assets/css/role-workspace.css?v=workspace-table-colors-20261001-1">
+  <link rel="stylesheet" href="../../assets/css/item-list-reference.css?v=items-scroll-layout-38">
+  <link rel="stylesheet" href="assets/cashier-branch-stock.css?v=filter-icons-4">
+</head>
+<body class="cashier-branch-stock">
+  <main class="owner-page branch-stock-workspace">
+    <section class="items-page" aria-label="Branch stock">
+      <div class="items-toolbar">
+        <div class="toolbar-group">
+          <a class="tool-button branch-stock-back" href="dashboard.html">Back to POS</a>
+          <label class="filter-control category-filter-control" for="branch-stock-category">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7 12 3 4 7l8 4 8-4z"></path><path d="M4 7v10l8 4 8-4V7"></path></svg>
+            <select class="filter-select" id="branch-stock-category" aria-label="Filter by category">
+              <option value="">All categories</option>
+            </select>
+          </label>
+          <label class="filter-control status-filter-control" for="branch-stock-status">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+            <select class="filter-select" id="branch-stock-status" aria-label="Filter by stock status">
+              <option value="">All statuses</option>
+              <option value="in-stock">In Stock</option>
+              <option value="low-stock">Low Stock</option>
+              <option value="out-stock">Out of Stock</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <section class="table-panel" aria-label="Products and stock by branch">
+        <div class="table-header">
+          <div class="table-title-group">
+            <h1>Branch Stock</h1>
+            <div class="table-count" data-item-count>Loading products...</div>
+          </div>
+          <div class="table-header-actions">
+            <label class="search-field" for="branch-stock-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+              <input id="branch-stock-search" type="search" placeholder="Search items" autocomplete="off">
+            </label>
+          </div>
+        </div>
+
+        <div class="branch-stock-message" data-branch-stock-message role="status" aria-live="polite" hidden></div>
+        <div class="table-wrap">
+          <table class="items-table">
+            <colgroup>
+              <col class="item-name-column">
+              <col class="item-stock-column">
+              <col class="item-store-column">
+              <col class="item-category-column">
+              <col class="item-price-column">
+              <col class="item-status-column">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th><span class="stock-quantity-heading"><span>Salable Stock</span></span></th>
+                <th>Branch</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock Status</th>
+              </tr>
+            </thead>
+            <tbody data-branch-stock-rows>
+              <tr class="empty-row"><td colspan="6"><strong>Loading products...</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <div class="pager">
+            <button class="previous-page" type="button" aria-label="Previous page" data-previous-page disabled>Previous</button>
+            <button class="next-page" type="button" aria-label="Next page" data-next-page disabled>Next</button>
+            <span>Page:</span>
+            <input class="small-input" type="text" value="1" aria-label="Current page" data-page-input>
+            <span data-total-pages>of 1</span>
+          </div>
+          <label class="table-settings">
+            <span>Rows per page:</span>
+            <select class="rows-select" aria-label="Rows per page" data-rows-per-page>
+              <option>10</option>
+              <option>25</option>
+              <option>50</option>
+              <option>100</option>
+            </select>
+          </label>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="../../assets/js/api.js"></script>
+  <script src="assets/cashier-branch-stock.js?v=branch-stock-page-8"></script>
+</body>
+</html>

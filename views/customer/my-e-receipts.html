@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My E-Receipts | Sakamoto</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #fff;
+      --text: #182230;
+      --muted: #667085;
+      --border: #d9dee5;
+      --primary: #be123c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+    }
+
+    .receipts-page { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+    .topbar { min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    .back-button { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; color: var(--text); text-decoration: none; }
+    .back-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .topbar h1 { margin: 0; font-size: 1.05rem; }
+    .content { width: min(1120px, 100%); margin: 0 auto; padding: 24px; }
+    .advisory { margin: 16px 0; padding: 14px 16px; border: 1px solid #f5d6a5; border-radius: 8px; background: #fff8eb; color: #694b1c; font-size: .88rem; }
+    .advisory strong { color: #50370f; }
+    .receipts-panel { min-width: 0; overflow: hidden; background: var(--panel); border: 1px solid #dde1e6; box-shadow: 0 12px 28px rgba(17, 24, 39, .06); }
+    .panel-header { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 18px; border-bottom: 1px solid #dde1e6; }
+    .panel-header h2 { margin: 0; font-size: .95rem; text-transform: uppercase; }
+    .search-field { min-height: 42px; display: inline-flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid #d8dde3; border-radius: 8px; background: #fff; }
+    .search-field svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: #717680; stroke-width: 2; stroke-linecap: round; }
+    .search-field input { width: 190px; border: 0; outline: 0; color: #20242a; font: inherit; font-weight: 700; }
+    .table-wrap { width: 100%; max-height: 520px; overflow: auto; -webkit-overflow-scrolling: touch; }
+    .report-table { width: 100%; min-width: 820px; border-collapse: collapse; }
+    .report-table th, .report-table td { padding: 16px 18px; border-bottom: 1px solid #edf0f3; text-align: left; white-space: nowrap; }
+    .report-table th { position: sticky; top: 0; z-index: 2; background: #fff1f2; color: #be123c; font-size: .82rem; font-weight: 800; }
+    .report-table td { color: #111827; font-size: .92rem; font-weight: 700; }
+    .report-table th:nth-child(4), .report-table td:nth-child(4) { text-align: right; }
+    .report-table tbody tr[data-receipt] { cursor: pointer; }
+    .report-table tbody tr[data-receipt]:hover { background: #fffafa; }
+    .receipt-number-button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .receipt-number-button:hover, .receipt-number-button:focus-visible { color: var(--primary); text-decoration: underline; outline: none; }
+    .empty-row td { padding: 54px 18px; color: var(--muted); text-align: center; white-space: normal; }
+    .empty-row strong { display: block; margin-bottom: 7px; color: #20242a; }
+    .table-footer { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; flex-wrap: wrap; }
+    .pager, .table-settings { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: #20242a; font-size: .88rem; font-weight: 700; }
+    .pager button, .small-input, .rows-select { height: 36px; padding: 0 10px; border: 1px solid #d8dde3; border-radius: 7px; background: #fff; color: #20242a; font: inherit; }
+    .pager button { cursor: pointer; }
+    .pager button:disabled { color: #98a2b3; cursor: not-allowed; }
+    .small-input { width: 46px; text-align: center; }
+    .receipt-modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .62); }
+    .receipt-modal-backdrop.open { display: flex; }
+    .receipt-modal { display: flex; flex-direction: column; width: min(520px, 100%); max-height: min(92vh, 900px); overflow: hidden; border: 1px solid var(--border); background: #fff; box-shadow: 0 24px 64px rgba(0, 0, 0, .24); }
+    .receipt-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-bottom: 1px solid #e5e7eb; }
+    .receipt-modal-header h2 { margin: 0; font-size: 1rem; }
+    .receipt-modal-close { width: 36px; height: 36px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #20242a; font: inherit; font-size: 1.3rem; cursor: pointer; }
+    .receipt-modal-content { min-height: 180px; overflow: auto; padding: 20px 14px; background: #f5f6f8; -webkit-overflow-scrolling: touch; }
+    .receipt-modal-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid #e5e7eb; background: #fff; }
+    .receipt-modal-action { min-height: 40px; padding: 0 16px; border: 1px solid var(--primary); border-radius: 6px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .receipt-modal-action.secondary { background: #fff; color: var(--primary); }
+    .receipt-modal-action:disabled { opacity: .55; cursor: not-allowed; }
+    .receipt-modal-action-status { margin: 0 auto 0 0; align-self: center; color: var(--muted); font-size: .82rem; }
+    .receipt-preview-message { margin: 0 auto; max-width: 360px; padding: 24px 16px; color: #475467; text-align: center; }
+    .receipt-preview-host { display: flex; justify-content: center; width: 100%; }
+    @media (max-width: 600px) {
+      .receipts-page { grid-template-columns: minmax(0, 1fr); }
+      .topbar { padding: 12px 16px; }
+      .content { min-width: 0; padding: 18px 14px; }
+      .panel-header, .table-footer { align-items: flex-start; flex-direction: column; }
+      .search-field, .search-field input { width: 100%; }
+      .table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+      .receipt-modal-backdrop { padding: 16px; }
+      .receipt-modal { width: min(440px, 100%); max-height: 88vh; min-height: 0; }
+      .receipt-modal-content { flex: 1; min-height: 0; padding: 16px 10px; }
+      .receipt-modal-actions { padding: 12px 10px; }
+      .receipt-modal-action { flex: 1; padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="receipts-page">
+    <header class="topbar">
+      <a class="back-button" href="dashboard.html" aria-label="Back to Customer Dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </a>
+      <h1>My E-Receipts</h1>
+    </header>
+    <section class="content" aria-label="My E-Receipts">
+      <p class="advisory">Your electronic receipts are automatically generated after a successful transaction and saved to your account. You can view your purchase history, check earned loyalty points, and download your receipts anytime.</p>
+      <section class="receipts-panel" aria-labelledby="receipts-title">
+        <div class="panel-header">
+          <h2 id="receipts-title">My E-Receipts</h2>
+          <label class="search-field" for="receipt-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+            <input id="receipt-search" type="search" placeholder="Search e-receipts" aria-label="Search e-receipts">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead><tr><th scope="col">Receipt Number</th><th scope="col">Date and Time</th><th scope="col">Branch</th><th scope="col">Total Amount</th><th scope="col">Status</th></tr></thead>
+            <tbody><tr class="empty-row"><td colspan="5"><strong>Loading e-receipts...</strong></td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <div class="pager" aria-label="Table pagination">
+            <button type="button" data-page-previous disabled>Previous</button>
+            <button type="button" data-page-next disabled>Next</button>
+            <span>Page:</span><input class="small-input" type="text" value="1" readonly aria-label="Current page" data-current-page>
+            <span data-total-pages>of 1</span>
+          </div>
+          <label class="table-settings"><span>Rows per page:</span><select class="rows-select" aria-label="Rows per page" data-rows-per-page><option>10</option><option>25</option><option>50</option><option>100</option></select></label>
+        </div>
+      </section>
+      <p class="advisory"><strong>Receipt Retention Policy:</strong> <span data-receipt-retention-policy>Loading receipt expiration policy...</span></p>
+    </section>
+  </main>
+  <div class="receipt-modal-backdrop" id="receipt-modal" data-receipt-modal aria-hidden="true">
+    <section class="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+      <header class="receipt-modal-header">
+        <h2 id="receipt-modal-title" data-receipt-modal-title>Receipt</h2>
+        <button class="receipt-modal-close" type="button" data-close-receipt aria-label="Close receipt">&times;</button>
+      </header>
+      <div class="receipt-modal-content" data-receipt-content aria-live="polite"></div>
+      <footer class="receipt-modal-actions">
+        <p class="receipt-modal-action-status" data-receipt-action-status aria-live="polite"></p>
+        <button class="receipt-modal-action secondary" type="button" data-print-receipt disabled>Print</button>
+        <button class="receipt-modal-action" type="button" data-download-receipt disabled>Download</button>
+      </footer>
+    </section>
+  </div>
+  <script src="../../assets/js/api.js?v=customer-e-receipts-5&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../assets/vendor/qrcode-generator.js?v=2.0.4"></script>
+  <script src="../../assets/js/receipt-qr.js?v=single-qr-label-1"></script>
+  <script src="../../assets/js/receipt-renderer.js?v=offline-reference-4"></script>
+  <script>
+    (function () {
+      const tableBody = document.querySelector(".report-table tbody");
+      const searchInput = document.querySelector("#receipt-search");
+      const previousButton = document.querySelector("[data-page-previous]");
+      const nextButton = document.querySelector("[data-page-next]");
+      const currentPageInput = document.querySelector("[data-current-page]");
+      const totalPagesLabel = document.querySelector("[data-total-pages]");
+      const rowsPerPageSelect = document.querySelector("[data-rows-per-page]");
+      const receiptModal = document.querySelector("[data-receipt-modal]");
+      const receiptModalTitle = document.querySelector("[data-receipt-modal-title]");
+      const receiptContent = document.querySelector("[data-receipt-content]");
+      const closeReceiptButton = document.querySelector("[data-close-receipt]");
+      const printReceiptButton = document.querySelector("[data-print-receipt]");
+      const downloadReceiptButton = document.querySelector("[data-download-receipt]");
+      const receiptActionStatus = document.querySelector("[data-receipt-action-status]");
+      const receiptRetentionPolicy = document.querySelector("[data-receipt-retention-policy]");
+      let page = 1;
+      let totalPages = 1;
+      let searchTimer = null;
+      let refreshTimer = null;
+      let loadGeneration = 0;
+      let detailRequestId = 0;
+      let previousFocus = null;
+      let previousBodyOverflow = "";
+      let activeReceipt = null;
+      let activeReceiptConfiguration = {};
+
+      previousButton.addEventListener("click", function () {
+        if (page > 1) { page -= 1; loadReceipts(true); }
+      });
+      nextButton.addEventListener("click", function () {
+        if (page < totalPages) { page += 1; loadReceipts(true); }
+      });
+      rowsPerPageSelect.addEventListener("change", function () {
+        page = 1;
+        loadReceipts(true);
+      });
+      searchInput.addEventListener("input", function () {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(function () { page = 1; loadReceipts(true); }, 250);
+      });
+      tableBody.addEventListener("click", function (event) {
+        const row = event.target.closest("tr[data-receipt]");
+        if (row) openReceipt(row.dataset.receipt, row.querySelector(".receipt-number-button"));
+      });
+      closeReceiptButton.addEventListener("click", closeReceipt);
+      printReceiptButton.addEventListener("click", function () { printReceipt(false); });
+      downloadReceiptButton.addEventListener("click", downloadReceiptPdf);
+      receiptModal.addEventListener("click", function (event) {
+        if (event.target === receiptModal) closeReceipt();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && receiptModal.classList.contains("open")) closeReceipt();
+      });
+      window.addEventListener("focus", refreshIfVisible);
+      document.addEventListener("visibilitychange", refreshIfVisible);
+
+      function refreshIfVisible() {
+        if (!document.hidden) loadReceipts(false);
+      }
+
+      function loadReceipts(showLoading) {
+        const generation = ++loadGeneration;
+        if (showLoading) renderMessage("Loading e-receipts...", "");
+        if (!window.SakamotoApi || typeof window.SakamotoApi.getCustomerReceipts !== "function") {
+          renderMessage("E-receipts are unavailable.", "Refresh the page to try again.");
+          return;
+        }
+        window.SakamotoApi.getCustomerReceipts({
+          page: page,
+          limit: rowsPerPageSelect.value,
+          search: searchInput.value.trim()
+        }).then(function (result) {
+          if (generation !== loadGeneration) return;
+          updateReceiptRetentionPolicy(result && result.retentionMonths);
+          const pagination = result && result.pagination || {};
+          totalPages = Math.max(1, Number(pagination.totalPages || 1));
+          page = Math.min(Math.max(1, Number(pagination.page || page)), totalPages);
+          currentPageInput.value = String(page);
+          totalPagesLabel.textContent = "of " + totalPages;
+          previousButton.disabled = page <= 1;
+          nextButton.disabled = page >= totalPages;
+          renderReceipts(Array.isArray(result && result.receipts) ? result.receipts : []);
+        }).catch(function (error) {
+          if (generation !== loadGeneration) return;
+          receiptRetentionPolicy.textContent = "Receipt expiration information is currently unavailable.";
+          previousButton.disabled = true;
+          nextButton.disabled = true;
+          renderMessage("Unable to load e-receipts.", error && error.message || "Please refresh the page and try again.");
+        });
+      }
+
+      function updateReceiptRetentionPolicy(months) {
+        const retentionMonths = Number(months);
+        if (![3, 4, 5, 6].includes(retentionMonths)) {
+          receiptRetentionPolicy.textContent = "Receipt expiration information is currently unavailable.";
+          return;
+        }
+        receiptRetentionPolicy.textContent = "Your electronic receipts are available for " + retentionMonths +
+          " months from the transaction date. After this period, they will no longer be accessible through your account.";
+      }
+
+      function renderReceipts(receipts) {
+        tableBody.replaceChildren();
+        if (!receipts.length) {
+          renderMessage("No e-receipts found", searchInput.value.trim()
+            ? "No transactions match your search."
+            : "Your e-receipts will appear here after your purchases are recorded.");
+          return;
+        }
+        receipts.forEach(function (receipt) {
+          const row = document.createElement("tr");
+          const receiptNumber = receipt.receiptNumber || receipt.receipt_number || "";
+          row.dataset.receipt = receiptNumber;
+          const receiptCell = document.createElement("td");
+          const receiptButton = document.createElement("button");
+          receiptButton.type = "button";
+          receiptButton.className = "receipt-number-button";
+          receiptButton.textContent = receiptNumber || "—";
+          receiptButton.setAttribute("aria-haspopup", "dialog");
+          receiptButton.setAttribute("aria-controls", "receipt-modal");
+          receiptCell.appendChild(receiptButton);
+          row.appendChild(receiptCell);
+          appendCell(row, formatDateTime(receipt.dateTime || receipt.date_time));
+          appendCell(row, receipt.branch || "");
+          appendCell(row, formatAmount(receipt.totalAmount ?? receipt.total_amount));
+          appendCell(row, receipt.status || "");
+          tableBody.appendChild(row);
+        });
+      }
+
+      function openReceipt(identifier, trigger) {
+        if (!identifier) return;
+        previousFocus = trigger || document.activeElement;
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        receiptModal.classList.add("open");
+        receiptModal.setAttribute("aria-hidden", "false");
+        receiptModalTitle.textContent = "Receipt " + identifier;
+        activeReceipt = null;
+        activeReceiptConfiguration = {};
+        setReceiptActionsEnabled(false);
+        renderModalMessage("Loading receipt...");
+        closeReceiptButton.focus();
+        const requestId = ++detailRequestId;
+        window.SakamotoApi.getCustomerReceipt(identifier).then(function (result) {
+          if (requestId !== detailRequestId || !receiptModal.classList.contains("open")) return;
+          const receipt = result && result.receipt;
+          if (!receipt || !window.SakamotoReceiptRenderer) {
+            renderModalMessage("Receipt details are unavailable.");
+            return;
+          }
+          activeReceipt = receipt;
+          activeReceiptConfiguration = result.receiptConfiguration || {};
+          receiptActionStatus.textContent = "";
+          receiptContent.replaceChildren();
+          const preview = document.createElement("div");
+          preview.className = "receipt-preview-host";
+          preview.innerHTML = window.SakamotoReceiptRenderer.generateReceiptPreviewMarkup(receipt, {
+            receiptConfiguration: activeReceiptConfiguration,
+            title: receipt.receiptNumber || identifier
+          });
+          receiptContent.appendChild(preview);
+          setReceiptActionsEnabled(true);
+        }).catch(function (error) {
+          if (requestId === detailRequestId && receiptModal.classList.contains("open")) {
+            receiptActionStatus.textContent = "";
+            renderModalMessage(error && error.message || "Unable to load receipt details.");
+          }
+        });
+      }
+
+      function printReceipt() {
+        if (!activeReceipt || !window.SakamotoReceiptRenderer) return;
+        const receiptNumber = activeReceipt.receiptNumber || activeReceipt.receipt_number || "receipt";
+        const title = "Receipt-" + String(receiptNumber).replace(/[^a-zA-Z0-9_-]/g, "-");
+        let printWindow;
+        try {
+          printWindow = window.open("", "_blank");
+          if (!printWindow) {
+            receiptActionStatus.textContent = "Allow pop-ups to print or download this receipt.";
+            return;
+          }
+          const html = window.SakamotoReceiptRenderer.generateReceiptHTML(activeReceipt, {
+            receiptConfiguration: activeReceiptConfiguration,
+            title: title
+          });
+          printWindow.document.open();
+          printWindow.document.write(html);
+          printWindow.document.close();
+          receiptActionStatus.textContent = "Choose a printer in the print dialog.";
+          const launchPrintDialog = function () {
+            printWindow.focus();
+            printWindow.print();
+          };
+          if (printWindow.document.readyState === "complete") {
+            window.setTimeout(launchPrintDialog, 0);
+          } else {
+            printWindow.addEventListener("load", launchPrintDialog, { once: true });
+          }
+        } catch (error) {
+          if (printWindow && !printWindow.closed) printWindow.close();
+          receiptActionStatus.textContent = error && error.message || "Unable to open the print dialog. Please try again.";
+        }
+      }
+
+      function downloadReceiptPdf() {
+        if (!activeReceipt || !window.SakamotoApi || typeof window.SakamotoApi.downloadCustomerReceiptPdf !== "function") return;
+        const identifier = activeReceipt.receiptNumber || activeReceipt.receipt_number;
+        if (!identifier) {
+          receiptActionStatus.textContent = "Receipt number is unavailable.";
+          return;
+        }
+        downloadReceiptButton.disabled = true;
+        receiptActionStatus.textContent = "Preparing PDF download...";
+        window.SakamotoApi.downloadCustomerReceiptPdf(identifier).then(function (result) {
+          receiptActionStatus.textContent = "Downloaded " + (result && result.filename || "receipt PDF") + ".";
+        }).catch(function (error) {
+          receiptActionStatus.textContent = error && error.message || "Unable to download the receipt PDF.";
+        }).finally(function () {
+          downloadReceiptButton.disabled = false;
+        });
+      }
+
+      function setReceiptActionsEnabled(enabled) {
+        printReceiptButton.disabled = !enabled;
+        downloadReceiptButton.disabled = !enabled;
+      }
+
+      function closeReceipt() {
+        if (!receiptModal.classList.contains("open")) return;
+        detailRequestId += 1;
+        receiptModal.classList.remove("open");
+        receiptModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = previousBodyOverflow;
+        activeReceipt = null;
+        activeReceiptConfiguration = {};
+        receiptActionStatus.textContent = "";
+        setReceiptActionsEnabled(false);
+        if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === "function") previousFocus.focus();
+      }
+
+      function renderMessage(titleText, detailText) {
+        tableBody.replaceChildren();
+        const row = document.createElement("tr");
+        row.className = "empty-row";
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        const title = document.createElement("strong");
+        title.textContent = titleText;
+        cell.appendChild(title);
+        if (detailText) cell.appendChild(document.createTextNode(detailText));
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+      }
+
+      function renderModalMessage(message) {
+        const paragraph = document.createElement("p");
+        paragraph.className = "receipt-preview-message";
+        paragraph.textContent = message;
+        receiptContent.replaceChildren(paragraph);
+      }
+
+      function appendCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value === null || value === undefined || value === "" ? "—" : String(value);
+        row.appendChild(cell);
+      }
+
+      function formatDateTime(value) {
+        const date = new Date(value);
+        if (!value || Number.isNaN(date.getTime())) return "—";
+        return new Intl.DateTimeFormat(undefined, {
+          year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+        }).format(date);
+      }
+
+      function formatAmount(value) {
+        const amount = Number(value);
+        if (!Number.isFinite(amount)) return "—";
+        return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
+      }
+
+      loadReceipts(true);
+      refreshTimer = window.setInterval(function () {
+        if (!document.hidden) loadReceipts(false);
+      }, 15000);
+      window.addEventListener("pagehide", function () {
+        window.clearInterval(refreshTimer);
+        window.clearTimeout(searchTimer);
+      }, { once: true });
+    })();
+  </script>
+</body>
+</html>

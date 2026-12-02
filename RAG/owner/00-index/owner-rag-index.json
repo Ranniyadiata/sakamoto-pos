@@ -1,0 +1,1152 @@
+{
+  "schema_version": "1.0",
+  "knowledge_base": "sakamoto-owner-rag",
+  "role": "owner",
+  "status": "phase-4-validated",
+  "modules": [
+    "customers",
+    "employees",
+    "inventory",
+    "products",
+    "purchasing",
+    "reports",
+    "store-settings",
+    "notifications"
+  ],
+  "documents": [
+    {
+      "document_id": "owner-customer-list",
+      "page_name": "Customer List",
+      "role": "owner",
+      "module": "customers",
+      "source_html": "views/owner/customers/customer.html",
+      "related_sources": [
+        "assets/js/customer-list-page.js",
+        "assets/js/api.js",
+        "assets/js/role-workspace.js",
+        "backend/api/shared/customerLoyaltyAdminApi.js",
+        "backend/services/customerLoyaltyService.js",
+        "backend/services/loyaltyReportService.js",
+        "backend/routes/ownerRoutes.js",
+        "users",
+        "roles",
+        "customer_loyalty_accounts_live",
+        "customer_loyalty_ledger_live"
+      ],
+      "documentation_path": "RAG/owner/01-customers/customer-list.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-employee-list",
+      "page_name": "Employee Management",
+      "role": "owner",
+      "module": "employees",
+      "source_html": "views/owner/employees/employess.html",
+      "related_sources": [
+        "employess.html",
+        "assets/js/role-workspace.js",
+        "assets/js/api.js",
+        "views/owner/assets/owner-nav.js",
+        "backend/api/shared/employeesApi.js",
+        "backend/services/employeeService.js",
+        "backend/services/emailService.js",
+        "backend/routes/ownerRoutes.js",
+        "users",
+        "roles",
+        "stores",
+        "user_stores",
+        "employee_audit_trail"
+      ],
+      "documentation_path": "RAG/owner/02-employees/employee-list.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-add-inventory-count",
+      "page_name": "Add Inventory Count",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/add-inventory-count.html",
+      "related_sources": [
+        "assets/js/inventory-count-form-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryCountService.js",
+        "inventory_counts",
+        "inventory_count_items",
+        "stores",
+        "products"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/add-inventory-count.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-add-purchase-order",
+      "page_name": "Add Purchase Order",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/add-purchase-order.html",
+      "related_sources": [
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/purchaseOrderService.js",
+        "purchase_orders",
+        "purchase_order_items",
+        "suppliers",
+        "stores",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/add-purchase-order.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-add-stock-adjustment",
+      "page_name": "Add Stock Adjustment",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/add-stock-adjustment.html",
+      "related_sources": [
+        "assets/js/stock-adjustment-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryService.js",
+        "backend/services/inventoryAlertService.js",
+        "stock_adjustments",
+        "inventory_history",
+        "inventory_batches",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/add-stock-adjustment.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-add-transfer-order",
+      "page_name": "Add Transfer Order",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/add-transfer-order.html",
+      "related_sources": [
+        "assets/js/add-transfer-order-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/transferOrderService.js",
+        "transfer_orders",
+        "transfer_order_items",
+        "product_store_inventory",
+        "stores"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/add-transfer-order.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-inventory-alerts",
+      "page_name": "Inventory Alerts",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/inventory-alerts.html",
+      "related_sources": [
+        "assets/js/inventory-alerts-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryAlertsApi.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryAlertService.js",
+        "inventory_batches",
+        "products",
+        "product_store_inventory",
+        "inventory_alert_dispositions",
+        "stock_adjustments"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/inventory-alerts.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-inventory-count-details",
+      "page_name": "Inventory Count Details",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/inventory-count-details.html",
+      "related_sources": [
+        "views/owner/inventory/inventory-count-details.html",
+        "views/owner/inventory/inventory-counting.html",
+        "assets/js/table-pagination.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryCountService.js",
+        "backend/services/productStockService.js",
+        "backend/services/inventoryBatchService.js",
+        "inventory_counts",
+        "inventory_count_items",
+        "inventory_count_item_reasons"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/inventory-count-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-inventory-counting",
+      "page_name": "Inventory Counting",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/inventory-counting.html",
+      "related_sources": [
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryCountService.js",
+        "inventory_counts",
+        "inventory_count_items",
+        "inventory_count_item_reasons",
+        "stock_adjustments",
+        "inventory_history"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/inventory-counting.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-inventory-counts",
+      "page_name": "Inventory Counts",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/inventory-counts.html",
+      "related_sources": [
+        "assets/js/workspace-tablet-toolbar-layout.js",
+        "assets/js/owner-desktop-layout.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryCountService.js",
+        "inventory_counts",
+        "inventory_count_items",
+        "inventory_count_item_reasons",
+        "stock_adjustments",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/inventory-counts.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-inventory-history",
+      "page_name": "Inventory History",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/inventory-history.html",
+      "related_sources": [
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryService.js",
+        "inventory_history",
+        "stock_adjustments",
+        "users",
+        "stores"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/inventory-history.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-inventory-valuation-details",
+      "page_name": "Inventory Valuation Details",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/inventory-valuation-details.html",
+      "related_sources": [
+        "assets/js/inventory-valuation-math.js",
+        "assets/js/inventory-valuation-page.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryBatchService.js",
+        "inventory_batches",
+        "product_store_inventory",
+        "products"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/inventory-valuation-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-inventory-valuation",
+      "page_name": "Inventory Valuation",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/inventory-valuation.html",
+      "related_sources": [
+        "assets/js/inventory-valuation-math.js",
+        "assets/js/inventory-valuation-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryBatchService.js",
+        "backend/services/inventoryService.js",
+        "inventory_batches",
+        "product_store_inventory",
+        "products",
+        "stock_adjustments",
+        "inventory_history"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/inventory-valuation.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-purchase-order-details",
+      "page_name": "Purchase Order Details",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/purchase-order-details.html",
+      "related_sources": [
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/purchaseOrderService.js",
+        "purchase_orders",
+        "purchase_order_items",
+        "supplier_returns",
+        "inventory_history"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/purchase-order-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-purchase-order-receiving",
+      "page_name": "Purchase Order Receiving",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/purchase-order-receiving.html",
+      "related_sources": [
+        "assets/js/purchase-order-receiving-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/purchaseOrderService.js",
+        "purchase_orders",
+        "purchase_order_items",
+        "inventory_batches",
+        "inventory_history",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/purchase-order-receiving.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-purchase-orders",
+      "page_name": "Purchase Orders",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/purchase-orders.html",
+      "related_sources": [
+        "assets/js/purchase-orders-page.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/purchaseOrderService.js",
+        "purchase_orders",
+        "purchase_order_items",
+        "suppliers",
+        "stores",
+        "inventory_batches",
+        "inventory_history"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/purchase-orders.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-request-transfer-items",
+      "page_name": "Request Transfer Items",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/request-transfer-items-v3.html",
+      "related_sources": [
+        "assets/js/request-transfer-items-page-v4.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/transferRequestService.js",
+        "transfer_requests",
+        "transfer_request_items",
+        "stores",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/request-transfer-items.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-stock-adjustment-details",
+      "page_name": "Stock Adjustment Details",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/stock-adjustment-details.html",
+      "related_sources": [
+        "assets/js/stock-adjustment-details-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryService.js",
+        "stock_adjustments",
+        "inventory_history",
+        "inventory_count_items"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/stock-adjustment-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-stock-adjustments",
+      "page_name": "Stock Adjustments",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/stock-adjustments.html",
+      "related_sources": [
+        "assets/js/stock-adjustments-list-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/inventoryService.js",
+        "stock_adjustments",
+        "inventory_history",
+        "product_store_inventory",
+        "inventory_batches"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/stock-adjustments.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-suppliers",
+      "page_name": "Suppliers",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/suppliers.html",
+      "related_sources": [
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/supplierService.js",
+        "suppliers"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/suppliers.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-transfer-items",
+      "page_name": "Transfer Items",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/transfer-items.html",
+      "related_sources": [
+        "assets/js/transfer-orders-list-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/transferOrderService.js",
+        "transfer_orders",
+        "transfer_order_items",
+        "transfer_exceptions",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/transfer-items.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-transfer-receiving",
+      "page_name": "Transfer Receiving",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/transfer-receiving.html",
+      "related_sources": [
+        "assets/js/transfer-receiving-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/transferOrderService.js",
+        "transfer_orders",
+        "transfer_order_items",
+        "transfer_exceptions",
+        "inventory_batches",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/transfer-receiving.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-transfer-requests",
+      "page_name": "Transfer Requests",
+      "role": "owner",
+      "module": "inventory",
+      "source_html": "views/owner/inventory/transfer-requests.html",
+      "related_sources": [
+        "assets/js/transfer-requests-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/transferRequestService.js",
+        "backend/services/transferOrderService.js",
+        "transfer_requests",
+        "transfer_request_items",
+        "transfer_orders"
+      ],
+      "documentation_path": "RAG/owner/03-inventory/transfer-requests.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-add-categories",
+      "page_name": "Add Categories",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/add-items/add-categories.html",
+      "related_sources": [],
+      "documentation_path": "RAG/owner/04-products/add-categories.md",
+      "verification_status": "unverified"
+    },
+    {
+      "document_id": "owner-add-discount",
+      "page_name": "Add Discount",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/add-items/add-discount.html",
+      "related_sources": [
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/productService.js",
+        "discounts",
+        "discount_stores"
+      ],
+      "documentation_path": "RAG/owner/04-products/add-discount.md",
+      "verification_status": "unverified"
+    },
+    {
+      "document_id": "owner-add-items",
+      "page_name": "Add Items",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/add-items/add-items.html",
+      "related_sources": [
+        "assets/js/add-item-page.js",
+        "assets/js/add-item-api.js",
+        "assets/js/api.js",
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/productService.js",
+        "products",
+        "categories",
+        "suppliers",
+        "stores",
+        "product_store_inventory",
+        "product_barcode_reservations"
+      ],
+      "documentation_path": "RAG/owner/04-products/add-items.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-add-promo",
+      "page_name": "Add Promo",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/add-items/add-promo.html",
+      "related_sources": [
+        "assets/js/add-promo-page.js",
+        "assets/js/api.js"
+      ],
+      "documentation_path": "RAG/owner/04-products/add-promo.md",
+      "verification_status": "unverified"
+    },
+    {
+      "document_id": "owner-barcode-creation",
+      "page_name": "Barcode Creation",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/barcode-creation.html",
+      "related_sources": [
+        "assets/js/barcode-creation-page.js",
+        "assets/js/add-item-page.js",
+        "assets/js/add-item-api.js",
+        "assets/js/barcode-image-renderer.js",
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/productService.js",
+        "backend/services/productBarcodeGenerator.js",
+        "products",
+        "product_barcode_reservations"
+      ],
+      "documentation_path": "RAG/owner/04-products/barcode-creation.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-barcode-management",
+      "page_name": "Barcode",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/barcode.html",
+      "related_sources": [
+        "assets/js/barcode-management-page.js",
+        "assets/js/barcode-image-renderer.js",
+        "assets/js/api.js",
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/productService.js",
+        "backend/services/productBarcodeGenerator.js",
+        "products",
+        "product_barcode_reservations"
+      ],
+      "documentation_path": "RAG/owner/04-products/barcode-management.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-categories",
+      "page_name": "Categories",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/categories.html",
+      "related_sources": [
+        "assets/js/api.js",
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/productService.js",
+        "categories",
+        "products"
+      ],
+      "documentation_path": "RAG/owner/04-products/categories.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-discounts",
+      "page_name": "Discounts",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/discount.html",
+      "related_sources": [
+        "assets/js/discount-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/productService.js",
+        "discounts",
+        "discount_stores"
+      ],
+      "documentation_path": "RAG/owner/04-products/discounts.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-item-list",
+      "page_name": "Item List",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/item-list.html",
+      "related_sources": [
+        "assets/js/product-list-stock-filter.js",
+        "assets/js/api.js",
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/productService.js",
+        "products",
+        "categories",
+        "product_store_inventory",
+        "stores"
+      ],
+      "documentation_path": "RAG/owner/04-products/item-list.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-other-branch-stock",
+      "page_name": "Other Branch Stock",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/other-branch-stock.html",
+      "related_sources": [
+        "assets/js/other-branch-stock.js",
+        "assets/js/api.js",
+        "backend/api/shared/productReadApi.js",
+        "products",
+        "product_store_inventory",
+        "stores"
+      ],
+      "documentation_path": "RAG/owner/04-products/other-branch-stock.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-redeemable-items",
+      "page_name": "Redeemable Items",
+      "role": "owner",
+      "module": "products",
+      "source_html": "views/owner/product/redeemable-items.html",
+      "related_sources": [
+        "assets/js/redeemable-items-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/productManagementApi.js",
+        "backend/services/redeemItemService.js",
+        "backend/services/customerLoyaltyService.js",
+        "redeem_items",
+        "products",
+        "customer_loyalty_accounts_live",
+        "customer_loyalty_ledger_live",
+        "customer_reward_claims_live"
+      ],
+      "documentation_path": "RAG/owner/04-products/redeemable-items.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-create-supplier-return",
+      "page_name": "Create Return",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/create-return.html",
+      "related_sources": [
+        "assets/js/supplier-return-create-page.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/supplierReturnClaimService.js",
+        "supplier_return_claims",
+        "inventory_batches",
+        "purchase_orders",
+        "manual_purchases"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/create-return.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-manual-purchase-create-list",
+      "page_name": "Manual Purchase Create List",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/manual-purchase-create-list.html",
+      "related_sources": [
+        "assets/js/manual-purchase-list-picker.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/manualPurchaseListService.js",
+        "manual_purchases",
+        "manual_purchase_items",
+        "manual_purchase_list_groups"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/manual-purchase-create-list.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-manual-purchase-history",
+      "page_name": "Manual Purchase History",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/manual-purchase-history.html",
+      "related_sources": [
+        "assets/js/manual-purchases-page.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/manualPurchaseService.js",
+        "manual_purchases",
+        "manual_purchase_items",
+        "inventory_batches"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/manual-purchase-history.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-manual-purchase-list-details",
+      "page_name": "Manual Purchase List Details",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/manual-purchase-list-details.html",
+      "related_sources": [
+        "assets/js/manual-purchase-lists-page.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/manualPurchaseListService.js",
+        "manual_purchases",
+        "manual_purchase_items",
+        "manual_purchase_list_groups",
+        "manual_purchase_receipt_drafts"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/manual-purchase-list-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-manual-purchases",
+      "page_name": "Manual Purchases",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/manual-purchases.html",
+      "related_sources": [
+        "assets/js/manual-purchases-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/manualPurchaseService.js",
+        "manual_purchases",
+        "manual_purchase_items",
+        "manual_purchase_receipt_drafts",
+        "inventory_batches",
+        "stock_adjustments",
+        "inventory_history"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/manual-purchases.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-supplier-return-details",
+      "page_name": "Return Details",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/return-details.html",
+      "related_sources": [
+        "assets/js/supplier-return-details-page.js",
+        "assets/js/supplier-return-group-status.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/supplierReturnClaimService.js",
+        "supplier_return_claims",
+        "inventory_batches"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/return-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-supplier-return-receiving",
+      "page_name": "Return Receiving",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/return-receiving.html",
+      "related_sources": [
+        "assets/js/supplier-return-receiving-page.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/supplierReturnClaimService.js",
+        "supplier_return_claims",
+        "inventory_batches",
+        "inventory_history",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/return-receiving.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-purchasing-returns-and-claims",
+      "page_name": "Returns and Claims",
+      "role": "owner",
+      "module": "purchasing",
+      "source_html": "views/owner/purchasing/returns-and-claims.html",
+      "related_sources": [
+        "assets/js/supplier-return-claims-page.js",
+        "assets/js/supplier-return-group-status.js",
+        "backend/api/shared/inventoryManagementApi.js",
+        "backend/services/supplierReturnClaimService.js",
+        "supplier_return_claims",
+        "inventory_batches",
+        "inventory_history",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/05-purchasing/returns-and-claims.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-discount-report",
+      "page_name": "Discounts",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/discounts.html",
+      "related_sources": [
+        "assets/js/discounts-report.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/discountReportService.js",
+        "cashier_transactions",
+        "discounts",
+        "discount_authorizations",
+        "pos_authorization_audit_logs"
+      ],
+      "documentation_path": "RAG/owner/06-reports/discounts.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-receipts",
+      "page_name": "Receipts",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/receipts.html",
+      "related_sources": [
+        "assets/js/receipts-report.js",
+        "assets/js/receipt-renderer.js",
+        "assets/js/receipt-qr.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/receiptReportService.js",
+        "backend/services/receiptWorkflowService.js",
+        "cashier_transactions",
+        "cashier_transaction_items",
+        "refund_audit"
+      ],
+      "documentation_path": "RAG/owner/06-reports/receipts.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-receiving-report-details",
+      "page_name": "Receiving Report Details",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/receiving-report-details.html",
+      "related_sources": [
+        "assets/js/receiving-report-details.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/receivingReportService.js",
+        "transfer_orders",
+        "transfer_order_items",
+        "inventory_history"
+      ],
+      "documentation_path": "RAG/owner/06-reports/receiving-report-details.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-receiving-reports",
+      "page_name": "Receiving Reports",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/receiving-reports.html",
+      "related_sources": [
+        "assets/js/receiving-reports.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/receivingReportService.js",
+        "backend/services/receivingReportPdfService.js",
+        "transfer_orders",
+        "transfer_order_items"
+      ],
+      "documentation_path": "RAG/owner/06-reports/receiving-reports.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-redeem-items",
+      "page_name": "Redeem Items",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/redeem-items.html",
+      "related_sources": [
+        "assets/js/redeemed-items-report.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/loyaltyReportService.js",
+        "customer_reward_claims_live",
+        "customer_loyalty_accounts_live",
+        "users",
+        "cashier_transactions"
+      ],
+      "documentation_path": "RAG/owner/06-reports/redeem-items.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-sales-by-category",
+      "page_name": "Sales by Category",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/sales-by-category.html",
+      "related_sources": [
+        "assets/js/sales-by-category-report.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/salesByCategoryReportService.js",
+        "backend/services/reportCalculationService.js",
+        "cashier_transactions",
+        "cashier_transaction_items",
+        "products",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/06-reports/sales-by-category.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-sales-by-employee",
+      "page_name": "Sales by Employee",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/sales-by-employee.html",
+      "related_sources": [
+        "assets/js/sales-by-employee-report.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/salesByEmployeeReportService.js",
+        "cashier_transactions",
+        "cashier_transaction_items",
+        "users",
+        "roles",
+        "stores",
+        "user_stores"
+      ],
+      "documentation_path": "RAG/owner/06-reports/sales-by-employee.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-sales-by-item",
+      "page_name": "Sales by Item",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/sales-by-item.html",
+      "related_sources": [
+        "assets/js/sales-by-item-report.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/salesByItemReportService.js",
+        "cashier_transactions",
+        "cashier_transaction_items",
+        "products",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/06-reports/sales-by-item.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-sales-summary",
+      "page_name": "Sales Summary",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/sales-summary.html",
+      "related_sources": [
+        "assets/js/sales-summary-report.js",
+        "assets/js/report-time-series.js",
+        "assets/js/report-date-range-picker.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/salesSummaryReportService.js",
+        "backend/services/reportCalculationService.js",
+        "cashier_transactions",
+        "cashier_transaction_items",
+        "products",
+        "product_store_inventory"
+      ],
+      "documentation_path": "RAG/owner/06-reports/sales-summary.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-taxes",
+      "page_name": "Taxes",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/taxes.html",
+      "related_sources": [
+        "assets/js/taxes-report.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/taxReportService.js",
+        "backend/services/reportCalculationService.js",
+        "cashier_transactions",
+        "cashier_transaction_items"
+      ],
+      "documentation_path": "RAG/owner/06-reports/taxes.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-voided-items",
+      "page_name": "Voided Items",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/voided-items.html",
+      "related_sources": [
+        "assets/js/void-reports.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/voidReportService.js",
+        "pos_void_item_audit_logs",
+        "pos_authorization_audit_logs",
+        "cashier_transactions",
+        "products"
+      ],
+      "documentation_path": "RAG/owner/06-reports/voided-items.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-voided-sales",
+      "page_name": "Voided Sales",
+      "role": "owner",
+      "module": "reports",
+      "source_html": "views/owner/reports/voided-sales.html",
+      "related_sources": [
+        "assets/js/void-reports.js",
+        "backend/api/shared/receiptReportApi.js",
+        "backend/services/voidReportService.js",
+        "pos_void_sale_audit_logs",
+        "pos_authorization_audit_logs",
+        "cashier_transactions"
+      ],
+      "documentation_path": "RAG/owner/06-reports/voided-sales.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-branch-management",
+      "page_name": "Branch Management",
+      "role": "owner",
+      "module": "store-settings",
+      "source_html": "views/owner/store/branch-management.html",
+      "related_sources": [
+        "assets/js/owner-store-module.js",
+        "assets/js/api.js",
+        "backend/api/shared/storesApi.js",
+        "backend/services/storeService.js",
+        "stores",
+        "users",
+        "user_stores"
+      ],
+      "documentation_path": "RAG/owner/07-store-settings/branch-management.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-loyalty-settings",
+      "page_name": "Loyalty Settings",
+      "role": "owner",
+      "module": "store-settings",
+      "source_html": "views/owner/store/loyalty-settings.html",
+      "related_sources": [
+        "assets/js/owner-store-module.js",
+        "backend/api/shared/storeConfigurationApi.js",
+        "backend/services/storeConfigurationService.js",
+        "backend/services/loyaltyPolicy.js",
+        "store_configuration"
+      ],
+      "documentation_path": "RAG/owner/07-store-settings/loyalty-settings.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-settings",
+      "page_name": "Settings",
+      "role": "owner",
+      "module": "store-settings",
+      "source_html": "views/owner/store/settings.html",
+      "related_sources": [
+        "assets/js/owner-store-module.js",
+        "backend/api/shared/storeConfigurationApi.js",
+        "backend/api/shared/securitySettingsApi.js",
+        "backend/api/shared/notificationsApi.js",
+        "store_configuration"
+      ],
+      "documentation_path": "RAG/owner/07-store-settings/settings.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-store",
+      "page_name": "Store",
+      "role": "owner",
+      "module": "store-settings",
+      "source_html": "views/owner/store/store.html",
+      "related_sources": [
+        "assets/js/api.js",
+        "backend/api/shared/storesApi.js",
+        "backend/services/storeService.js",
+        "stores",
+        "users",
+        "user_stores"
+      ],
+      "documentation_path": "RAG/owner/07-store-settings/store.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-tax-information",
+      "page_name": "Tax Information",
+      "role": "owner",
+      "module": "store-settings",
+      "source_html": "views/owner/store/tax-information.html",
+      "related_sources": [
+        "assets/js/owner-store-module.js",
+        "assets/js/receipt-renderer.js",
+        "backend/api/shared/storeConfigurationApi.js",
+        "backend/services/storeConfigurationService.js",
+        "backend/services/reportCalculationService.js",
+        "store_configuration"
+      ],
+      "documentation_path": "RAG/owner/07-store-settings/tax-information.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-activity-logs",
+      "page_name": "Activity Logs",
+      "role": "owner",
+      "module": "store-settings",
+      "source_html": "views/owner/store/activity-logs.html",
+      "related_sources": [
+        "views/owner/assets/owner-nav.js",
+        "assets/js/api.js",
+        "backend/api/owner/activityLogsApi.js",
+        "backend/services/activityLogService.js",
+        "backend/utils/storeAccess.js"
+      ],
+      "documentation_path": "RAG/owner/07-store-settings/activity-logs.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-login-history",
+      "page_name": "Login History",
+      "role": "owner",
+      "module": "store-settings",
+      "source_html": "views/owner/store/login-history.html",
+      "related_sources": [
+        "views/owner/assets/owner-nav.js",
+        "assets/js/api.js",
+        "backend/api/owner/loginHistoryApi.js",
+        "backend/services/loginHistoryService.js",
+        "backend/utils/storeAccess.js"
+      ],
+      "documentation_path": "RAG/owner/07-store-settings/login-history.md",
+      "verification_status": "fully_verified"
+    },
+    {
+      "document_id": "owner-notifications",
+      "page_name": "Notifications",
+      "role": "owner",
+      "module": "notifications",
+      "source_html": "views/owner/notifications.html",
+      "related_sources": [
+        "assets/js/notifications-page.js",
+        "assets/js/api.js",
+        "backend/api/shared/notificationsApi.js",
+        "backend/services/notificationService.js",
+        "backend/services/inventoryWorkflowNotificationService.js"
+      ],
+      "documentation_path": "RAG/owner/08-notifications/notifications.md",
+      "verification_status": "fully_verified"
+    }
+  ]
+}

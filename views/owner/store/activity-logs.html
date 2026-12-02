@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity Logs | Sakamoto POS</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <link rel="stylesheet" href="../../../assets/css/item-list-reference.css?v=items-scroll-layout-38">
+  <style>
+    .activity-logs-page {
+      display: grid;
+      gap: 14px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      font-family: inherit;
+    }
+
+    .activity-logs-page .items-toolbar .toolbar-group {
+      flex-wrap: wrap;
+    }
+
+    .activity-logs-page .activity-module-filter-control .system-select-option {
+      white-space: nowrap !important;
+      text-overflow: clip !important;
+    }
+
+    .activity-logs-page .items-table {
+      width: 100%;
+      min-width: 1060px;
+    }
+
+    .activity-logs-page .items-table td {
+      white-space: normal !important;
+    }
+
+    .activity-logs-page .activity-selection-cell {
+      width: 44px;
+      text-align: center;
+    }
+
+    .activity-logs-page .items-table input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #20242a;
+      cursor: pointer;
+    }
+
+    .activity-logs-page .activity-user-cell {
+      display: grid;
+      gap: 3px;
+    }
+
+    .activity-logs-page .activity-user-role {
+      color: #717680;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .activity-logs-page .activity-log-row {
+      cursor: pointer;
+    }
+
+    .activity-logs-page .activity-log-row:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+    }
+
+    .activity-logs-page .store-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(17, 24, 39, 0.42);
+    }
+
+    .activity-logs-page .store-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .activity-details-dialog {
+      width: min(680px, 100%);
+      max-height: calc(100vh - 48px);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .activity-details-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .activity-details-id {
+      padding: 14px 18px 0;
+      color: #667085;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .activity-details-body {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+    }
+
+    .activity-details-section {
+      display: grid;
+      gap: 10px;
+    }
+
+    .activity-details-section h3 {
+      margin: 0;
+      color: #20242a;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .activity-details-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .activity-details-list li {
+      display: grid;
+      grid-template-columns: minmax(110px, 150px) minmax(0, 1fr);
+      gap: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .activity-details-list strong {
+      color: #667085;
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+
+    .activity-details-list span {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 550;
+    }
+
+    .activity-changes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .activity-changes-table th,
+    .activity-changes-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #edf0f3;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    .activity-changes-table th {
+      color: #667085;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .activity-changes-table td {
+      color: #111827;
+      font-weight: 550;
+    }
+
+    .activity-logs-page .empty-row td {
+      padding: 34px 18px !important;
+      color: #717680 !important;
+      text-align: center !important;
+      font-weight: 500 !important;
+    }
+
+    .activity-empty-state {
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      white-space: normal;
+    }
+
+    .activity-empty-state strong {
+      color: #20242a;
+      font-weight: 700;
+    }
+
+    .activity-empty-state span {
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    @media (max-width: 760px) {
+      .activity-logs-page .items-toolbar,
+      .activity-logs-page .items-toolbar .toolbar-group {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        width: 100% !important;
+      }
+
+      .activity-logs-page .items-toolbar .filter-control,
+      .activity-logs-page .report-date-range-picker,
+      .activity-logs-page .report-date-range-picker .date-control {
+        width: 100% !important;
+        box-sizing: border-box;
+      }
+
+      .activity-logs-page .table-header,
+      .activity-logs-page .table-footer {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .activity-logs-page .table-header-actions,
+      .activity-logs-page .table-header-actions .search-field {
+        width: 100% !important;
+        max-width: none !important;
+      }
+
+      .activity-logs-page .table-header-actions {
+        flex-direction: column;
+      }
+
+      .activity-details-list li {
+        grid-template-columns: minmax(88px, 110px) minmax(0, 1fr);
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-4&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js?v=activity-logs-api-20261123-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../../assets/js/report-date-range-picker.js?v=shared-report-filters-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      const defaultRange = window.SakamotoReportDateRangePicker.getDefaultDateRange();
+      page.innerHTML = `
+        <section class="items-page activity-logs-page" aria-label="Activity logs">
+          <div class="items-toolbar">
+            <div class="toolbar-group" role="group" aria-label="Activity log filters">
+              <div class="activity-date-filter" role="group" aria-label="Date and time filter">
+                ${window.SakamotoReportDateRangePicker.markup("activity-logs")}
+              </div>
+              <label class="filter-control" for="activity-branch-filter">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+                <select class="filter-select" id="activity-branch-filter" data-store-filter data-page-managed-store-filter="true" data-keep-single-store-filter="true" aria-label="Branch">
+                  <option value="" disabled>Loading branches...</option>
+                </select>
+              </label>
+              <label class="filter-control activity-module-filter-control" for="activity-module-filter">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4z"></path><path d="M13 4h7v7h-7z"></path><path d="M4 13h7v7H4z"></path><path d="M13 13h7v7h-7z"></path></svg>
+                <select class="filter-select" id="activity-module-filter" aria-label="Module">
+                  <option value="">All Modules</option>
+                  <option value="Branch Management">Branches</option>
+                  <option value="Product Management">Products</option>
+                  <option value="Purchasing Management">Purchases</option>
+                  <option value="Inventory Management">Inventory Actions</option>
+                  <option value="Supplier Management">Suppliers</option>
+                  <option value="Refund &amp; Receipt Management">Refunds &amp; Receipts</option>
+                  <option value="POS &amp; Sales">Sales &amp; Transactions</option>
+                  <option value="Cashier Operations">Cashier Shift Summary</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <section class="table-panel" aria-label="Activity log table">
+            <div class="table-header">
+              <div class="table-title-group">
+                <h1>Activity Logs</h1>
+                <div class="table-count">0 records</div>
+              </div>
+              <div class="table-header-actions">
+                <label class="search-field" for="activity-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="activity-search" type="search" placeholder="Search activity logs" aria-label="Search activity logs">
+                </label>
+                <button class="tool-button activity-pdf-button" type="button">
+                  <span data-activity-pdf-label>Download PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="items-table activity-table">
+                <thead>
+                  <tr>
+                    <th class="activity-selection-cell" scope="col">
+                      <input class="select-all-activities" type="checkbox" aria-label="Select all activity logs on this page">
+                    </th>
+                    <th>Date &amp; Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Module</th>
+                    <th>Branch</th>
+                    <th>Reference</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row">
+                    <td colspan="7">
+                      <div class="activity-empty-state">
+                        <strong>Loading activity logs...</strong>
+                        <span>Fetching records from the Activity Logs service.</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" disabled>Previous</button>
+                <button type="button" disabled>Next</button>
+                <span>Page:</span>
+                <input class="small-input" type="text" value="1" aria-label="Current page">
+                <span>of 1</span>
+              </div>
+              <div class="table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option>
+                </select>
+              </div>
+            </div>
+          </section>
+          <div class="store-modal-backdrop hidden" data-activity-details-modal aria-hidden="true">
+            <section class="store-modal activity-details-dialog" role="dialog" aria-modal="true" aria-labelledby="activity-details-title" tabindex="-1">
+              <header class="modal-header activity-details-header">
+                <h2 id="activity-details-title">Activity details</h2>
+              </header>
+              <div class="activity-details-id" data-activity-details-id></div>
+              <div class="details-body activity-details-body" data-activity-details-body></div>
+            </section>
+          </div>
+        </section>
+      `;
+      window.SakamotoReportDateRangePicker.bind(page, {
+        startDate: defaultRange[0],
+        endDate: defaultRange[1],
+        onApply: function () { loadActivityLogs(page, 1); }
+      });
+      initializeActivityLogControls(page);
+      loadActivityLogStores(page);
+    });
+
+    async function loadActivityLogStores(page) {
+      const select = page.querySelector("#activity-branch-filter");
+      const storeAccess = window.SakamotoStoreAccess;
+      if (!storeAccess || typeof storeAccess.getAccessibleStores !== "function") {
+        console.error("[ACTIVITY LOGS] Branch access service is unavailable.");
+        select.replaceChildren(new Option("Unable to load branches", "__store_filter_error__"));
+        select.options[0].disabled = true;
+        return;
+      }
+
+      try {
+        const stores = await storeAccess.getAccessibleStores(true);
+        if (!page.isConnected || !select.isConnected) return;
+
+        const rows = Array.isArray(stores) ? stores : [];
+        select.replaceChildren();
+        if (storeAccess.canShowAllStoresOption(rows)) {
+          select.add(new Option("All Branches", ""));
+        }
+        rows.forEach(function (store) {
+          select.add(new Option(store.name || "Branch", String(store.id)));
+        });
+
+        if (!rows.length) {
+          const emptyOption = new Option("No branches available", "__store_filter_empty__");
+          emptyOption.disabled = true;
+          select.add(emptyOption);
+          return;
+        }
+
+        if (storeAccess.canShowAllStoresOption(rows)) {
+          select.value = "";
+        } else {
+          select.value = String(rows[0].id);
+        }
+        storeAccess.applySingleBranchFilterVisibility(page, rows);
+        if (window.SakamotoResizeFilterSelects) window.SakamotoResizeFilterSelects(page);
+        loadActivityLogs(page, 1);
+      } catch (error) {
+        if (!page.isConnected || !select.isConnected) return;
+        console.error("[ACTIVITY LOGS] Unable to load accessible branches.", error);
+        select.replaceChildren(new Option("Unable to load branches", "__store_filter_error__"));
+        select.options[0].disabled = true;
+      }
+    }
+
+    function initializeActivityLogControls(page) {
+      const state = { page: 1, totalPages: 1, requestId: 0, searchTimer: null, selectedIds: new Set() };
+      page.activityLogState = state;
+      page.querySelector("#activity-branch-filter").addEventListener("change", function () {
+        loadActivityLogs(page, 1);
+      });
+      page.querySelector("#activity-module-filter").addEventListener("change", function () {
+        loadActivityLogs(page, 1);
+      });
+      page.querySelector("#activity-search").addEventListener("input", function () {
+        window.clearTimeout(state.searchTimer);
+        state.searchTimer = window.setTimeout(function () { loadActivityLogs(page, 1); }, 250);
+      });
+
+      const pager = page.querySelector(".pager");
+      const buttons = pager.querySelectorAll("button");
+      const pageInput = pager.querySelector("input");
+      const rowsSelect = page.querySelector(".rows-select");
+      const selectedIds = state.selectedIds;
+      const selectAll = page.querySelector(".select-all-activities");
+      selectAll.addEventListener("change", function () {
+        page.querySelectorAll(".activity-table tbody .activity-select").forEach(function (checkbox) {
+          const id = Number(checkbox.dataset.activityId);
+          checkbox.checked = selectAll.checked;
+          checkbox.closest("tr").classList.toggle("is-selected", checkbox.checked);
+          if (checkbox.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+        });
+        updateActivitySelection(page);
+      });
+      page.querySelector(".activity-table tbody").addEventListener("change", function (event) {
+        const checkbox = event.target.closest(".activity-select");
+        if (!checkbox) return;
+        const id = Number(checkbox.dataset.activityId);
+        if (checkbox.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        checkbox.closest("tr").classList.toggle("is-selected", checkbox.checked);
+        updateActivitySelection(page);
+      });
+      buttons[0].addEventListener("click", function () { loadActivityLogs(page, state.page - 1); });
+      buttons[1].addEventListener("click", function () { loadActivityLogs(page, state.page + 1); });
+      pageInput.addEventListener("change", function () {
+        const requested = Number(pageInput.value);
+        loadActivityLogs(page, Number.isInteger(requested) && requested > 0 ? requested : 1);
+      });
+      pageInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          pageInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+      rowsSelect.addEventListener("change", function () { loadActivityLogs(page, 1); });
+      page.querySelector(".activity-pdf-button").addEventListener("click", async function (event) {
+        const button = event.currentTarget;
+        if (!window.SakamotoApi || typeof window.SakamotoApi.downloadActivityLogsPdf !== "function") {
+          window.alert("Activity Logs PDF export is unavailable.");
+          return;
+        }
+        button.disabled = true;
+        try {
+          const selectedActivityIds = Array.from(state.selectedIds);
+          if (selectedActivityIds.length > 500) {
+            throw new Error("Select no more than 500 activity records for a PDF export.");
+          }
+          const exportFilters = selectedActivityIds.length
+            ? { activityIds: selectedActivityIds.join(","), excludeStockMovements: true }
+            : activityLogFilters(page);
+          await window.SakamotoApi.downloadActivityLogsPdf(exportFilters);
+        } catch (error) {
+          console.error("[ACTIVITY LOGS] Unable to download PDF.", error);
+          window.alert(error.message || "Unable to download activity logs.");
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      const detailsModal = page.querySelector("[data-activity-details-modal]");
+      const detailsDialog = detailsModal.querySelector(".activity-details-dialog");
+      let activeRow = null;
+      function closeActivityDetails() {
+        detailsModal.classList.add("hidden");
+        detailsModal.setAttribute("aria-hidden", "true");
+        if (activeRow && activeRow.isConnected) activeRow.focus();
+        activeRow = null;
+      }
+      function showActivityDetails(row) {
+        activeRow = row;
+        renderActivityDetails(page, row.activityLog);
+        detailsModal.classList.remove("hidden");
+        detailsModal.setAttribute("aria-hidden", "false");
+        detailsDialog.focus();
+      }
+      page.querySelector(".activity-table tbody").addEventListener("click", function (event) {
+        if (event.target.closest("input, button, a, label")) return;
+        const row = event.target.closest("tr.activity-log-row");
+        if (row && row.activityLog) showActivityDetails(row);
+      });
+      page.querySelector(".activity-table tbody").addEventListener("keydown", function (event) {
+        if (event.target.closest("input, button, a, label")) return;
+        const row = event.target.closest("tr.activity-log-row");
+        if (!row || !row.activityLog || !["Enter", " "].includes(event.key)) return;
+        event.preventDefault();
+        showActivityDetails(row);
+      });
+      detailsModal.addEventListener("click", function (event) {
+        if (event.target === detailsModal) closeActivityDetails();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !detailsModal.classList.contains("hidden")) closeActivityDetails();
+      });
+    }
+
+    async function loadActivityLogs(page, requestedPage) {
+      const state = page.activityLogState;
+      if (!state || !page.isConnected) return;
+      if (!window.SakamotoApi || typeof window.SakamotoApi.getActivityLogs !== "function") {
+        renderActivityLogError(page, "Activity Logs API is unavailable.");
+        return;
+      }
+
+      const requestId = ++state.requestId;
+      state.page = Math.max(1, Number(requestedPage) || 1);
+      const filters = activityLogFilters(page);
+      filters.page = state.page;
+      filters.pageSize = page.querySelector(".rows-select").value || 10;
+      setActivityLogMessage(page, "Loading activity logs...");
+      try {
+        const result = await window.SakamotoApi.getActivityLogs(filters);
+        if (!page.isConnected || requestId !== state.requestId) return;
+        renderActivityLogs(page, result);
+      } catch (error) {
+        if (!page.isConnected || requestId !== state.requestId) return;
+        console.error("[ACTIVITY LOGS] Unable to load activity logs.", error);
+        renderActivityLogError(page, error.message || "Unable to load activity logs.");
+      }
+    }
+
+    function activityLogFilters(page) {
+      return {
+        startDate: page.querySelector("[data-start-date]").value,
+        endDate: page.querySelector("[data-end-date]").value,
+        storeId: page.querySelector("#activity-branch-filter").value,
+        module: page.querySelector("#activity-module-filter").value,
+        search: page.querySelector("#activity-search").value.trim(),
+        excludeStockMovements: true
+      };
+    }
+
+    function renderActivityLogs(page, result) {
+      const activities = sortActivityLogsNewestFirst(
+        result && Array.isArray(result.activities) ? result.activities : []
+      );
+      const pagination = result && result.pagination || {};
+      const tbody = page.querySelector(".activity-table tbody");
+      const count = page.querySelector(".table-count");
+      const pager = page.querySelector(".pager");
+      const buttons = pager.querySelectorAll("button");
+      const pageInput = pager.querySelector("input");
+      const pageCount = pager.querySelector("span:last-child");
+      const state = page.activityLogState;
+      state.page = Number(pagination.page) || 1;
+      state.totalPages = Math.max(1, Number(pagination.totalPages) || 1);
+      count.textContent = (Number(pagination.total) || 0) + ((Number(pagination.total) || 0) === 1 ? " record" : " records");
+      pageInput.value = String(state.page);
+      pageInput.max = String(state.totalPages);
+      pageCount.textContent = "of " + state.totalPages;
+      buttons[0].disabled = state.page <= 1;
+      buttons[1].disabled = state.page >= state.totalPages;
+      page.querySelector(".rows-select").value = String(pagination.pageSize || 10);
+      tbody.replaceChildren();
+
+      if (!activities.length) {
+        tbody.appendChild(createActivityLogEmptyRow(page, "No activity logs found", "Try changing the date range or filters."));
+        updateActivitySelection(page);
+        return;
+      }
+
+      activities.forEach(function (activity) {
+        const row = document.createElement("tr");
+        const role = formatActivityRole(activity.actorRole);
+        const reference = activityReference(activity);
+        row.className = "activity-log-row";
+        const activityId = Number(activity.id);
+        const selected = Number.isSafeInteger(activityId) && state.selectedIds.has(activityId);
+        row.classList.toggle("is-selected", selected);
+        row.tabIndex = 0;
+        row.setAttribute("aria-label", [
+          formatActivityDate(activity.createdAt),
+          activity.actorName || "System",
+          activityActionLabel(activity),
+          activityModuleLabel(activity),
+          activity.branchNames || (activity.branchScope === "global" ? "All Branches" : "—"),
+          reference
+        ].join(", "));
+        row.activityLog = activity;
+        const selectionCell = document.createElement("td");
+        const checkbox = document.createElement("input");
+        selectionCell.className = "activity-selection-cell";
+        checkbox.className = "activity-select";
+        checkbox.type = "checkbox";
+        checkbox.dataset.activityId = String(activityId);
+        checkbox.checked = selected;
+        checkbox.setAttribute("aria-label", "Select activity log " + (activity.id || ""));
+        selectionCell.appendChild(checkbox);
+        row.appendChild(selectionCell);
+        [
+          formatActivityDate(activity.createdAt),
+          activity.actorName || "System",
+          activityActionLabel(activity),
+          activityModuleLabel(activity),
+          activity.branchNames || (activity.branchScope === "global" ? "All Branches" : "—"),
+          reference
+        ].forEach(function (value, index) {
+          const cell = document.createElement("td");
+          if (index === 1) {
+            const user = document.createElement("span");
+            const roleText = document.createElement("small");
+            user.className = "activity-user-cell";
+            user.appendChild(document.createTextNode(String(value)));
+            roleText.className = "activity-user-role";
+            roleText.textContent = role;
+            user.appendChild(roleText);
+            cell.appendChild(user);
+          } else {
+            cell.textContent = String(value);
+          }
+          row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+      });
+      updateActivitySelection(page);
+    }
+
+    function sortActivityLogsNewestFirst(activities) {
+      return activities.slice().sort(function (left, right) {
+        const leftTime = new Date(left.createdAt).getTime();
+        const rightTime = new Date(right.createdAt).getTime();
+        if (Number.isFinite(leftTime) && Number.isFinite(rightTime) && leftTime !== rightTime) {
+          return rightTime - leftTime;
+        }
+        if (Number.isFinite(leftTime) !== Number.isFinite(rightTime)) {
+          return Number.isFinite(leftTime) ? -1 : 1;
+        }
+        const leftId = Number(left.id);
+        const rightId = Number(right.id);
+        return Number.isFinite(leftId) && Number.isFinite(rightId) ? rightId - leftId : 0;
+      });
+    }
+
+    function updateActivitySelection(page) {
+      const state = page.activityLogState;
+      if (!state) return;
+      const visibleChecks = Array.from(page.querySelectorAll(".activity-table tbody .activity-select"));
+      const checkedCount = visibleChecks.filter(function (checkbox) { return checkbox.checked; }).length;
+      const selectAll = page.querySelector(".select-all-activities");
+      selectAll.disabled = visibleChecks.length === 0;
+      selectAll.checked = visibleChecks.length > 0 && checkedCount === visibleChecks.length;
+      selectAll.indeterminate = checkedCount > 0 && checkedCount < visibleChecks.length;
+      const count = state.selectedIds.size;
+      const label = page.querySelector("[data-activity-pdf-label]");
+      label.textContent = count ? "Download Selected PDF (" + count + ")" : "Download PDF";
+    }
+
+    function activityActionLabel(activity) {
+      const action = String(activity.action || "").trim();
+      const match = action.match(/^(bulk\s+delete|create|register|update|change|delete|duplicate|send|receive|cancel|complete|record|approve|reject|authorize|process|reprint|award|redeem|hold|resume|void|remove|resolve|generate|mark|export|activate|reset)\b/i);
+      if (!match) return action || "—";
+      const verb = match[1].toLowerCase();
+      const labels = {
+        "bulk delete": "Deleted",
+        create: "Created",
+        register: "Registered",
+        update: "Updated",
+        change: "Changed",
+        delete: "Deleted",
+        duplicate: "Duplicated",
+        send: "Sent",
+        receive: "Received",
+        cancel: "Cancelled",
+        complete: "Completed",
+        record: "Recorded",
+        approve: "Approved",
+        reject: "Rejected",
+        authorize: "Approved",
+        process: /refund/i.test(action) ? "Refunded" : "Processed",
+        reprint: "Reprinted",
+        award: "Awarded",
+        redeem: "Redeemed",
+        hold: "Held",
+        resume: "Resumed",
+        void: "Voided",
+        remove: "Removed",
+        resolve: "Resolved",
+        generate: "Generated",
+        mark: "Marked",
+        export: "Exported",
+        activate: "Activated",
+        reset: "Reset"
+      };
+      return labels[verb] || action;
+    }
+
+    function activityModuleLabel(activity) {
+      const module = String(activity.module || "");
+      const recordType = String(activity.recordType || "").toLowerCase();
+      if (recordType === "product category" || recordType === "category") return "Category Management";
+      const labels = {
+        "Purchasing Management": "Purchasing",
+        "POS & Sales": "POS",
+        "Refund & Receipt Management": "Refunds & Receipts",
+        "Cashier Operations": "Cashier Shift Summary"
+      };
+      return labels[module] || module || "—";
+    }
+
+    function activityReference(activity) {
+      const recordId = String(activity.recordId || "").trim();
+      if (!recordId) return "—";
+      return activityRecordLabel(activity) + " #" + recordId;
+    }
+
+    function activityRecordLabel(activity) {
+      const type = String(activity.recordType || "").toLowerCase();
+      const labels = {
+        "product": "Product",
+        "product category": "Category",
+        "category": "Category",
+        "sale": "Transaction",
+        "transaction": "Transaction",
+        "store": "Branch",
+        "purchase order": "Purchase Order",
+        "manual purchase": "Manual Purchase",
+        "purchase list": "Purchase List",
+        "purchase list group": "Purchase List Group",
+        "supplier return": "Supplier Return",
+        "inventory count": "Inventory Count",
+        "stock adjustment": "Stock Adjustment",
+        "inventory disposition": "Inventory Disposition",
+        "transfer request": "Transfer Request",
+        "transfer order": "Transfer Order",
+        "supplier": "Supplier",
+        "refund": "Refund",
+        "receipt": "Receipt",
+        "loyalty points": "Loyalty Points",
+        "loyalty reward": "Loyalty Reward",
+        "shift summary": "Shift Summary",
+        "shift summary report": "Shift Summary Report",
+        "customer account": "Customer Account",
+        "notification": "Notification",
+        "report": "Report",
+        "ai report": "AI Report"
+      };
+      return labels[type] || type.replace(/\b\w/g, function (letter) { return letter.toUpperCase(); }) || "Activity";
+    }
+
+    function formatActivityRole(value) {
+      const role = String(value || "").trim();
+      if (!role) return "—";
+      return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+    }
+
+    function renderActivityDetails(page, activity) {
+      const modal = page.querySelector("[data-activity-details-modal]");
+      const body = modal.querySelector("[data-activity-details-body]");
+      const branch = activity.branchNames || (activity.branchScope === "global" ? "All Branches" : "—");
+      const titleAction = activityActionLabel(activity);
+      const title = modal.querySelector("#activity-details-title");
+      const activityId = modal.querySelector("[data-activity-details-id]");
+      title.textContent = titleAction === "—" ? "Activity details" : titleAction + " " + activityRecordLabel(activity);
+      activityId.textContent = "Activity ID: " + (activity.id ? "#AUD-" + String(activity.id).padStart(4, "0") : "—");
+      body.replaceChildren();
+      appendActivityDetailsSection(body, "User Information", [
+        ["Name", activity.actorName || "System"],
+        ["Role", formatActivityRole(activity.actorRole)],
+        ["Branch", branch]
+      ]);
+      appendActivityDetailsSection(body, "Activity Information", [
+        ["Module", activityModuleLabel(activity)],
+        ["Action", activityActionVerb(activity)],
+        ["Date & Time", formatActivityDate(activity.createdAt)],
+        ["Reference", activityReference(activity)]
+      ]);
+      if (String(activity.recordType || "").toLowerCase() === "shift summary authorization" && activity.detail) {
+        const cashierName = activity.detail.cashierName || "";
+        appendActivityDetailsSection(body, "Shift Summary Access", [
+          ["Details", cashierName ? "Opened Shift Summary for " + cashierName : "Opened Shift Summary"],
+          ["Cashier", cashierName || "—"],
+          ["Shift Starts", activity.detail.shiftStartTime ? formatActivityDate(activity.detail.shiftStartTime) : "—"],
+          ["Shift Ends", activity.detail.shiftEndTime ? formatActivityDate(activity.detail.shiftEndTime) : "—"]
+        ]);
+      }
+      appendActivityChangesTable(body, activity);
+    }
+
+    function appendActivityDetailsSection(body, title, values) {
+      const section = document.createElement("section");
+      const heading = document.createElement("h3");
+      const list = document.createElement("ul");
+      section.className = "activity-details-section";
+      list.className = "activity-details-list";
+      heading.textContent = title;
+      values.forEach(function (entry) {
+        const item = document.createElement("li");
+        const label = document.createElement("strong");
+        const value = document.createElement("span");
+        label.textContent = entry[0] + ":";
+        value.textContent = String(entry[1]);
+        item.append(label, value);
+        list.appendChild(item);
+      });
+      section.append(heading, list);
+      body.appendChild(section);
+    }
+
+    function appendActivityChangesTable(body, activity) {
+      const rows = activityChangeRows(activity);
+      if (!rows.length) return;
+      const section = document.createElement("section");
+      const heading = document.createElement("h3");
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      const tbody = document.createElement("tbody");
+      section.className = "activity-details-section";
+      table.className = "activity-changes-table";
+      heading.textContent = "Changes Made";
+      ["Field", "Before", "After"].forEach(function (label) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        headerRow.appendChild(cell);
+      });
+      thead.appendChild(headerRow);
+      rows.forEach(function (entry) {
+        const row = document.createElement("tr");
+        entry.forEach(function (value) {
+          const cell = document.createElement("td");
+          cell.textContent = String(value);
+          row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+      });
+      table.append(thead, tbody);
+      section.append(heading, table);
+      body.appendChild(section);
+    }
+
+    function activityChangeRows(activity) {
+      const before = changeObject(activity.before);
+      const after = changeObject(activity.after);
+      if (!Object.keys(before).length) return [];
+      const keys = Array.from(new Set(Object.keys(before).concat(Object.keys(after))));
+      const operation = activityActionVerb(activity).toLowerCase();
+      return keys.reduce(function (rows, key) {
+        const hasBefore = Object.prototype.hasOwnProperty.call(before, key);
+        const hasAfter = Object.prototype.hasOwnProperty.call(after, key);
+        if (hasBefore && hasAfter && sameChangeValue(before[key], after[key])) return rows;
+        if (!hasBefore && !hasAfter) return rows;
+        if (operation === "update" && hasBefore && !hasAfter) return rows;
+        if (operation !== "create" && operation !== "delete" && !hasBefore && !hasAfter) return rows;
+        rows.push([
+          activityChangeFieldLabel(key, activity),
+          hasBefore ? activityChangeValue(before[key], key) : "—",
+          operation === "delete" && hasBefore && !hasAfter
+            ? "Deleted"
+            : hasAfter ? activityChangeValue(after[key], key) : "—"
+        ]);
+        return rows;
+      }, []);
+    }
+
+    function changeObject(value) {
+      if (!value || typeof value !== "object") return {};
+      const sanitized = withoutReasonFields(value);
+      if (Array.isArray(sanitized)) {
+        return sanitized.reduce(function (result, item, index) {
+          result[String(index)] = item;
+          return result;
+        }, {});
+      }
+      return sanitized;
+    }
+
+    function sameChangeValue(before, after) {
+      return JSON.stringify(before) === JSON.stringify(after);
+    }
+
+    function activityChangeFieldLabel(key, activity) {
+      const fieldLabels = {
+        store_id: "Branch ID",
+        storeid: "Branch ID",
+        store_name: "Branch Name",
+        storename: "Branch Name",
+        purchase_number: "Purchase List Number",
+        purchasenumber: "Purchase List Number",
+        merchant_name: "Merchant Name",
+        merchantname: "Merchant Name",
+        receipt_reference: "Receipt Reference",
+        receiptreference: "Receipt Reference",
+        actual_purchase_id: "Actual Purchase ID",
+        actualpurchaseid: "Actual Purchase ID",
+        product_id: "Product ID",
+        productid: "Product ID",
+        items: "Items",
+        item_name: "Item Name",
+        itemname: "Item Name",
+        unit_cost: "Unit Cost",
+        unitcost: "Unit Cost",
+        line_total: "Line Total",
+        linetotal: "Line Total"
+      };
+      const normalizedKey = String(key).replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+      if (fieldLabels[normalizedKey]) return fieldLabels[normalizedKey];
+      const field = String(key).replace(/_/g, " ").replace(/\b\w/g, function (letter) {
+        return letter.toUpperCase();
+      });
+      if (String(key).toLowerCase() === "name") return activityRecordLabel(activity) + " Name";
+      return field;
+    }
+
+    function activityChangeValue(value, key) {
+      if (value === null || value === undefined || value === "") return "—";
+      if (String(key || "").toLowerCase() === "items" && Array.isArray(value)) {
+        return value.map(function (item) {
+          if (!item || typeof item !== "object") return String(item);
+          const itemName = item.item_name || item.itemName || item.productName || item.product_name;
+          const productId = item.product_id || item.productId;
+          const label = itemName || (productId ? "Product #" + productId : "Item");
+          const details = [];
+          const quantity = item.quantity === undefined ? item.plannedQuantity : item.quantity;
+          const unitCost = item.unit_cost === undefined ? item.unitCost : item.unit_cost;
+          if (quantity !== undefined && quantity !== null) details.push("Qty " + quantity);
+          if (unitCost !== undefined && unitCost !== null) details.push("Unit Cost " + unitCost);
+          return label + (details.length ? " (" + details.join(", ") + ")" : "");
+        }).join("; ");
+      }
+      return typeof value === "object" ? JSON.stringify(value) : String(value);
+    }
+
+    function withoutReasonFields(value) {
+      if (Array.isArray(value)) return value.map(withoutReasonFields);
+      if (!value || typeof value !== "object") return value;
+      return Object.keys(value).reduce(function (result, key) {
+        if (!/reason/i.test(key)) result[key] = withoutReasonFields(value[key]);
+        return result;
+      }, {});
+    }
+
+    function activityActionVerb(activity) {
+      const action = String(activity.action || "").trim();
+      const match = action.match(/^(bulk\s+delete|create|register|update|change|delete|duplicate|send|receive|cancel|complete|record|approve|reject|authorize|process|reprint|award|redeem|hold|resume|void|remove|resolve|generate|mark|export|activate|reset)\b/i);
+      if (!match) return action || "—";
+      const verb = match[1].toLowerCase();
+      const labels = {
+        "bulk delete": "Delete",
+        create: "Create",
+        register: "Register",
+        update: "Update",
+        change: "Change",
+        delete: "Delete",
+        duplicate: "Duplicate",
+        send: "Send",
+        receive: "Receive",
+        cancel: "Cancel",
+        complete: "Complete",
+        record: "Record",
+        approve: "Approve",
+        reject: "Reject",
+        authorize: "Authorize",
+        process: "Process",
+        reprint: "Reprint",
+        award: "Award",
+        redeem: "Redeem",
+        hold: "Hold",
+        resume: "Resume",
+        void: "Void",
+        remove: "Remove",
+        resolve: "Resolve",
+        generate: "Generate",
+        mark: "Mark",
+        export: "Export",
+        activate: "Activate",
+        reset: "Reset"
+      };
+      return labels[verb] || action;
+    }
+
+    function formatActivityDate(value) {
+      const date = value instanceof Date ? value : new Date(value);
+      return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-US", {
+        timeZone: "Asia/Manila",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function setActivityLogMessage(page, message) {
+      const tbody = page.querySelector(".activity-table tbody");
+      tbody.replaceChildren(createActivityLogEmptyRow(page, message, ""));
+    }
+
+    function renderActivityLogError(page, message) {
+      const count = page.querySelector(".table-count");
+      if (count) count.textContent = "Unable to load records";
+      setActivityLogMessage(page, "Could not load activity logs", message);
+    }
+
+    function createActivityLogEmptyRow(page, title, description) {
+      const row = document.createElement("tr");
+      row.className = "empty-row";
+      const cell = document.createElement("td");
+      cell.colSpan = 7;
+      const state = document.createElement("div");
+      state.className = "activity-empty-state";
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      state.appendChild(strong);
+      if (description) {
+        const span = document.createElement("span");
+        span.textContent = description;
+        state.appendChild(span);
+      }
+      cell.appendChild(state);
+      row.appendChild(cell);
+      return row;
+    }
+  </script>
+</body>
+</html>

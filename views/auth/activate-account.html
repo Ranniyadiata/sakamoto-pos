@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activate Account | Sakamoto Convenience Store</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: rgba(255, 255, 255, 0.94);
+      --primary: #1f2329;
+      --primary-hover: #0f1115;
+      --warning: #f59e0b;
+      --text: #182230;
+      --muted: #566274;
+      --border: rgba(151, 162, 181, 0.34);
+      --shadow: 0 24px 70px rgba(12, 18, 28, 0.32), 0 2px 10px rgba(12, 18, 28, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(90deg, rgba(9, 13, 18, 0.5), rgba(9, 13, 18, 0.14) 46%, rgba(9, 13, 18, 0.48)),
+        linear-gradient(rgba(245, 246, 248, 0.08), rgba(245, 246, 248, 0.08)),
+        url("../../assets/images/loginbackground.png") center / cover no-repeat fixed;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      padding: 32px 18px;
+      overflow-y: auto;
+    }
+    .activation-shell {
+      width: min(100%, 430px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+    .activation-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 28px 18px;
+      text-align: center;
+    }
+    .activation-header img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid rgba(229, 233, 240, 0.9);
+      box-shadow: 0 6px 16px rgba(16, 24, 40, 0.1);
+    }
+    .activation-header strong {
+      display: block;
+      font-size: 0.93rem;
+      line-height: 1.2;
+    }
+    .activation-header span span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .form-panel {
+      padding: 30px 30px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .activation-card {
+      width: min(100%, 420px);
+    }
+    .activation-card h1 {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+    .field-group {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+    label {
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #d8dee8;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      padding: 0 15px;
+      font-size: 0.92rem;
+      outline: none;
+      border-radius: 9px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+    input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(32, 36, 42, 0.1);
+    }
+    .password-control {
+      position: relative;
+    }
+    .password-control input {
+      padding-right: 48px;
+    }
+    .password-control.field-invalid input,
+    input.field-invalid {
+      border-color: #b42318;
+      box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.08);
+    }
+    .password-control.field-valid input,
+    input.field-valid {
+      border-color: #067647;
+      box-shadow: 0 0 0 4px rgba(6, 118, 71, 0.08);
+    }
+    .field-message {
+      min-height: 18px;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .field-message.error {
+      color: #b42318;
+    }
+    .field-message.success {
+      color: #067647;
+    }
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0;
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition: color 160ms ease, background 160ms ease, opacity 160ms ease;
+      box-shadow: none;
+    }
+    .password-toggle:hover,
+    .password-toggle:focus-visible {
+      color: var(--primary);
+      background: rgba(32, 36, 42, 0.08);
+      outline: none;
+      transform: translateY(-50%);
+      box-shadow: none;
+    }
+    .password-toggle svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      transition: transform 160ms ease, opacity 160ms ease;
+    }
+    .password-toggle[aria-pressed="true"] svg {
+      transform: scale(1.06);
+    }
+    button:not(.password-toggle) {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 750;
+    }
+    button:not(.password-toggle) {
+      border: 0;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      box-shadow: 0 12px 24px rgba(16, 24, 40, 0.16);
+    }
+    button:not(.password-toggle):hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 15px 28px rgba(16, 24, 40, 0.22);
+    }
+    button:not(.password-toggle):disabled {
+      cursor: not-allowed;
+      opacity: 0.68;
+    }
+    .activation-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-top: 18px;
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .secure-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--warning);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.14);
+      margin-top: 4px;
+      flex: 0 0 auto;
+    }
+    .message {
+      min-height: 20px;
+      margin: 14px 0 0;
+      color: #b42318;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .message:empty {
+      display: none;
+    }
+    .activation-card.is-locked {
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(17, 24, 39, 0.42);
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+    .confirm-modal-backdrop.open {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .confirm-modal {
+      width: min(460px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      padding: 22px 20px;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      text-align: center;
+      transform: translateY(4px) scale(0.98);
+      transition: transform 120ms ease;
+    }
+    .confirm-modal-backdrop.open .confirm-modal {
+      transform: translateY(0) scale(1);
+    }
+    .success-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .confirm-modal h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+    .confirm-modal p {
+      margin: 0;
+      color: #475467;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    @media (min-width: 761px) and (max-width: 1280px) {
+      .confirm-modal-backdrop {
+        box-sizing: border-box;
+        padding: 16px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .confirm-modal {
+        box-sizing: border-box;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100dvh - 32px);
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+    }
+    @media (min-width: 1440px) {
+      body {
+        padding: 48px 24px;
+      }
+      .activation-shell {
+        width: min(100%, 460px);
+      }
+      .activation-header img {
+        width: 86px;
+        height: 86px;
+      }
+    }
+    @media (max-width: 820px) {
+      body {
+        padding: 24px 18px;
+      }
+      .activation-shell {
+        width: min(100%, 410px);
+      }
+      .activation-header img {
+        width: 64px;
+        height: 64px;
+      }
+      .form-panel {
+        padding: 28px 24px 30px;
+      }
+    }
+    @media (max-height: 560px) and (min-width: 641px) {
+      body {
+        align-items: start;
+        padding-top: 18px;
+        padding-bottom: 18px;
+      }
+      .activation-header {
+        padding: 18px 24px 12px;
+      }
+      .activation-header img {
+        width: 54px;
+        height: 54px;
+      }
+      .form-panel {
+        padding: 20px 26px 22px;
+      }
+      .field-group {
+        margin-bottom: 11px;
+      }
+      input,
+      button:not(.password-toggle) {
+        min-height: 44px;
+        height: 44px;
+      }
+      .activation-note {
+        margin-top: 12px;
+      }
+    }
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
+      }
+      .activation-shell {
+        width: 100%;
+        border-radius: 14px;
+      }
+      .activation-header {
+        gap: 8px;
+        padding: 18px 18px 14px;
+      }
+      .activation-header img {
+        width: 54px;
+        height: 54px;
+      }
+      .form-panel {
+        width: 100%;
+        padding: 22px 18px 24px;
+      }
+      .field-group {
+        margin-bottom: 13px;
+      }
+      input,
+      button:not(.password-toggle) {
+        min-height: 44px;
+        height: 44px;
+      }
+      .activation-note,
+      .message {
+        overflow-wrap: anywhere;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="activation-shell" aria-label="Activate employee account">
+    <header class="activation-header">
+      <img src="../../assets/images/cropped_circle_image.png" alt="Sakamoto Convenience Store logo">
+      <span>
+        <strong>Sakamoto Convenience Store</strong>
+        <span>Account Activation</span>
+      </span>
+    </header>
+
+    <section class="form-panel">
+      <form class="activation-card" data-password-confirm-form data-password-success="silent">
+        <h1>Create Your Password</h1>
+        <div class="field-group">
+          <label for="activationEmail">Email</label>
+          <input id="activationEmail" type="email" name="email" readonly data-activation-email>
+        </div>
+        <div class="field-group">
+          <label for="password">Password</label>
+          <div class="password-control">
+            <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required data-password-field>
+            <button class="password-toggle" type="button" aria-label="Show Password" aria-pressed="false" data-password-toggle data-target="password">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="password-control">
+            <input id="confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required data-confirm-password-field>
+            <button class="password-toggle" type="button" aria-label="Show Password" aria-pressed="false" data-password-toggle data-target="confirmPassword">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" data-activate-submit disabled>Activate Account</button>
+        <p class="message" role="alert"></p>
+
+        <p class="activation-note">
+          <span class="secure-dot" aria-hidden="true"></span>
+          Use a password with at least 8 characters. You will use this password with your email to sign in.
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <div class="confirm-modal-backdrop" data-account-activated-modal aria-hidden="true">
+    <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="account-activated-title">
+      <div class="success-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 6 9 17l-5-5"></path>
+        </svg>
+      </div>
+      <h2 id="account-activated-title">Account Activated</h2>
+      <p>Your account has been activated successfully. Redirecting to login...</p>
+    </section>
+  </div>
+
+  <script src="../../assets/js/password-toggle.js"></script>
+  <script src="../../assets/js/password-validation.js"></script>
+  <script>
+    const form = document.querySelector(".activation-card");
+    const button = form.querySelector("[data-activate-submit]");
+    const message = form.querySelector(".message");
+    const emailField = form.querySelector("[data-activation-email]");
+    const successModal = document.querySelector("[data-account-activated-modal]");
+    const token = new URLSearchParams(window.location.search).get("token") || "";
+
+    function setMessage(text, isSuccess) {
+      message.textContent = text || "";
+    }
+
+    function setFormLocked(locked) {
+      form.classList.toggle("is-locked", Boolean(locked));
+      Array.from(form.elements).forEach(function (element) {
+        element.disabled = Boolean(locked);
+      });
+    }
+
+    function showSuccessModalAndRedirect() {
+      setFormLocked(true);
+      successModal.classList.add("open");
+      successModal.setAttribute("aria-hidden", "false");
+
+      window.setTimeout(function () {
+        successModal.classList.remove("open");
+        successModal.setAttribute("aria-hidden", "true");
+        window.location.href = "/views/auth/login.html";
+      }, 1700);
+    }
+
+    async function request(path, options) {
+      const response = await fetch(path, Object.assign({
+        headers: { "Content-Type": "application/json" }
+      }, options || {}));
+      const data = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(data.message || "Request failed.");
+      return data;
+    }
+
+    async function loadToken() {
+      if (!token) {
+        setMessage("Invalid activation token.");
+        return;
+      }
+
+      try {
+        const result = await request("/api/auth/activate-account?token=" + encodeURIComponent(token));
+        const employee = result.employee || {};
+        emailField.value = employee.email || "";
+        button.disabled = false;
+      } catch (error) {
+        setMessage(error.message);
+      }
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      setMessage("");
+      if (window.SakamotoPasswordValidation && !window.SakamotoPasswordValidation.validatePair(form.elements.password, form.elements.confirmPassword, { showSuccess: false })) {
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Activating...";
+
+      try {
+        await request("/api/auth/activate-account", {
+          method: "POST",
+          body: JSON.stringify({
+            token: token,
+            password: form.elements.password.value,
+            confirmPassword: form.elements.confirmPassword.value
+          })
+        });
+        setMessage("");
+        showSuccessModalAndRedirect();
+      } catch (error) {
+        setMessage(error.message);
+        button.disabled = false;
+        button.textContent = "Activate Account";
+      }
+    });
+
+    loadToken();
+  </script>
+</body>
+</html>

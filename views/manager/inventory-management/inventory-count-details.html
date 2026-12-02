@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .manager-layout > .manager-main > .manager-page:has(.details-page) {
+      padding-top: 24px !important;
+    }
+
+    .details-page {
+      display: grid;
+      gap: 16px;
+      max-width: 1040px;
+      min-width: 0;
+    }
+
+    .details-card {
+      min-width: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .details-topbar,
+    .details-actions,
+    .items-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .details-topbar,
+    .items-header {
+      justify-content: space-between;
+    }
+
+    .details-topbar {
+      min-height: 58px;
+      border-bottom: 1px solid #e6e9ee;
+      padding: 10px 20px;
+    }
+
+    .back-link,
+    .action-button,
+    .more-button {
+      min-height: 36px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 0 9px;
+      text-decoration: none;
+    }
+
+    .back-link:hover,
+    .action-button:hover,
+    .more-button:hover {
+      background: #f3f5f7;
+    }
+
+    .summary-section {
+      display: grid;
+      gap: 22px;
+      padding: 22px 20px;
+    }
+
+    .summary-title {
+      display: grid;
+      gap: 4px;
+    }
+
+    .summary-title h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .summary-title span {
+      color: #111827;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(420px, 1fr);
+      gap: 54px;
+      max-width: 100%;
+    }
+
+    .detail-block {
+      display: grid;
+      gap: 6px;
+    }
+
+    .detail-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .detail-line strong {
+      flex: 0 0 auto;
+      color: #111827;
+      font-weight: 800;
+    }
+
+    .detail-line span {
+      min-width: 0;
+    }
+
+    .notes-block {
+      display: grid;
+      gap: 6px;
+      max-width: 620px;
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .notes-block strong {
+      font-weight: 800;
+    }
+
+    .count-page-error {
+      margin: 0 20px 20px;
+      padding: 12px 14px;
+      border: 1px solid #e6a0a8;
+      border-radius: 6px;
+      background: #fff1f3;
+      color: #8a1025;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .items-section {
+      border-top: 1px solid #e6e9ee;
+    }
+
+    .items-header {
+      min-height: 58px;
+      padding: 10px 20px;
+    }
+
+    .items-header h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .items-title-group {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .items-header .table-count {
+      color: #717680 !important;
+      font-size: 0.82rem !important;
+      font-weight: 600 !important;
+    }
+
+    .stock-change-summary {
+      display: grid;
+      gap: 10px;
+      padding: 14px 0 20px;
+      border-top: 1px solid #e6e9ee;
+      overflow-y: hidden;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+    }
+
+    .stock-change-summary-table {
+      width: 100%;
+      border: 1px solid #e6e9ee;
+      border-collapse: collapse;
+    }
+
+    .stock-change-summary-table th,
+    .stock-change-summary-table td {
+      padding: 11px 14px;
+      border: 1px solid #E5E7EB !important;
+    }
+
+    .stock-change-summary-table th:first-child,
+    .stock-change-summary-table td:first-child {
+      border-right: 0 !important;
+    }
+
+    .stock-change-summary-table th:last-child,
+    .stock-change-summary-table td:last-child {
+      border-left: 0 !important;
+    }
+
+    .manager-page .details-page .stock-change-summary table.stock-change-summary-table thead th {
+      background: #FFF1F3 !important;
+      color: #E11D48 !important;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .manager-page .details-page .stock-change-summary table.stock-change-summary-table thead th:last-child {
+      text-align: right;
+    }
+
+    .stock-change-summary-table tbody th,
+    .stock-change-summary-table tbody td {
+      background: #FFFFFF !important;
+    }
+
+    .stock-change-summary-table thead th:last-child,
+    .stock-change-summary-table tbody td {
+      text-align: right;
+    }
+
+    .stock-change-summary-table tbody th {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .stock-change-summary-table tbody td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .stock-change-summary-table .net-stock-change-row th,
+    .stock-change-summary-table .net-stock-change-row td {
+      background: #FFFFFF !important;
+      border-top: 2px solid #f1c4cc !important;
+      font-weight: 800;
+    }
+
+    .stock-change-unattributed {
+      margin: 0;
+      color: #667085;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .stock-change-calculation {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 14px 16px;
+      border: 1px solid #f5d6a5;
+      border-radius: 8px;
+      background: #fff8eb;
+      color: #694b1c;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .stock-change-calculation h3,
+    .stock-change-calculation p {
+      margin: 0;
+    }
+
+    .stock-change-calculation h3 {
+      color: #50370f;
+      font-size: 0.92rem;
+    }
+
+    .stock-change-calculation strong {
+      color: #50370f;
+    }
+
+    .stock-value-calculation-list {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    .details-page .items-section > .inventory-count-items-scroll {
+      max-height: 440px !important;
+      scrollbar-gutter: stable;
+    }
+
+    .owner-page .details-page .inventory-count-pagination,
+    .manager-page .details-page .inventory-count-pagination {
+      min-height: 60px !important;
+      padding: 12px 18px !important;
+      border-top: 1px solid #edf0f3 !important;
+      background: #FFFFFF !important;
+      color: #20242a !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 14px 18px !important;
+      flex-wrap: wrap !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .details-page .inventory-count-pagination :where(.pager, .table-settings),
+    .manager-page .details-page .inventory-count-pagination :where(.pager, .table-settings) {
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #20242a;
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .owner-page .details-page .inventory-count-pagination .pager button,
+    .manager-page .details-page .inventory-count-pagination .pager button {
+      min-width: 88px !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 14px !important;
+      border: 1px solid #d6dbe1 !important;
+      border-radius: 6px !important;
+      background: #FFFFFF !important;
+      color: #1f2933 !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+    }
+
+    .owner-page .details-page .inventory-count-pagination :where(.small-input, .rows-select),
+    .manager-page .details-page .inventory-count-pagination :where(.small-input, .rows-select) {
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 8px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #FFFFFF !important;
+      color: #20242a !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .details-page .inventory-count-pagination .small-input,
+    .manager-page .details-page .inventory-count-pagination .small-input {
+      width: 58px !important;
+      min-width: 58px !important;
+      flex: 0 0 58px !important;
+      font-size: 0.86rem !important;
+      text-align: center !important;
+    }
+
+    .owner-page .details-page .inventory-count-pagination .rows-select,
+    .manager-page .details-page .inventory-count-pagination .rows-select {
+      width: 92px !important;
+      min-width: 92px !important;
+      max-width: 92px !important;
+      flex: 0 0 92px !important;
+      padding: 0 34px 0 14px !important;
+    }
+
+    .details-page .items-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table {
+      width: 100% !important;
+      min-width: 960px !important;
+      max-width: none !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table th:nth-child(1),
+    .manager-page.manager-page .details-page table.items-table.keep-table td:nth-child(1) {
+      width: 22% !important;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table th:nth-child(2),
+    .manager-page.manager-page .details-page table.items-table.keep-table td:nth-child(2) {
+      width: 12% !important;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table th:nth-child(3),
+    .manager-page.manager-page .details-page table.items-table.keep-table td:nth-child(3) {
+      width: 15% !important;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table th:nth-child(4),
+    .manager-page.manager-page .details-page table.items-table.keep-table td:nth-child(4) {
+      width: 13% !important;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table th:nth-child(5),
+    .manager-page.manager-page .details-page table.items-table.keep-table td:nth-child(5) {
+      width: 18% !important;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table th:nth-child(6),
+    .manager-page.manager-page .details-page table.items-table.keep-table td:nth-child(6) {
+      width: 20% !important;
+    }
+
+    .items-table th,
+    .items-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 20px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .items-table td:last-child,
+    .items-table th:last-child {
+      white-space: normal;
+    }
+
+    .manager-page .details-page .items-table th:last-child {
+      text-align: center !important;
+    }
+
+    .manager-page .details-page .items-table td:last-child {
+      text-align: left !important;
+    }
+
+    .reason-breakdown {
+      display: grid;
+      gap: 0;
+      width: 100%;
+      min-width: 0;
+      text-align: left;
+      white-space: normal;
+    }
+
+    .items-table td.reason-breakdown {
+      display: table-cell;
+    }
+
+    .reason-breakdown-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: 4px 12px;
+      padding: 6px 8px 6px 0;
+      text-align: left;
+    }
+
+    .reason-breakdown-entry:not(:last-child) {
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .reason-breakdown-empty {
+      text-align: center;
+    }
+
+    .reason-breakdown-entry strong {
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+
+    .reason-breakdown-entry span {
+      color: #4b5563;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .reason-breakdown-entry small {
+      grid-column: 1 / -1;
+      color: #667085;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .items-table th {
+      background: #FFF1F3;
+      color: #4b5563;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .items-table td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .items-table th:nth-child(n+2),
+    .items-table td:nth-child(n+2) {
+      text-align: right;
+    }
+
+    .manager-page .details-page .items-table th:nth-child(n+2):nth-child(-n+5),
+    .manager-page .details-page .items-table td:nth-child(n+2):nth-child(-n+5) {
+      text-align: center !important;
+    }
+
+    .manager-page .details-page .items-table td:last-child {
+      text-align: left !important;
+    }
+
+    .manager-page.manager-page .details-page table.items-table.keep-table td:nth-child(5) {
+      text-align: right !important;
+    }
+
+    .item-name {
+      display: grid;
+      gap: 2px;
+    }
+
+    .item-name span {
+      color: #667085;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .difference-positive {
+      color: #16794c;
+    }
+
+    .difference-negative {
+      color: #b42318;
+    }
+
+    .empty-row td {
+      padding: 44px 20px;
+      color: #667085;
+      text-align: center !important;
+    }
+
+    .more-wrapper {
+      position: relative;
+    }
+
+    .more-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 170px;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.14);
+      display: none;
+      padding: 8px;
+      z-index: 10;
+    }
+
+    .more-wrapper.open .more-menu {
+      display: grid;
+    }
+
+    .more-menu button {
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .more-menu button:hover {
+      background: #f3f5f7;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: #667085;
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 760px) {
+      .details-topbar,
+      .details-actions,
+      .items-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .back-link,
+      .action-button,
+      .more-button,
+      .more-wrapper {
+        width: 100%;
+      }
+
+      .details-topbar .details-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.7fr) minmax(0, 0.8fr);
+        align-items: stretch;
+        flex-direction: initial;
+        flex-wrap: nowrap;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .details-actions > .action-button,
+      .details-actions > .more-wrapper {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .details-actions > .action-button,
+      .details-actions .more-button {
+        padding: 0 4px;
+        font-size: 0.76rem;
+        white-space: nowrap;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .summary-title h1 {
+        font-size: 1.45rem;
+      }
+
+      .more-menu {
+        left: 0;
+        right: auto;
+        width: 100%;
+      }
+
+      .items-table th,
+      .items-table td {
+        padding: 13px 14px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .manager-layout > .manager-main > .manager-page:has(.details-page) {
+        padding-top: 24px !important;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .manager-layout > .manager-main > .manager-page:has(.details-page) {
+        padding-top: 20px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout data-hide-user-profile="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script src="../../../assets/js/api.js?v=inventory-count-details-2&owner-ai-stream-20261129-1&owner-chat-context-20261129-4&manager-rag-chat-20261129-1"></script>
+  <script src="../../../assets/js/table-pagination.js?v=inventory-count-details-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".manager-page");
+      if (!page) return;
+
+      const countParams = new URLSearchParams(window.location.search);
+      const countNumber = countParams.get("count") || countParams.get("countid");
+      let count = normalizeCount({ number: "Loading", status: "Loading" });
+
+      page.innerHTML = `
+        <section class="details-page" aria-label="Inventory count details">
+          <section class="details-card">
+            <div class="details-topbar">
+              <a class="back-link" href="Inventory-counts.html">
+                <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg>
+                All Inventory Counts
+              </a>
+              <div class="details-actions">
+                <button class="action-button count-stock-button" type="button">Count Stock</button>
+                <button class="action-button edit-button" type="button">Edit</button>
+                <div class="more-wrapper">
+                  <button class="more-button" type="button" aria-expanded="false">
+                    More
+                    <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+                  </button>
+                  <div class="more-menu" aria-label="More inventory count actions">
+                    <button class="print-button" type="button">PDF</button>
+                    <button class="export-button" type="button">Export CSV</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-section">
+              <div class="summary-title">
+                <h1 data-count-number>${escapeHtml(count.number)}</h1>
+                <span data-count-status>${escapeHtml(count.status)}</span>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-block">
+                  <div class="detail-line"><strong>Date Created:</strong> <span data-count-created>${escapeHtml(count.dateCreated)}</span></div>
+                  <div class="detail-line"><strong>Created By:</strong> <span data-count-by>${escapeHtml(count.createdBy)}</span></div>
+                </div>
+                <div class="detail-block">
+                  <div class="detail-line"><strong>Branch Name:</strong> <span data-count-store>${escapeHtml(count.store)}</span></div>
+                  <div class="detail-line"><strong>Branch Address:</strong> <span data-count-address>${escapeHtml(count.storeAddress)}</span></div>
+                </div>
+              </div>
+
+              <div class="notes-block">
+                <strong>Notes:</strong>
+                <span data-count-notes>${escapeHtml(count.notes || "-")}</span>
+              </div>
+            </div>
+
+            <section class="items-section" aria-label="Inventory count items">
+              <div class="items-header">
+                <div class="items-title-group">
+                  <h2>Items</h2>
+                  <span class="table-count" data-items-count>0 items</span>
+                </div>
+              </div>
+              <div class="table-wrap keep-table-wrap inventory-count-items-scroll">
+                <table class="items-table keep-table">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th data-stock-baseline-label>Current Stock</th>
+                      <th data-stock-result-label>Adjustment Stock</th>
+                      <th>Stock Change</th>
+                      <th>Stock Value Change</th>
+                      <th>Reason Details</th>
+                    </tr>
+                  </thead>
+                  <tbody data-items-body></tbody>
+                </table>
+              </div>
+              <section class="stock-change-summary" aria-label="Stock Change Summary">
+                <table class="stock-change-summary-table keep-table">
+                  <thead>
+                    <tr><th scope="col">Summary</th><th scope="col">Result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Total Stock Added</th><td data-stock-added>Loading...</td></tr>
+                    <tr><th scope="row">Total Stock Removed</th><td data-stock-removed>Loading...</td></tr>
+                    <tr class="net-stock-change-row"><th scope="row">Net Stock Change</th><td data-net-stock-change>Loading...</td></tr>
+                    <tr><th scope="row">Net Stock Value Change</th><td data-net-stock-value-change>Loading...</td></tr>
+                  </tbody>
+                </table>
+                <p class="stock-change-unattributed" data-stock-unattributed hidden></p>
+              </section>
+              <div class="table-pagination table-footer inventory-count-pagination" data-items-pagination></div>
+            </section>
+            <p class="count-page-error" data-page-error role="alert" hidden></p>
+          </section>
+          <div class="stock-change-calculation" data-stock-calculation aria-label="Stock change calculation"></div>
+        </section>
+      `;
+
+      const itemsBody = page.querySelector("[data-items-body]");
+      if (!window.SakamotoTablePagination || typeof window.SakamotoTablePagination.create !== "function") {
+        throw new Error("The inventory count pagination component failed to load.");
+      }
+      const itemsPagination = window.SakamotoTablePagination.create({
+        container: page.querySelector("[data-items-pagination]"),
+        tbody: itemsBody,
+        colspan: 6,
+        markupVariant: "item-list",
+        initialRowsPerPage: 10,
+        rowsPerPageOptions: [10, 25, 50, 100],
+        emptyMessage: "No items were added to this inventory count.",
+        renderRow: renderInventoryItemRow
+      });
+      if (!itemsPagination) {
+        throw new Error("The inventory count pagination controls could not be initialized.");
+      }
+      const moreWrapper = page.querySelector(".more-wrapper");
+      const moreButton = page.querySelector(".more-button");
+
+      renderSummary();
+      setSummaryValues("Loading...");
+      itemsPagination.setRows([], { emptyMessage: "Loading inventory count..." });
+      loadCountDetails();
+      window.setInterval(refreshInProgressDetails, 10000);
+      window.addEventListener("focus", refreshInProgressDetails);
+      window.addEventListener("sakamoto:inventory-updated", refreshInProgressDetails);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") refreshInProgressDetails();
+      });
+
+      page.querySelector(".count-stock-button").addEventListener("click", function () {
+        if (!count.number || count.number === "Loading") return;
+        window.location.href = "inventory-counting.html?count=" + encodeURIComponent(count.number);
+      });
+
+      page.querySelector(".edit-button").addEventListener("click", function () {
+        if (!count.number || count.number === "Loading") return;
+        window.location.href = "add-inventory-count.html?count=" + encodeURIComponent(count.number);
+      });
+
+      moreButton.addEventListener("click", function () {
+        const isOpen = moreWrapper.classList.toggle("open");
+        moreButton.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      page.querySelector(".print-button").addEventListener("click", function () {
+        exportPdf();
+      });
+
+      page.querySelector(".export-button").addEventListener("click", exportCsv);
+
+      document.addEventListener("click", function (event) {
+        if (!moreWrapper.contains(event.target)) {
+          moreWrapper.classList.remove("open");
+          moreButton.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      async function loadCountDetails() {
+        if (!countNumber) {
+          renderError("No inventory count was selected. Go back to Inventory Counts and open a row.");
+          return;
+        }
+        try {
+          const result = await window.SakamotoApi.getInventoryCount(countNumber);
+          count = normalizeCount(requireInventoryCount(result));
+          renderSummary();
+          renderItems();
+          page.querySelector(".items-section").hidden = false;
+          clearPageError();
+        } catch (error) {
+          renderError(error.message || "Unable to load this inventory count.");
+        }
+      }
+
+      function requireInventoryCount(result) {
+        if (!result || !result.inventoryCount || !result.inventoryCount.number) {
+          throw new Error("The inventory count response did not include count details.");
+        }
+        return result.inventoryCount;
+      }
+
+      function renderSummary() {
+        page.querySelector("[data-count-number]").textContent = count.number;
+        page.querySelector("[data-count-status]").textContent = count.status;
+        page.querySelector("[data-count-created]").textContent = count.dateCreated;
+        page.querySelector("[data-count-by]").textContent = count.createdBy;
+        page.querySelector("[data-count-store]").textContent = count.store || "-";
+        page.querySelector("[data-count-address]").textContent = count.storeAddress || "-";
+        page.querySelector("[data-count-notes]").textContent = count.notes || "-";
+        const isCompleted = count.status === "Completed";
+        page.querySelector("[data-stock-baseline-label]").textContent = isCompleted ? "Previous Stock" : "Current Stock";
+        page.querySelector("[data-stock-result-label]").textContent = isCompleted ? "Current Stock" : "Adjustment Stock";
+        const canView = count.status !== "Error" && count.status !== "Loading";
+        page.querySelector(".count-stock-button").hidden = isCompleted || !canView;
+        page.querySelector(".count-stock-button").textContent = "Count Stock";
+        page.querySelector(".edit-button").hidden = isCompleted || !canView;
+        page.querySelector(".print-button").disabled = !canView;
+        page.querySelector(".export-button").disabled = !canView;
+      }
+
+      function renderError(message) {
+        count = normalizeCount({
+          number: countNumber || "Unable to load",
+          status: "Error"
+        });
+        renderSummary();
+        page.querySelector(".items-section").hidden = true;
+        setSummaryValues("Unavailable");
+        showPageError(message);
+      }
+
+      function setSummaryValues(value) {
+        renderSummaryRows([
+          ["Total Stock Added", value, "data-stock-added"],
+          ["Total Stock Removed", value, "data-stock-removed"],
+          ["Net Stock Change", value, "data-net-stock-change", true],
+          ["Net Stock Value Change", value, "data-net-stock-value-change"]
+        ]);
+      }
+
+      function renderItems() {
+        renderStockChangeSummary();
+        const itemCount = count.items.length;
+        page.querySelector("[data-items-count]").textContent =
+          itemCount + (itemCount === 1 ? " item" : " items");
+        itemsPagination.setRows(count.items, {
+          emptyMessage: "No items were added to this inventory count.",
+          resetPage: false
+        });
+      }
+
+      function renderInventoryItemRow(item) {
+        const difference = Number(item.counted || 0) - Number(item.liveStock ?? item.expectedStock ?? 0);
+        const costDifference = difference * Number(item.unitCost || 0);
+        const differenceClass = difference < 0 ? "difference-negative" : difference > 0 ? "difference-positive" : "";
+        const isCounted = item.isCounted !== false;
+
+        return `
+          <tr>
+            <td>
+              <div class="item-name">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span>${escapeHtml(item.sku ? "Barcode " + item.sku : "No barcode")}</span>
+              </div>
+            </td>
+            <td>${formatNumber(item.liveStock ?? item.expectedStock ?? 0)}</td>
+            <td>${isCounted ? formatNumber(item.counted || 0) : "Not counted"}</td>
+            <td class="${isCounted ? differenceClass : ""}">${isCounted ? formatVariance(difference) : "Not counted"}</td>
+            <td class="${isCounted ? differenceClass : ""}">${isCounted ? formatMoney(costDifference) : "Not counted"}</td>
+            <td class="reason-breakdown">${reasonBreakdownHtml(item)}</td>
+          </tr>
+        `;
+      }
+
+      function renderStockChangeSummary() {
+        const summary = count.stockChangeSummary || {};
+        const stockAdded = Number(summary.stockAdded || 0);
+        const stockRemoved = Number(summary.stockRemoved || 0);
+        const otherChange = Number(summary.unattributedNetChange || 0);
+        const netStockChange = Number(summary.netStockChange || 0);
+        const summaryRows = [
+          ["Total Stock Added", formatNumber(stockAdded) + " pcs", "data-stock-added"],
+          ["Total Stock Removed", formatNumber(stockRemoved) + " pcs", "data-stock-removed"],
+          ["Net Stock Change", formatVariance(netStockChange), "data-net-stock-change", true],
+          ["Net Stock Value Change", formatMoney(summary.netStockValueChange), "data-net-stock-value-change"]
+        ];
+        const unattributedNote = page.querySelector("[data-stock-unattributed]");
+        const unattributedItemCount = Number(summary.unattributedItemCount || 0);
+        if (unattributedItemCount) {
+          const itemLabel = unattributedItemCount === 1 ? "item" : "items";
+          const note = "Unattributed net change: " +
+            formatVariance(summary.unattributedNetChange) + " across " + unattributedItemCount +
+            " " + itemLabel + " without fully reconcilable saved reason details; excluded from Stock Added and Stock Removed.";
+          if (unattributedNote) {
+            unattributedNote.hidden = false;
+            unattributedNote.textContent = note;
+          } else {
+            summaryRows.push(["Unattributed Changes", note]);
+          }
+        } else {
+          if (unattributedNote) {
+            unattributedNote.hidden = true;
+            unattributedNote.textContent = "";
+          }
+        }
+        renderSummaryRows(summaryRows);
+        renderStockCalculation(stockAdded, stockRemoved, otherChange, netStockChange, summary.netStockValueChange);
+      }
+
+      function renderStockCalculation(stockAdded, stockRemoved, otherChange, netStockChange, netStockValueChange) {
+        const calculation = page.querySelector("[data-stock-calculation]");
+        if (!calculation) throw new Error("Stock Change calculation container is missing.");
+        const baselineLabel = count.status === "Completed" ? "Previous Stock" : "Current Stock";
+        const resultLabel = count.status === "Completed" ? "Current Stock" : "Adjustment Stock";
+        const otherTerm = otherChange === 0 ? "" : " + " + formatVariance(otherChange) + " other changes";
+        const valueItems = count.items.filter(function (item) { return item.isCounted; });
+        const valueLines = valueItems.map(function (item) {
+          const previousStock = Number(item.liveStock ?? item.expectedStock ?? 0);
+          const currentStock = Number(item.counted || 0);
+          const stockChange = currentStock - previousStock;
+          const valueChange = stockChange * Number(item.unitCost || 0);
+          return "<li><strong>" + escapeHtml(item.name) + ":</strong> (" + escapeHtml(resultLabel) + " " +
+            formatNumber(currentStock) + " − " + escapeHtml(baselineLabel) + " " + formatNumber(previousStock) + ") pcs × " +
+            formatMoney(item.unitCost || 0) + " cost = " + formatMoney(valueChange) + "</li>";
+        }).join("");
+        calculation.innerHTML =
+          "<h3>How the totals are calculated</h3>" +
+          "<p><strong>Net Stock Change:</strong> " + formatNumber(stockAdded) + " pcs added − " +
+          formatNumber(stockRemoved) + " pcs removed" + escapeHtml(otherTerm) + " = " +
+          formatVariance(netStockChange) + ".</p>" +
+          "<p><strong>Net Stock Value Change:</strong> add each item's (" + escapeHtml(resultLabel) + " − " +
+          escapeHtml(baselineLabel) + ") × unit cost.</p>" +
+          (valueLines
+            ? "<ul class=\"stock-value-calculation-list\">" + valueLines + "</ul>" +
+              "<p><strong>Total value change: " + formatMoney(netStockValueChange) + ".</strong></p>"
+            : "<p>There are no counted items to include in the value calculation yet.</p>");
+      }
+
+      function renderSummaryRows(rows) {
+        const table = page.querySelector(".stock-change-summary-table");
+        const tbody = table && table.querySelector("tbody");
+        if (!tbody) {
+          showPageError("Stock Change Summary could not be rendered because its table body is missing.");
+          return;
+        }
+        tbody.innerHTML = rows.map(function (row) {
+          const rowClass = row[3] ? ' class="net-stock-change-row"' : "";
+          const dataAttribute = row[2] ? " " + row[2] : "";
+          const columnSpan = row[2] ? "" : ' colspan="1"';
+          return '<tr' + rowClass + '><th scope="row">' + escapeHtml(row[0]) +
+            '</th><td' + dataAttribute + columnSpan + '>' + escapeHtml(row[1]) + '</td></tr>';
+        }).join("");
+      }
+
+      function reasonBreakdownHtml(item) {
+        const reasons = Array.isArray(item.reasons) ? item.reasons : [];
+        if (!reasons.length) return '<div class="reason-breakdown-empty">' + escapeHtml(item.reason || "-") + '</div>';
+        return '<div class="reason-breakdown">' + reasons.map(function (entry) {
+          const label = entry.reason === "Loss" ? "Loss/Missing" : (entry.reason || "Reason");
+          const remarks = String(entry.remarks || "").trim();
+          return '<div class="reason-breakdown-entry"><strong>' + escapeHtml(label) +
+            '</strong><span>' + formatReasonMovement(item, entry) + '</span>' +
+            (remarks ? '<small>' + escapeHtml(remarks) + '</small>' : '') + '</div>';
+        }).join("") + '</div>';
+      }
+
+      function formatReasonMovement(item, entry) {
+        if (entry.reason === "Manual Correction") return formatNumber(entry.quantity) + " pcs target";
+        const quantity = Number(entry.quantity || 0);
+        let movement = quantity;
+        if (entry.reason === "Counting Error") {
+          movement = quantity - Number(item.liveStock ?? item.expectedStock ?? 0);
+        } else if (["Loss", "Loss/Missing", "Damage", "Expired"].includes(entry.reason)) {
+          movement = -quantity;
+        } else if (entry.adjustmentDirection === "decrease") {
+          movement = -quantity;
+        }
+        return formatVariance(movement);
+      }
+
+      function exportCsv() {
+        const headers = ["Item", count.status === "Completed" ? "Previous Stock" : "Current Stock",
+          count.status === "Completed" ? "Current Stock" : "Adjustment Stock",
+          "Stock Change", "Stock Value Change", "Reason Details"];
+        const rows = count.items.map(function (item) {
+          const difference = Number(item.counted || 0) - Number(item.liveStock ?? item.expectedStock ?? 0);
+          const isCounted = item.isCounted !== false;
+          const reasonSummary = (Array.isArray(item.reasons) ? item.reasons : []).map(function (entry) {
+            const label = entry.reason === "Loss" ? "Loss/Missing" : (entry.reason || "Reason");
+            return label + ": " + formatReasonMovement(item, entry) +
+              (entry.remarks ? " (" + String(entry.remarks) + ")" : "");
+          }).join("; ") || item.reason || "-";
+          return [
+            item.name,
+            item.liveStock ?? item.expectedStock ?? 0,
+            isCounted ? item.counted || 0 : "Not counted",
+            isCounted ? formatVariance(difference) : "Not counted",
+            isCounted ? formatMoney(difference * Number(item.unitCost || 0)) : "Not counted",
+            reasonSummary
+          ];
+        });
+        const lines = [headers].concat(rows).map(function (row) {
+          return row.map(function (value) {
+            return '"' + String(value).replace(/"/g, '""') + '"';
+          }).join(",");
+        });
+        downloadFile(count.number + "-items.csv", lines.join("\n"), "text/csv;charset=utf-8");
+      }
+
+      function exportPdf() {
+        const pageWidth = 792;
+        const pageHeight = 612;
+        const margin = 36;
+        const rowHeight = 18;
+        const isCompleted = count.status === "Completed";
+        const columns = [
+          { label: "Item", x: margin, width: 230 },
+          { label: isCompleted ? "Previous Stock" : "Current Stock", x: 280, width: 100, align: "right" },
+          { label: isCompleted ? "Current Stock" : "Adjustment Stock", x: 390, width: 100, align: "right" },
+          { label: "Reason", x: 510, width: 246 }
+        ];
+        const rows = count.items.length ? count.items : [];
+        const rowsPerPage = 20;
+        const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage));
+        const pages = [];
+
+        for (let pageIndex = 0; pageIndex < totalPages; pageIndex += 1) {
+          const commands = [];
+          const yTop = pageHeight - 42;
+          pdfText(commands, "Inventory Count " + count.number, margin, yTop, 18, "F2");
+          pdfRightText(commands, "Page " + (pageIndex + 1) + " of " + totalPages, pageWidth - margin, yTop, 9, "F1");
+          pdfText(commands, "Status: " + count.status, margin, yTop - 24, 10, "F1");
+          pdfText(commands, "Branch: " + (count.store || "-"), margin, yTop - 40, 10, "F1");
+          pdfText(commands, "Date Created: " + count.dateCreated, 420, yTop - 24, 10, "F1");
+          pdfText(commands, "Created By: " + count.createdBy, 420, yTop - 40, 10, "F1");
+          pdfText(commands, "Notes: " + (count.notes || "-"), margin, yTop - 58, 9, "F1");
+          pdfLine(commands, margin, yTop - 76, pageWidth - margin, yTop - 76, 1);
+
+          columns.forEach(function (column) {
+            pdfCell(commands, column.label, column, yTop - 96, 8, "F2");
+          });
+          pdfLine(commands, margin, yTop - 106, pageWidth - margin, yTop - 106, 0.8);
+
+          const pageRows = rows.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage);
+          if (!pageRows.length) {
+            pdfText(commands, "No items were added to this inventory count.", margin, yTop - 132, 10, "F1");
+          }
+          pageRows.forEach(function (item, rowIndex) {
+            const isCounted = item.isCounted !== false;
+            const reasonSummary = (Array.isArray(item.reasons) ? item.reasons : []).map(function (entry) {
+              const label = entry.reason === "Loss" ? "Loss/Missing" : (entry.reason || "Reason");
+              return label + ": " + formatReasonMovement(item, entry) +
+                (entry.remarks ? " (" + String(entry.remarks) + ")" : "");
+            }).join("; ") || item.reason || "-";
+            const y = yTop - 130 - (rowIndex * rowHeight);
+            pdfCell(commands, item.name || "-", columns[0], y, 8, "F1");
+            pdfCell(commands, formatNumber(item.liveStock ?? item.expectedStock ?? 0), columns[1], y, 8, "F1");
+            pdfCell(commands, isCounted ? formatNumber(item.counted || 0) : "", columns[2], y, 8, "F1");
+            pdfCell(commands, reasonSummary, columns[3], y, 8, "F1");
+          });
+          pages.push(commands);
+        }
+
+        downloadFile((count.number || "inventory-count") + ".pdf", minimalPdf(pages, { width: pageWidth, height: pageHeight }), "application/pdf");
+      }
+
+      function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function pdfCell(commands, value, column, y, size, font) {
+        const textValue = truncateText(value, column.width);
+        if (column.align === "right") {
+          pdfRightText(commands, textValue, column.x + column.width, y, size, font);
+        } else {
+          pdfText(commands, textValue, column.x, y, size, font);
+        }
+      }
+
+      async function refreshInProgressDetails() {
+        if (!countNumber || !count || count.status === "Completed" || document.hidden) return;
+        try {
+          const result = await window.SakamotoApi.getInventoryCount(countNumber);
+          applyCountDetails(requireInventoryCount(result));
+          clearPageError();
+        } catch (error) {
+          showPageError("Unable to refresh inventory count: " +
+            (error && error.message || "The request failed."));
+        }
+      }
+
+      function applyCountDetails(value) {
+        count = normalizeCount(value);
+        renderSummary();
+        renderItems();
+        page.querySelector(".items-section").hidden = false;
+      }
+
+      function showPageError(message) {
+        const pageError = page.querySelector("[data-page-error]");
+        if (!pageError) throw new Error("Inventory count page error container is missing.");
+        pageError.hidden = false;
+        pageError.textContent = message;
+      }
+
+      function clearPageError() {
+        const pageError = page.querySelector("[data-page-error]");
+        if (!pageError) throw new Error("Inventory count page error container is missing.");
+        pageError.hidden = true;
+        pageError.textContent = "";
+      }
+
+      function pdfText(commands, value, x, y, size, font) {
+        commands.push("BT /" + font + " " + size + " Tf " + x + " " + y + " Td (" + pdfEscape(value) + ") Tj ET");
+      }
+
+      function pdfRightText(commands, value, rightX, y, size, font) {
+        const textValue = String(value ?? "");
+        const estimatedWidth = textValue.length * size * 0.52;
+        pdfText(commands, textValue, Math.max(36, rightX - estimatedWidth), y, size, font);
+      }
+
+      function pdfLine(commands, x1, y1, x2, y2, width) {
+        commands.push(width + " w " + x1 + " " + y1 + " m " + x2 + " " + y2 + " l S");
+      }
+
+      function truncateText(value, width) {
+        const text = String(value ?? "");
+        const limit = Math.max(8, Math.floor(width / 4.5));
+        return text.length > limit ? text.slice(0, limit - 1) + "." : text;
+      }
+
+      function pdfEscape(value) {
+        return String(value ?? "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/\r?\n/g, " ");
+      }
+
+      function minimalPdf(pages, options) {
+        const width = options.width;
+        const height = options.height;
+        const objects = [
+          "<< /Type /Catalog /Pages 2 0 R >>",
+          "<< /Type /Pages /Kids [" + pages.map(function (_, index) { return (3 + index * 2) + " 0 R"; }).join(" ") + "] /Count " + pages.length + " >>"
+        ];
+        pages.forEach(function (commands, index) {
+          const pageObj = 3 + index * 2;
+          const contentObj = pageObj + 1;
+          const stream = commands.join("\n");
+          objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " " + height + "] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> /Contents " + contentObj + " 0 R >>");
+          objects.push("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
+        });
+        let pdf = "%PDF-1.4\n";
+        const offsets = [];
+        objects.forEach(function (object, index) {
+          offsets.push(pdf.length);
+          pdf += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
+        });
+        const xrefOffset = pdf.length;
+        pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+        offsets.forEach(function (offset) {
+          pdf += String(offset).padStart(10, "0") + " 00000 n \n";
+        });
+        pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
+        return pdf;
+      }
+
+      function normalizeCount(value) {
+        const countValue = Object.assign({
+          number: "-",
+          status: "In Progress",
+          dateCreated: "-",
+          dateCompleted: "-",
+          createdBy: "-",
+          branch: "",
+          storeAddress: "",
+          notes: "",
+          items: [],
+          stockChangeSummary: {
+            stockAdded: 0,
+            stockRemoved: 0,
+            unattributedNetChange: 0,
+            unattributedItemCount: 0,
+            netStockChange: 0,
+            netStockValueChange: 0
+          }
+        }, value || {});
+
+        countValue.items = Array.isArray(countValue.items) ? countValue.items : [];
+        countValue.stockChangeSummary = Object.assign({
+          stockAdded: 0,
+          stockRemoved: 0,
+          unattributedNetChange: 0,
+          unattributedItemCount: 0,
+          netStockChange: 0,
+          netStockValueChange: 0
+        }, countValue.stockChangeSummary || {});
+        return countValue;
+      }
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString("en-US");
+      }
+
+      function formatVariance(value) {
+        const number = Number(value || 0);
+        return (number > 0 ? "+" : "") + formatNumber(number) + " pcs";
+      }
+
+      function formatMoney(value) {
+        const number = Number(value || 0);
+        const prefix = number < 0 ? "-PHP " : "PHP ";
+        return prefix + Math.abs(number).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+    });
+  </script>
+</body>
+</html>

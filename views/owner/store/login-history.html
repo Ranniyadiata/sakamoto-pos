@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login History | Sakamoto POS</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <link rel="stylesheet" href="../../../assets/css/item-list-reference.css?v=items-scroll-layout-38">
+  <style>
+    .login-history-page {
+      display: grid;
+      gap: 14px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      font-family: inherit;
+    }
+
+    .login-history-page .items-toolbar .toolbar-group {
+      flex-wrap: wrap;
+    }
+
+    .owner-page .login-history-page .items-table {
+      width: 100%;
+      min-width: 1060px !important;
+      table-layout: fixed !important;
+    }
+
+    .owner-page .login-history-page .login-history-table th:nth-child(1),
+    .owner-page .login-history-page .login-history-table td:nth-child(1) {
+      width: 260px !important;
+      text-align: left !important;
+    }
+
+    .owner-page .login-history-page .login-history-table th:nth-child(2),
+    .owner-page .login-history-page .login-history-table td:nth-child(2) {
+      width: 195px !important;
+      text-align: left !important;
+    }
+
+    .owner-page .login-history-page .login-history-table th:nth-child(3),
+    .owner-page .login-history-page .login-history-table td:nth-child(3) {
+      width: 115px !important;
+    }
+
+    .owner-page .login-history-page .login-history-table th:nth-child(4),
+    .owner-page .login-history-page .login-history-table td:nth-child(4) {
+      width: 105px !important;
+    }
+
+    .owner-page .login-history-page .login-history-table th:nth-child(5),
+    .owner-page .login-history-page .login-history-table td:nth-child(5) {
+      width: 180px !important;
+    }
+
+    .owner-page .login-history-page .login-history-table th:nth-child(6),
+    .owner-page .login-history-page .login-history-table td:nth-child(6) {
+      width: 205px !important;
+    }
+
+    .owner-page .login-history-page .items-table td {
+      white-space: normal !important;
+    }
+
+    .login-history-page .login-history-user {
+      display: grid;
+      gap: 3px;
+    }
+
+    .login-history-page .login-history-user small,
+    .login-history-page .login-history-device small {
+      color: #717680;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .login-history-page .login-history-device {
+      display: grid;
+      gap: 3px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .login-history-page .login-history-device-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .login-history-page .login-history-status {
+      font-weight: 650;
+      text-transform: capitalize;
+    }
+
+    .login-history-page .empty-row td {
+      padding: 34px 18px !important;
+      color: #717680 !important;
+      text-align: center !important;
+      font-weight: 500 !important;
+    }
+
+    .login-history-empty-state {
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      white-space: normal;
+    }
+
+    .login-history-empty-state strong {
+      color: #20242a;
+      font-weight: 700;
+    }
+
+    .login-history-empty-state span {
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    @media (max-width: 760px) {
+      .login-history-page .items-toolbar,
+      .login-history-page .items-toolbar .toolbar-group {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        width: 100% !important;
+      }
+
+      .login-history-page .items-toolbar .filter-control,
+      .login-history-page .report-date-range-picker,
+      .login-history-page .report-date-range-picker .date-control {
+        width: 100% !important;
+        box-sizing: border-box;
+      }
+
+      .login-history-page .table-header,
+      .login-history-page .table-footer {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .login-history-page .table-header-actions,
+      .login-history-page .table-header-actions .search-field {
+        width: 100% !important;
+        max-width: none !important;
+      }
+
+      .login-history-page .table-header-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js?v=login-history-api-20261124-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../../assets/js/report-date-range-picker.js?v=shared-report-filters-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      const defaultRange = window.SakamotoReportDateRangePicker.getDefaultDateRange();
+      page.innerHTML = `
+        <section class="items-page login-history-page" aria-label="Login history">
+          <div class="items-toolbar">
+            <div class="toolbar-group" role="group" aria-label="Login history filters">
+              <div class="activity-date-filter" role="group" aria-label="Date and time filter">
+                ${window.SakamotoReportDateRangePicker.markup("login-history")}
+              </div>
+              <label class="filter-control" for="login-history-branch-filter">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+                <select class="filter-select" id="login-history-branch-filter" aria-label="Branch">
+                  <option value="">All Branches</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <section class="table-panel" aria-label="Login history table">
+            <div class="table-header">
+              <div class="table-title-group">
+                <h1>Login History</h1>
+                <div class="table-count" data-login-history-count>0 records</div>
+              </div>
+              <div class="table-header-actions">
+                <label class="search-field" for="login-history-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="login-history-search" type="search" placeholder="Search login history" aria-label="Search login history">
+                </label>
+                <button class="tool-button login-history-pdf-button" type="button">Download PDF</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="items-table login-history-table">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th>
+                    <th>User</th>
+                    <th>Event</th>
+                    <th>Status</th>
+                    <th>Branch</th>
+                    <th>IP / Device</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row">
+                    <td colspan="6">
+                      <div class="login-history-empty-state">
+                        <strong>Loading login history...</strong>
+                        <span>Fetching records from the Login History service.</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" disabled>Previous</button>
+                <button type="button" disabled>Next</button>
+                <span>Page:</span>
+                <input class="small-input" type="text" value="1" aria-label="Current page">
+                <span>of 1</span>
+              </div>
+              <div class="table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+      window.SakamotoReportDateRangePicker.bind(page, {
+        startDate: defaultRange[0],
+        endDate: defaultRange[1],
+        onApply: function () { loadLoginHistory(page, 1); }
+      });
+      initializeLoginHistoryControls(page);
+      loadLoginHistoryStores(page);
+    });
+
+    function initializeLoginHistoryControls(page) {
+      const state = {
+        page: 1,
+        totalPages: 1,
+        requestId: 0,
+        searchTimer: null,
+        requestController: null,
+        loading: false
+      };
+      page.loginHistoryState = state;
+      page.querySelector("#login-history-branch-filter").addEventListener("change", function () {
+        loadLoginHistory(page, 1);
+      });
+      page.querySelector("#login-history-search").addEventListener("input", function () {
+        window.clearTimeout(state.searchTimer);
+        state.searchTimer = window.setTimeout(function () { loadLoginHistory(page, 1); }, 250);
+      });
+
+      const pager = page.querySelector(".pager");
+      const buttons = pager.querySelectorAll("button");
+      const pageInput = pager.querySelector("input");
+      page.querySelector(".rows-select").addEventListener("change", function () {
+        loadLoginHistory(page, 1);
+      });
+      buttons[0].addEventListener("click", function () { loadLoginHistory(page, state.page - 1); });
+      buttons[1].addEventListener("click", function () { loadLoginHistory(page, state.page + 1); });
+      pageInput.addEventListener("change", function () {
+        const requested = Number(pageInput.value);
+        loadLoginHistory(page, Number.isInteger(requested) && requested > 0 ? requested : 1);
+      });
+      pageInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          pageInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+      page.querySelector(".login-history-pdf-button").addEventListener("click", async function (event) {
+        const button = event.currentTarget;
+        if (!window.SakamotoApi || typeof window.SakamotoApi.downloadLoginHistoryPdf !== "function") {
+          window.alert("Login History PDF export is unavailable.");
+          return;
+        }
+        button.disabled = true;
+        try {
+          await window.SakamotoApi.downloadLoginHistoryPdf(loginHistoryFilters(page));
+        } catch (error) {
+          console.error("[LOGIN HISTORY] Unable to download PDF.", error);
+          window.alert(error.message || "Unable to download Login History.");
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+    }
+
+    async function loadLoginHistoryStores(page) {
+      const select = page.querySelector("#login-history-branch-filter");
+      const storeAccess = window.SakamotoStoreAccess;
+      if (!storeAccess || typeof storeAccess.getAccessibleStores !== "function") {
+        renderLoginHistoryError(page, "Branch access service is unavailable.");
+        return;
+      }
+      try {
+        const stores = await storeAccess.getAccessibleStores(true);
+        if (!page.isConnected || !select.isConnected) return;
+        const rows = Array.isArray(stores) ? stores : [];
+        select.replaceChildren();
+        if (storeAccess.canShowAllStoresOption(rows)) select.add(new Option("All Branches", ""));
+        rows.forEach(function (store) {
+          select.add(new Option(store.name || "Branch", String(store.id)));
+        });
+        if (!rows.length) {
+          const option = new Option("No branches available", "__store_filter_empty__");
+          option.disabled = true;
+          select.add(option);
+        } else if (storeAccess.canShowAllStoresOption(rows)) {
+          select.value = "";
+        } else {
+          select.value = String(rows[0].id);
+        }
+        storeAccess.applySingleBranchFilterVisibility(page, rows);
+        if (window.SakamotoResizeFilterSelects) window.SakamotoResizeFilterSelects(page);
+        loadLoginHistory(page, 1);
+      } catch (error) {
+        if (!page.isConnected || !select.isConnected) return;
+        console.error("[LOGIN HISTORY] Unable to load accessible branches.", error);
+        renderLoginHistoryError(page, error.message || "Unable to load branches.");
+      }
+    }
+
+    async function loadLoginHistory(page, requestedPage) {
+      const state = page.loginHistoryState;
+      if (!state || !page.isConnected) return;
+      if (!window.SakamotoApi || typeof window.SakamotoApi.getLoginHistory !== "function") {
+        renderLoginHistoryError(page, "Login History API is unavailable.");
+        return;
+      }
+      const requestId = ++state.requestId;
+      if (state.requestController) state.requestController.abort();
+      const controller = new AbortController();
+      state.requestController = controller;
+      state.loading = true;
+      const pageCount = Math.max(1, state.totalPages);
+      const requested = Number(requestedPage);
+      const targetPage = Math.min(
+        pageCount,
+        Math.max(1, Number.isInteger(requested) ? requested : 1)
+      );
+      const filters = loginHistoryFilters(page);
+      filters.page = targetPage;
+      filters.pageSize = page.querySelector(".rows-select").value || 10;
+      updateLoginHistoryPager(page);
+      let timedOut = false;
+      let timeoutId = null;
+      try {
+        setLoginHistoryMessage(page, "Loading login history...");
+        const requestTimeout = new Promise(function (_, reject) {
+          timeoutId = window.setTimeout(function () {
+            timedOut = true;
+            controller.abort();
+            reject(new Error("Login History request timed out. Please try again."));
+          }, 15000);
+        });
+        const result = await Promise.race([
+          window.SakamotoApi.getLoginHistory(filters, { signal: controller.signal }),
+          requestTimeout
+        ]);
+        if (!page.isConnected || requestId !== state.requestId) return;
+        if (!result || !Array.isArray(result.records) || !result.pagination) {
+          throw new Error("Login History returned an invalid response.");
+        }
+        renderLoginHistory(page, result);
+      } catch (error) {
+        if (!page.isConnected || requestId !== state.requestId) return;
+        console.error("[LOGIN HISTORY] Unable to load records.", error);
+        renderLoginHistoryError(
+          page,
+          timedOut
+            ? "Login History request timed out. Please try again."
+            : error.message || "Unable to load Login History."
+        );
+      } finally {
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
+        if (requestId === state.requestId) {
+          state.loading = false;
+          state.requestController = null;
+          updateLoginHistoryPager(page);
+        }
+      }
+    }
+
+    function updateLoginHistoryPager(page) {
+      const state = page.loginHistoryState;
+      const pager = page.querySelector(".pager");
+      const buttons = pager.querySelectorAll("button");
+      const pageInput = pager.querySelector("input");
+      const pageCount = pager.querySelector("span:last-child");
+      pageInput.value = String(state.page);
+      pageInput.max = String(state.totalPages);
+      pageCount.textContent = "of " + state.totalPages;
+      buttons[0].disabled = state.loading || state.page <= 1;
+      buttons[1].disabled = state.loading || state.page >= state.totalPages;
+    }
+
+    function loginHistoryFilters(page) {
+      return {
+        startDate: page.querySelector("[data-start-date]").value,
+        endDate: page.querySelector("[data-end-date]").value,
+        storeId: page.querySelector("#login-history-branch-filter").value,
+        search: page.querySelector("#login-history-search").value.trim()
+      };
+    }
+
+    function renderLoginHistory(page, result) {
+      const records = result && Array.isArray(result.records) ? result.records : [];
+      const pagination = result && result.pagination || {};
+      const state = page.loginHistoryState;
+      const tbody = page.querySelector(".login-history-table tbody");
+      const pager = page.querySelector(".pager");
+      const pageInput = pager.querySelector("input");
+      const pageCount = pager.querySelector("span:last-child");
+      const totalPages = Math.max(1, Number(pagination.totalPages) || 1);
+      const total = Number(pagination.total) || 0;
+      state.page = Number(pagination.page) || 1;
+      state.totalPages = totalPages;
+      page.querySelector("[data-login-history-count]").textContent =
+        total + (total === 1 ? " record" : " records");
+      pageInput.value = String(state.page);
+      pageInput.max = String(totalPages);
+      pageCount.textContent = "of " + totalPages;
+      page.querySelector(".rows-select").value = String(pagination.pageSize || 10);
+      tbody.replaceChildren();
+      if (!records.length) {
+        tbody.appendChild(createLoginHistoryEmptyRow("No login history found", "Try changing the date range or filters."));
+        return;
+      }
+      records.forEach(function (record) {
+        const row = document.createElement("tr");
+        const userCell = document.createElement("td");
+        const userName = document.createElement("span");
+        const role = document.createElement("small");
+        userName.className = "login-history-user";
+        userName.textContent = record.userName || "Unknown account";
+        role.textContent = formatLoginHistoryRole(record.userRole);
+        userName.appendChild(role);
+        userCell.appendChild(userName);
+
+        const deviceCell = document.createElement("td");
+        const device = document.createElement("span");
+        const deviceLabel = document.createElement("span");
+        const ip = document.createElement("small");
+        device.className = "login-history-device";
+        deviceLabel.className = "login-history-device-label";
+        deviceLabel.textContent = formatLoginHistoryDevice(record.userAgent);
+        ip.textContent = record.ipAddress || "IP unavailable";
+        device.append(deviceLabel, ip);
+        deviceCell.appendChild(device);
+
+        [
+          formatLoginHistoryDate(record.createdAt),
+          userCell,
+          loginHistoryEventLabel(record.eventType),
+          record.status || "—",
+          loginHistoryBranchLabel(record),
+          deviceCell
+        ].forEach(function (value, index) {
+          const cell = index === 1 ? value : index === 5 ? value : document.createElement("td");
+          if (index !== 1 && index !== 5) cell.textContent = String(value);
+          if (index === 3) cell.className = "login-history-status";
+          row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+      });
+    }
+
+    function formatLoginHistoryDevice(userAgent) {
+      const value = String(userAgent || "");
+      if (!value) return "Unknown device";
+
+      let platform = "Unknown device";
+      let match = value.match(/Windows NT ([\d.]+)/i);
+      if (/Windows Phone/i.test(value)) {
+        platform = "Windows Phone";
+      } else if (match) {
+        const versions = {
+          "10.0": "10",
+          "6.3": "8.1",
+          "6.2": "8",
+          "6.1": "7",
+          "6.0": "Vista",
+          "5.2": "XP",
+          "5.1": "XP",
+          "5.0": "2000"
+        };
+        platform = "Windows " + (versions[match[1]] || match[1]);
+      } else if ((match = value.match(/(?:iPhone|iPad|CPU(?: iPhone)? OS) ([\d_]+)/i))) {
+        platform = "iOS " + match[1].replace(/_/g, ".").replace(/\.$/, "");
+      } else if ((match = value.match(/Android[\s/-]*([\d.]+)?/i))) {
+        platform = "Android" + (match[1] ? " " + match[1] : "");
+      } else if ((match = value.match(/Mac OS X ([\d_]+)/i))) {
+        platform = "macOS " + match[1].replace(/_/g, ".");
+      } else if (/Macintosh|Mac OS/i.test(value)) {
+        platform = "macOS";
+      } else if (/CrOS/i.test(value)) {
+        platform = "ChromeOS";
+      } else if (/Linux/i.test(value)) {
+        platform = "Linux";
+      }
+
+      const browsers = [
+        [/(?:EdgA?|EdgiOS)\/([\d.]+)/i, "Edge"],
+        [/OPR\/([\d.]+)/i, "Opera"],
+        [/SamsungBrowser\/([\d.]+)/i, "Samsung Internet"],
+        [/(?:Firefox|FxiOS)\/([\d.]+)/i, "Firefox"],
+        [/(?:Chrome|CriOS)\/([\d.]+)/i, "Chrome"],
+        [/Version\/([\d.]+).*Safari/i, "Safari"]
+      ];
+      let browser = "";
+      for (let index = 0; index < browsers.length; index += 1) {
+        match = value.match(browsers[index][0]);
+        if (match) {
+          browser = browsers[index][1] + " " + match[1].split(".")[0];
+          break;
+        }
+      }
+      return platform + (browser ? " · " + browser : "");
+    }
+
+    function createLoginHistoryEmptyRow(title, description) {
+      const row = document.createElement("tr");
+      row.className = "empty-row";
+      const cell = document.createElement("td");
+      cell.colSpan = 6;
+      const state = document.createElement("div");
+      const heading = document.createElement("strong");
+      const message = document.createElement("span");
+      state.className = "login-history-empty-state";
+      heading.textContent = title;
+      message.textContent = description;
+      state.append(heading, message);
+      cell.appendChild(state);
+      row.appendChild(cell);
+      return row;
+    }
+
+    function setLoginHistoryMessage(page, title, description) {
+      page.querySelector(".login-history-table tbody").replaceChildren(
+        createLoginHistoryEmptyRow(title, description || "Fetching records from the Login History service.")
+      );
+    }
+
+    function renderLoginHistoryError(page, message) {
+      page.querySelector("[data-login-history-count]").textContent = "Unable to load records";
+      setLoginHistoryMessage(page, "Could not load Login History", message);
+    }
+
+    function loginHistoryEventLabel(value) {
+      const labels = {
+        login: "Login",
+        logout: "Logout",
+        branch_switch: "Branch Switched",
+        session_lock: "Session Locked",
+        session_unlock: "Session Unlocked",
+        session_expired: "Session Expired",
+        account_switch: "Account Switched"
+      };
+      return labels[value] || value || "—";
+    }
+
+    function loginHistoryBranchLabel(record) {
+      if (record.eventType === "branch_switch") {
+        const previousBranch = loginHistoryBranchContextLabel(record.previousStoreId, record.previousStoreName);
+        const currentBranch = loginHistoryBranchContextLabel(record.storeId, record.storeName);
+        if (previousBranch === "—") return currentBranch;
+        if (currentBranch === "—") return previousBranch;
+        return previousBranch + " → " + currentBranch;
+      }
+      return loginHistoryBranchContextLabel(record.storeId, record.storeName);
+    }
+
+    function loginHistoryBranchContextLabel(storeId, storeName) {
+      const id = Number(storeId);
+      if (Number.isSafeInteger(id) && id > 0) {
+        return storeName && storeName !== "All Branch" ? storeName : "Branch " + id;
+      }
+      return storeName || "—";
+    }
+
+    function formatLoginHistoryRole(value) {
+      const role = String(value || "").trim();
+      return role ? role.charAt(0).toUpperCase() + role.slice(1).toLowerCase() : "Unknown role";
+    }
+
+    function formatLoginHistoryDate(value) {
+      const date = value instanceof Date ? value : new Date(value);
+      return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+  </script>
+</body>
+</html>

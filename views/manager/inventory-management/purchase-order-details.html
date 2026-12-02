@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .details-page {
+      display: grid;
+      gap: 0;
+      width: 100%;
+      max-width: 100%;
+      margin-top: 24px !important;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      overflow: hidden;
+    }
+
+    .details-topbar,
+    .details-actions,
+    .back-button,
+    .summary-grid,
+    .progress-wrap,
+    .total-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .details-topbar {
+      min-height: 48px;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 20px;
+    }
+
+    .back-button,
+    .action-button {
+      min-height: 38px;
+      border: 0;
+      background: transparent;
+      color: #111827;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      padding: 0 8px;
+    }
+
+    .back-button {
+      gap: 8px;
+    }
+
+    .details-actions {
+      gap: 18px;
+    }
+
+    .action-button:hover,
+    .back-button:hover {
+      background: #f3f5f7;
+    }
+
+    .details-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 24px;
+      padding: 28px 24px 24px;
+    }
+
+    .po-number {
+      margin: 0;
+      color: #111827;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .status-text {
+      margin-top: 4px;
+      color: #111827;
+      font-size: 0.95rem;
+      text-transform: capitalize;
+    }
+
+    .status-text span {
+      color: #687280;
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    .meta-block {
+      margin-top: 26px;
+      color: #111827;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .meta-block strong,
+    .info-block strong {
+      font-weight: 900;
+    }
+
+    .summary-grid {
+      align-items: flex-start;
+      margin-top: 26px;
+      gap: 70px;
+    }
+
+    .info-block {
+      min-width: 220px;
+      color: #111827;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .progress-wrap {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 5px;
+      color: #687280;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .progress-wrap progress {
+      width: 180px;
+      height: 10px;
+    }
+
+    .details-section {
+      border-top: 1px solid #e5e7eb;
+      padding: 22px 24px 0;
+    }
+
+    .details-items-section {
+      padding-top: 0;
+    }
+
+    .details-section h2 {
+      margin: 0 0 24px;
+      color: #111827;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .details-table {
+      width: max-content;
+      min-width: 100%;
+      margin: 0;
+      border-collapse: collapse;
+    }
+
+    .details-items-table {
+      min-width: 1400px;
+    }
+
+    .details-items-table th:not(:first-child),
+    .details-items-table td:not(:first-child) {
+      white-space: nowrap;
+    }
+
+    .details-items-table th:first-child,
+    .details-items-table td:first-child {
+      min-width: 220px;
+    }
+
+    .details-table-wrap {
+      margin-inline: -24px;
+      width: calc(100% + 48px);
+      max-width: none;
+      min-width: 0;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+
+    .details-items-table-wrap {
+      max-height: 70vh;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .details-table th,
+    .details-table td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 24px;
+      color: #111827;
+      font-size: 0.9rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .details-table th {
+      color: #4b5563;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .details-items-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #fff1f2;
+    }
+
+    .details-table th:nth-child(n+2),
+    .details-table td:nth-child(n+2) {
+      text-align: right;
+    }
+
+    .details-items-table th:nth-child(n+2):nth-child(-n+7),
+    .details-items-table td:nth-child(n+2):nth-child(-n+7) {
+      text-align: center;
+    }
+
+    .po-cost-summary {
+      border-top: 1px solid #e5e7eb;
+      padding: 14px 0 20px;
+    }
+
+    .po-cost-summary-heading,
+    .po-cost-summary-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 0.65fr);
+      align-items: center;
+    }
+
+    .po-cost-summary-heading {
+      min-height: 47px;
+      padding: 11px 14px;
+      background: #fff1f3;
+      color: #e11d48;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .po-cost-summary-heading span:last-child {
+      text-align: right;
+    }
+
+    .po-cost-summary-rows {
+      margin: 0;
+    }
+
+    .po-cost-summary-row {
+      min-height: 45px;
+      padding: 11px 14px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .po-cost-summary-row dt {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    .po-cost-summary-row dd {
+      margin: 0;
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 400;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .po-cost-summary-resolution {
+      margin-left: 6px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      color: #687280;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .po-cost-summary-resolution-wrap {
+      display: inline;
+    }
+
+    .po-cost-summary-resolution-trigger {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    .po-cost-summary-resolution-trigger:hover,
+    .po-cost-summary-resolution-trigger[aria-expanded="true"] {
+      color: #be123c;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .po-cost-summary-resolution-trigger:focus-visible {
+      outline: 2px solid #e11d48;
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    .po-cost-summary-resolution-popover {
+      position: fixed;
+      z-index: 12000;
+      box-sizing: border-box;
+      width: min(320px, calc(100vw - 24px));
+      max-height: min(260px, calc(100vh - 24px));
+      overflow-y: auto;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.18);
+      color: #111827;
+      padding: 10px 12px;
+      white-space: normal;
+      font-size: 0.82rem;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .po-cost-summary-resolution-popover[hidden] {
+      display: none;
+    }
+
+    .po-cost-summary-resolution-item + .po-cost-summary-resolution-item {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .po-cost-summary-row.cost-variance-row {
+      border-top: 2px solid #f1c4cc !important;
+      font-weight: 800;
+    }
+
+    .po-cost-summary-row.cost-variance-row dt,
+    .po-cost-summary-row.cost-variance-row dd {
+      font-weight: 800;
+    }
+
+    .po-cost-summary-row.exception-total-row {
+      background: #fff1f3;
+      font-weight: 700;
+    }
+
+    .po-cost-summary-row.exception-total-row dt,
+    .po-cost-summary-row.exception-total-row dd {
+      font-weight: 700;
+    }
+
+    .po-cost-summary-row.grand-total-row {
+      border-top: 2px solid #f1c4cc;
+      background: #fff1f3;
+      font-weight: 800;
+    }
+
+    .po-cost-summary-row.grand-total-row dt,
+    .po-cost-summary-row.grand-total-row dd {
+      color: #be123c;
+      font-weight: 800;
+    }
+
+    .po-cost-summary-note {
+      margin: 10px 14px 0;
+      color: #687280;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .po-cost-calculation {
+      display: grid;
+      gap: 8px;
+      margin: 16px 0 20px;
+      padding: 14px 16px;
+      border: 1px solid #f5d6a5;
+      border-radius: 8px;
+      background: #fff8eb;
+      color: #694b1c;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .po-cost-calculation[hidden] {
+      display: none;
+    }
+
+    .po-cost-calculation h3,
+    .po-cost-calculation ul {
+      margin: 0;
+    }
+
+    .po-cost-calculation h3 {
+      color: #50370f;
+      font-size: 0.92rem;
+    }
+
+    .po-cost-calculation ul {
+      display: grid;
+      gap: 4px;
+      padding-left: 20px;
+    }
+
+    .po-cost-calculation strong {
+      color: #50370f;
+    }
+
+    .item-name {
+      display: grid;
+      gap: 4px;
+    }
+
+    .item-name span {
+      color: #687280;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .total-row {
+      justify-content: flex-end;
+      padding: 16px 24px 22px;
+      color: #111827;
+      font-size: 0.94rem;
+      font-weight: 900;
+    }
+
+    .total-row span:last-child {
+      min-width: 130px;
+      text-align: right;
+    }
+
+    .empty-panel {
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .empty-panel h2 {
+      margin: 0 0 8px;
+      color: #111827;
+      font-size: 1.1rem;
+    }
+
+    .empty-panel p {
+      margin: 0;
+      color: #687280;
+      font-weight: 700;
+    }
+
+    .receive-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(17, 24, 39, 0.42);
+    }
+
+    .receive-overlay.visible {
+      display: flex;
+    }
+
+    .receive-modal {
+      width: min(980px, 100%);
+      max-height: min(760px, calc(100vh - 48px));
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 18px 45px rgba(17, 24, 39, 0.22);
+      overflow: hidden;
+    }
+
+    .receive-header,
+    .receive-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .receive-footer {
+      justify-content: flex-end;
+      border-top: 1px solid #e5e7eb;
+      border-bottom: 0;
+    }
+
+    .receive-title {
+      margin: 0;
+      color: #111827;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .receive-subtitle {
+      margin-top: 4px;
+      color: #687280;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .receive-body {
+      min-width: 0;
+      overflow: auto;
+    }
+
+    .receive-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .receive-table th,
+    .receive-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 18px;
+      color: #111827;
+      font-size: 0.9rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .receive-table th {
+      background: #FFF1F3;
+      color: #4b5563;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .receive-table th:nth-child(n+3),
+    .receive-table td:nth-child(n+3) {
+      text-align: right;
+    }
+
+    .receive-table input {
+      width: 96px;
+      min-height: 36px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      padding: 0 10px;
+      color: #111827;
+      font: inherit;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .receive-table input:focus {
+      border-color: #555555;
+      outline: 2px solid #dddddd;
+      outline-offset: 2px;
+    }
+
+    .receive-item-name {
+      display: grid;
+      gap: 4px;
+      min-width: 180px;
+    }
+
+    .receive-item-name strong {
+      font-weight: 800;
+    }
+
+    .receive-barcode {
+      color: #687280;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .modal-button {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 0 14px;
+    }
+
+    .modal-button:hover {
+      background: #f3f5f7;
+    }
+
+    .modal-button.primary {
+      border-color: #20242a;
+      background: #20242a;
+      color: #ffffff;
+    }
+
+    .modal-button.primary:hover {
+      background: #111317;
+    }
+
+    .modal-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .receive-message {
+      margin-right: auto;
+      color: #9b1c1c;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .email-form {
+      display: grid;
+      gap: 14px;
+      padding: 18px 22px;
+    }
+
+    .email-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .email-field label {
+      color: #5f6874;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .email-field input,
+    .email-field textarea {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0 12px;
+      outline: 0;
+    }
+
+    .email-field textarea {
+      min-height: 120px;
+      padding: 10px 12px;
+      resize: vertical;
+    }
+
+    .email-field input:focus,
+    .email-field textarea:focus {
+      border-color: #555555;
+      box-shadow: 0 0 0 3px rgba(32, 36, 42, 0.08);
+    }
+
+    .attachment-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #FFF1F3;
+      color: #111827;
+      padding: 0 12px;
+      font-weight: 800;
+    }
+
+    .attachment-pill button {
+      border: 0;
+      background: transparent;
+      color: #111827;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 0;
+    }
+
+    .attachment-pill button:hover {
+      text-decoration: underline;
+    }
+
+    .success-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 90;
+      border: 1px solid #b9dfc8;
+      border-radius: 6px;
+      background: #ecfdf3;
+      color: #16794c;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.16);
+    }
+
+    .success-toast.error {
+      border-color: #efb5b5;
+      background: #fff0f0;
+      color: #9b1c1c;
+    }
+
+@media (max-width: 760px) {
+      .details-page {
+        margin-top: 14px !important;
+      }
+
+      .details-topbar,
+      .details-actions {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 12px 16px;
+      }
+
+      .details-hero {
+        grid-template-columns: 1fr;
+        padding: 22px 18px;
+      }
+
+      .summary-grid {
+        gap: 22px;
+      }
+
+      .details-section {
+        padding-inline: 18px;
+      }
+
+      .details-table {
+        width: max-content;
+        min-width: 100%;
+        margin: 0;
+      }
+
+      .details-table-wrap {
+        margin-inline: -18px;
+      }
+
+      .details-table th,
+      .details-table td {
+        padding-inline: 18px;
+      }
+
+      .receive-overlay {
+        align-items: stretch;
+        padding: 14px;
+      }
+
+      .receive-modal {
+        max-height: calc(100vh - 28px);
+      }
+
+      .receive-header,
+      .receive-footer {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .receive-footer {
+        gap: 10px;
+      }
+
+      .receive-footer .modal-button,
+      .receive-header .modal-button {
+        width: 100%;
+      }
+
+      .success-toast {
+        right: 14px;
+        bottom: 14px;
+        left: 14px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .manager-page .details-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 12px !important;
+        border-radius: 6px !important;
+      }
+
+      .manager-page .details-topbar {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-items: stretch !important;
+        justify-content: start !important;
+        gap: 10px !important;
+        min-height: 0 !important;
+        padding: 10px 12px !important;
+      }
+
+      .manager-page .back-button {
+        justify-self: start !important;
+        min-height: 32px !important;
+        padding: 0 4px !important;
+        font-size: 0.86rem !important;
+      }
+
+      .manager-page .details-actions {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .manager-page .action-button {
+        width: 100% !important;
+        min-height: 34px !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 6px !important;
+        background: #ffffff !important;
+        padding: 0 4px !important;
+        font-size: 0.72rem !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+      }
+
+      .manager-page .details-hero {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+        padding: 18px 16px !important;
+      }
+
+      .manager-page .po-number {
+        font-size: 1.35rem !important;
+        line-height: 1.2 !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      .manager-page .status-text,
+      .manager-page .meta-block,
+      .manager-page .info-block {
+        font-size: 0.88rem !important;
+      }
+
+      .manager-page .meta-block,
+      .manager-page .summary-grid {
+        margin-top: 16px !important;
+      }
+
+      .manager-page .summary-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+      }
+
+      .manager-page .info-block {
+        min-width: 0 !important;
+      }
+
+      .manager-page .progress-wrap progress {
+        width: 100% !important;
+        max-width: 220px !important;
+      }
+
+      .manager-page .details-section {
+        padding: 16px 16px 0 !important;
+      }
+
+      .manager-page .details-items-section {
+        padding-top: 0 !important;
+      }
+
+      .manager-page .po-cost-summary {
+        padding: 14px 0 16px !important;
+        overflow-x: auto !important;
+      }
+
+      .manager-page .details-section h2 {
+        margin-bottom: 12px !important;
+        font-size: 1.05rem !important;
+      }
+
+      .manager-page .details-table {
+        width: max-content !important;
+        min-width: 620px !important;
+        margin: 0 !important;
+      }
+
+      .manager-page .details-table-wrap {
+        margin-inline: -16px !important;
+        width: calc(100% + 32px) !important;
+      }
+
+      .manager-page .details-table th,
+      .manager-page .details-table td {
+        padding: 10px 12px !important;
+        font-size: 0.84rem !important;
+        white-space: nowrap !important;
+      }
+
+      .manager-page .total-row {
+        padding: 12px 16px 16px !important;
+        font-size: 0.9rem !important;
+      }
+
+      .manager-page .receive-overlay {
+        align-items: center !important;
+        padding: 12px !important;
+      }
+
+      .manager-page .receive-modal {
+        width: min(100%, 340px) !important;
+        max-height: calc(100vh - 96px) !important;
+        border-radius: 8px !important;
+      }
+
+      .manager-page .receive-header,
+      .manager-page .receive-footer {
+        gap: 10px !important;
+        padding: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script src="../../../assets/js/api.js?v=manager-rag-chat-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page, .manager-page");
+      if (!page) return;
+
+      page.innerHTML = '<section class="details-page" data-details-page><div class="empty-panel"><div><h2>Loading purchase order...</h2><p>Please wait while the order details are loaded.</p></div></div></section><section class="po-cost-calculation" data-po-calculation aria-label="Purchase order summary calculation" hidden></section>';
+
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get("id");
+      page.addEventListener("click", handleSupplierResolutionClick);
+      page.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        const openPopover = page.querySelector(".po-cost-summary-resolution-popover:not([hidden])");
+        if (!openPopover) return;
+        closeSupplierResolutionPopovers();
+        const trigger = openPopover.parentElement.querySelector("[data-resolution-toggle]");
+        if (trigger) trigger.focus();
+      });
+      window.addEventListener("resize", closeSupplierResolutionPopovers);
+      window.addEventListener("scroll", closeSupplierResolutionPopovers, true);
+
+      if (!orderId) {
+        renderError("Purchase order id is missing.");
+        return;
+      }
+
+      loadPurchaseOrder();
+      window.addEventListener("sakamoto:inventory-updated", loadPurchaseOrder);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") loadPurchaseOrder();
+      });
+
+      async function loadPurchaseOrder() {
+        try {
+          const result = await window.SakamotoApi.getPurchaseOrder(orderId);
+          const suppliersResult = await window.SakamotoApi.getSuppliers().catch(function () {
+            return { suppliers: [] };
+          });
+          renderDetails(result.purchaseOrder, suppliersResult.suppliers || []);
+        } catch (error) {
+          renderError(error.message);
+        }
+      }
+
+      function renderDetails(order, suppliers) {
+        const supplier = suppliers.find(function (item) {
+          return String(item.name || "").toLowerCase() === String(order.supplierName || "").toLowerCase();
+        });
+        const totalQuantity = (order.items || []).reduce(function (sum, item) {
+          return sum + Number(item.quantity || 0);
+        }, 0);
+        const receivedQuantity = (order.items || []).reduce(function (sum, item) {
+          return sum + Number(item.receivedQuantity || 0);
+        }, 0);
+        const missingQuantity = (order.items || []).reduce(function (sum, item) {
+          return sum + Number(item.missingQuantity || 0);
+        }, 0);
+        const createdAt = order.createdAt || order.orderDate;
+        const displayStatus = purchaseOrderStatusInfo(order);
+        const resolvedMissingQuantity = ["completed_missing", "completed_refunded", "completed_resolved"].includes(order.status)
+          ? Math.min(missingQuantity, Math.max(totalQuantity - receivedQuantity, 0))
+          : 0;
+        const progressQuantity = Math.min(totalQuantity, receivedQuantity + resolvedMissingQuantity);
+        const orderComplete = ["received", "completed_missing", "completed_refunded", "completed_resolved"].includes(order.status) ||
+          (totalQuantity > 0 && receivedQuantity >= totalQuantity);
+        const hasReceivedItems = receivedQuantity > 0;
+        const destinationBranch = order.storeName || "All branches";
+        const destinationContactNumber = order.storeContactNumber || order.store_contact_number || "Not Set";
+        const creator = creatorProfile(order);
+        const supplierDetails = supplier ? [
+          supplier.name,
+          supplier.contactPerson,
+          [supplier.addressLine1, supplier.addressLine2].filter(Boolean).join(", "),
+          [supplier.city, supplier.province, supplier.zipCode].filter(Boolean).join(", "),
+          supplier.country
+        ].filter(Boolean).map(escapeHtml).join("<br>") : escapeHtml(order.supplierName || "-");
+
+        page.querySelector("[data-details-page]").innerHTML = `
+          <div class="details-topbar">
+            <button class="back-button" type="button" data-back>
+              <span aria-hidden="true">&lsaquo;</span>
+              <span>Purchase orders</span>
+            </button>
+            <div class="details-actions" aria-label="Purchase order actions">
+              ${orderComplete ? "" : '<button class="action-button" type="button" data-action="receive">RECEIVE</button>'}
+              <button class="action-button" type="button" data-action="edit">EDIT</button>
+              <button class="action-button" type="button" data-action="send">SEND</button>
+            </div>
+          </div>
+
+          <div class="details-hero">
+            <div>
+              <h1 class="po-number">${escapeHtml(order.orderNumber)}</h1>
+
+              <div class="meta-block">
+                <div><strong>Date:</strong> ${formatDate(createdAt)}</div>
+                <div><strong>Expected on:</strong> ${formatDate(order.expectedDeliveryDate)}</div>
+                <div><strong>Ordered by:</strong> ${escapeHtml(creator.name)}</div>
+                ${creator.role ? '<div><strong>Role:</strong> ' + escapeHtml(creator.role) + '</div>' : ""}
+              </div>
+
+              <div class="summary-grid">
+                <div class="info-block">
+                  <strong>Supplier:</strong><br>
+                  ${supplierDetails}
+                </div>
+                <div class="info-block">
+                  <strong>Destination branch:</strong><br>
+                  ${escapeHtml(destinationBranch)}
+                  <br><span>Contact Number:</span><br>
+                  ${escapeHtml(destinationContactNumber)}
+                </div>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <progress value="${progressQuantity}" max="${Math.max(totalQuantity, 1)}"></progress>
+              <span>${escapeHtml(displayStatus.label)} · ${progressQuantity > receivedQuantity
+                ? "Accounted " + progressQuantity + " of " + totalQuantity + " (Received " + receivedQuantity + ", Missing " + resolvedMissingQuantity + ")"
+                : "Received " + receivedQuantity + " of " + totalQuantity}</span>
+            </div>
+          </div>
+
+          <section class="details-section details-items-section" aria-label="Purchase order items">
+            <div class="details-table-wrap details-items-table-wrap">
+              <table class="details-table details-items-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Ordered Qty</th>
+                  <th>Received Qty</th>
+                  <th>Salable Stock Qty</th>
+                  <th>Missing reported</th>
+                  <th>Damaged received</th>
+                  <th>Expired received</th>
+                  <th>PO Unit Cost</th>
+                  <th>Actual Unit Cost</th>
+                  <th>Amount</th>
+                  <th>Final Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(order.items || []).map(function (item) {
+                  return `
+                    <tr>
+                      <td>
+                        <div class="item-name">
+                          <strong>${escapeHtml(item.itemName)}</strong>
+                          <span>${escapeHtml(item.variantName ? "Variant: " + item.variantName : "")}</span>
+                          <span>${escapeHtml(item.productCode || item.barcode ? "Barcode: " + (item.productCode || item.barcode) : "")}</span>
+                        </div>
+                      </td>
+                      <td>${Number(item.quantity || 0)}</td>
+                      <td>${Number(item.receivedQuantity || 0)}</td>
+                      <td>${Math.max(0, Number(item.receivedQuantity || 0) - Number(item.damagedQuantity || 0) - Number(item.expiredQuantity || 0))}</td>
+                      <td>${Number(item.missingQuantity || 0)}</td>
+                      <td>${Number(item.damagedQuantity || 0)}</td>
+                      <td>${Number(item.expiredQuantity || 0)}</td>
+                      <td>${formatPeso(item.purchaseCost)}</td>
+                      <td>${item.actualUnitCost === null || item.actualUnitCost === undefined ? "-" : formatPeso(item.actualUnitCost)}</td>
+                      <td>${formatPeso(item.amount)}</td>
+                      <td>${formatPeso(item.finalAmount)}</td>
+                    </tr>
+                  `;
+                }).join("") || '<tr><td colspan="11">No items recorded.</td></tr>'}
+              </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="details-section" aria-label="Additional costs">
+            <div class="details-table-wrap">
+              <table class="details-table">
+              <thead>
+                <tr>
+                  <th>Additional cost</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(order.additionalCosts || []).map(function (cost) {
+                  return `
+                    <tr>
+                      <td>${escapeHtml(cost.label)}</td>
+                      <td>${formatPeso(cost.amount)}</td>
+                    </tr>
+                  `;
+                }).join("") || '<tr><td colspan="2">No additional costs.</td></tr>'}
+              </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="po-cost-summary" aria-label="Purchase order cost summary">
+            <div class="po-cost-summary-heading"><span>Summary</span><span>Value</span></div>
+            <dl class="po-cost-summary-rows">
+              <div class="po-cost-summary-row"><dt>Initial Order Cost</dt><dd>${formatSummaryPeso(order.totalAmount)}</dd></div>
+              <div class="po-cost-summary-row"><dt>Final Order Cost</dt><dd>${formatSummaryPeso(order.receiptCostSummary.finalOrderCost)}</dd></div>
+              <div class="po-cost-summary-row"><dt>Salable Items Value</dt><dd>${formatSummaryPeso(order.receiptCostSummary.sellableItemsCost)}</dd></div>
+              <div class="po-cost-summary-row"><dt>Missing Items Value${formatSupplierResolution(order.receiptCostSummary.supplierResolutions.missing)}</dt><dd>${formatSummaryPeso(order.receiptCostSummary.missingReportedCost)}</dd></div>
+              <div class="po-cost-summary-row"><dt>Damaged Items Value${formatSupplierResolution(order.receiptCostSummary.supplierResolutions.damaged)}</dt><dd>${formatSummaryPeso(order.receiptCostSummary.damagedItemsCost)}</dd></div>
+              <div class="po-cost-summary-row"><dt>Expired Items Value${formatSupplierResolution(order.receiptCostSummary.supplierResolutions.expired)}</dt><dd>${formatSummaryPeso(order.receiptCostSummary.expiredItemsCost)}</dd></div>
+              <div class="po-cost-summary-row exception-total-row"><dt>Total Exception Items Value</dt><dd>${formatSummaryPeso(order.receiptCostSummary.totalExceptionItemsCost)}</dd></div>
+              <div class="po-cost-summary-row"><dt>Total Physical Items Received</dt><dd>${receivedQuantity.toLocaleString("en-PH")} units</dd></div>
+              <div class="po-cost-summary-row grand-total-row"><dt>Total Order Value</dt><dd>${formatSummaryPeso(order.receiptCostSummary.totalOrderValue)}</dd></div>
+            </dl>
+          </section>
+        `;
+
+        const calculation = page.querySelector("[data-po-calculation]");
+        if (!calculation) throw new Error("Purchase order summary calculation container is missing.");
+        calculation.innerHTML = renderPurchaseOrderCalculation(order, receivedQuantity);
+        calculation.hidden = false;
+
+        page.querySelector("[data-back]").addEventListener("click", function () {
+          window.location.href = "purchase-order.html";
+        });
+        const receiveButton = page.querySelector('[data-action="receive"]');
+        const cancelled = order.status === "cancelled";
+        const editButton = page.querySelector('[data-action="edit"]');
+        const sendButton = page.querySelector('[data-action="send"]');
+        if (cancelled) {
+          [receiveButton, editButton, sendButton].forEach(function (button) {
+            if (button) button.disabled = true;
+          });
+        }
+        page.querySelectorAll("[data-action]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const action = button.dataset.action;
+            if (action === "receive") {
+              window.location.href = "purchase-order-receiving.html?id=" + encodeURIComponent(order.id || orderId);
+              return;
+            }
+            if (action === "edit") {
+              window.location.href = "add-purchase-order.html?id=" + encodeURIComponent(order.id || orderId);
+              return;
+            }
+            if (action === "send") {
+              openSendEmailModal(order, supplier);
+            }
+          });
+        });
+      }
+
+      function openSendEmailModal(order, supplier) {
+        const user = currentUser();
+        const fromEmail = user.email || "";
+        const supplierEmail = supplier?.email || "";
+        const subject = "Purchase Order " + (order.orderNumber || "");
+        const filename = (order.orderNumber || "purchase-order") + ".pdf";
+        const defaultMessage = "Hello,\n\nPlease find attached Purchase Order " + (order.orderNumber || "") + ".\n\nIf you have any questions regarding this order, please reply to this email.\n\nThank you.\n\nSakamoto Convenience Store";
+        let overlay = document.querySelector("[data-email-overlay]");
+        if (overlay) overlay.remove();
+
+        overlay = document.createElement("div");
+        overlay.className = "receive-overlay visible";
+        overlay.dataset.emailOverlay = "true";
+        overlay.innerHTML = `
+          <div class="receive-modal" role="dialog" aria-modal="true" aria-labelledby="email-title">
+            <div class="receive-header">
+              <div>
+                <h2 class="receive-title" id="email-title">Send purchase order by email</h2>
+                <div class="receive-subtitle">${escapeHtml(order.orderNumber || "Purchase order")}</div>
+              </div>
+            </div>
+            <div class="receive-body">
+              <div class="email-form">
+                <div class="email-field">
+                  <label for="email-from">From</label>
+                  <input id="email-from" type="email" value="${escapeHtml(fromEmail)}">
+                </div>
+                <div class="email-field">
+                  <label for="email-to">To</label>
+                  <input id="email-to" type="text" value="${escapeHtml(supplierEmail)}" placeholder="supplier@example.com">
+                </div>
+                <div class="email-field">
+                  <label for="email-cc">Cc</label>
+                  <input id="email-cc" type="text" placeholder="Optional">
+                </div>
+                <div class="email-field">
+                  <label for="email-subject">Subject</label>
+                  <input id="email-subject" type="text" value="${escapeHtml(subject)}">
+                </div>
+                <div class="email-field">
+                  <label for="email-message">Message</label>
+                  <textarea id="email-message">${escapeHtml(defaultMessage)}</textarea>
+                </div>
+                <div class="email-field">
+                  <label>Attachment</label>
+                  <div class="attachment-pill">
+                    <span>${escapeHtml(filename)}</span>
+                    <button type="button" data-download-pdf>DOWNLOAD PDF</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="receive-footer">
+              <div class="receive-message" data-email-message></div>
+              <button class="modal-button" type="button" data-cancel-email>CANCEL</button>
+              <button class="modal-button primary" type="button" data-submit-email>SEND</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+        overlay.addEventListener("click", function (event) {
+          if (event.target === overlay) closeSendEmailModal();
+        });
+        overlay.querySelector("[data-cancel-email]").addEventListener("click", closeSendEmailModal);
+        overlay.querySelector("[data-download-pdf]").addEventListener("click", async function () {
+          try {
+            await window.SakamotoApi.downloadSupplierPurchaseOrderPdf(order.id || orderId);
+          } catch (error) {
+            setEmailMessage(error.message || "Unable to download purchase order PDF.");
+          }
+        });
+        overlay.querySelector("[data-submit-email]").addEventListener("click", function () {
+          submitSendEmail(overlay, order);
+        });
+        overlay.querySelector("#email-to").focus();
+      }
+
+      function closeSendEmailModal() {
+        const overlay = document.querySelector("[data-email-overlay]");
+        if (overlay) overlay.remove();
+      }
+
+      async function submitSendEmail(overlay, order) {
+        const submitButton = overlay.querySelector("[data-submit-email]");
+        const payload = {
+          from: overlay.querySelector("#email-from").value.trim(),
+          to: overlay.querySelector("#email-to").value.trim(),
+          cc: overlay.querySelector("#email-cc").value.trim(),
+          subject: overlay.querySelector("#email-subject").value.trim(),
+          message: overlay.querySelector("#email-message").value.trim()
+        };
+        submitButton.disabled = true;
+        const originalText = submitButton.textContent;
+        submitButton.textContent = "SENDING...";
+        setEmailMessage("");
+        try {
+          await window.SakamotoApi.sendPurchaseOrderEmail(order.id || orderId, payload);
+          closeSendEmailModal();
+          showSuccessToast("Purchase order email sent successfully.");
+        } catch (error) {
+          setEmailMessage("Failed to send purchase order email.");
+          showSuccessToast("Failed to send purchase order email.", true);
+          submitButton.disabled = false;
+          submitButton.textContent = originalText;
+        }
+      }
+
+      function setEmailMessage(message) {
+        const messageNode = document.querySelector("[data-email-message]");
+        if (messageNode) messageNode.textContent = message || "";
+      }
+
+      function showSuccessToast(message, isError) {
+        const existing = document.querySelector("[data-success-toast]");
+        if (existing) existing.remove();
+        const toast = document.createElement("div");
+        toast.className = "success-toast" + (isError ? " error" : "");
+        toast.dataset.successToast = "true";
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        window.setTimeout(function () {
+          toast.remove();
+        }, 3200);
+      }
+
+      function currentUser() {
+        try {
+          return JSON.parse(window.localStorage.getItem("sakamotoUser") || window.sessionStorage.getItem("sakamotoUser") || "null") || {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function openReceiveModal(order) {
+        const receivableItems = (order.items || []).map(function (item) {
+          const ordered = Number(item.quantity || 0);
+          const received = Number(item.receivedQuantity || 0);
+          const missing = Number(item.missingQuantity || 0);
+          return Object.assign({}, item, {
+            ordered,
+            received,
+            remaining: Math.max(0, ordered - received - missing)
+          });
+        });
+        const hasReceivableItems = receivableItems.some(function (item) {
+          return item.remaining > 0;
+        });
+
+        let overlay = document.querySelector("[data-receive-overlay]");
+        if (overlay) overlay.remove();
+
+        overlay = document.createElement("div");
+        overlay.className = "receive-overlay visible";
+        overlay.dataset.receiveOverlay = "true";
+        overlay.innerHTML = `
+          <div class="receive-modal" role="dialog" aria-modal="true" aria-labelledby="receive-title">
+            <div class="receive-header">
+              <div>
+                <h2 class="receive-title" id="receive-title">Receive Items</h2>
+                <div class="receive-subtitle">${escapeHtml(order.orderNumber || "Purchase order")}</div>
+              </div>
+              <button class="modal-button" type="button" data-mark-all ${hasReceivableItems ? "" : "disabled"}>MARK ALL RECEIVED</button>
+            </div>
+            <div class="receive-body">
+              <table class="receive-table">
+                <thead>
+                  <tr>
+                    <th>Item name</th>
+                    <th>Barcode</th>
+                    <th>Ordered quantity</th>
+                    <th>Received quantity</th>
+                    <th>To receive quantity</th>
+                    <th>Batch expiry</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${receivableItems.map(function (item) {
+                    return `
+                      <tr>
+                        <td>
+                          <div class="receive-item-name">
+                            <strong>${escapeHtml(item.itemName)}</strong>
+                          </div>
+                        </td>
+                        <td><span class="receive-barcode">${escapeHtml(item.barcode || item.productCode || "-")}</span></td>
+                        <td>${item.ordered}</td>
+                        <td>${item.received}</td>
+                        <td>
+                          <input type="number" min="0" max="${item.remaining}" step="1" value="0" inputmode="numeric" data-receive-input data-item-id="${item.id}" aria-label="To receive ${escapeHtml(item.itemName)}" ${item.remaining > 0 ? "" : "disabled"}>
+                        </td>
+                        <td><input type="date" data-expiry-input data-item-id="${item.id}" aria-label="Batch expiry (optional) for ${escapeHtml(item.itemName)}" ${item.remaining > 0 ? "" : "disabled"}></td>
+                      </tr>
+                    `;
+                  }).join("") || '<tr><td colspan="6">No items recorded.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+            <div class="receive-footer">
+              <div class="receive-message" data-receive-message></div>
+              <button class="modal-button" type="button" data-cancel-receive>CANCEL</button>
+              <button class="modal-button primary" type="button" data-submit-receive ${hasReceivableItems ? "" : "disabled"}>RECEIVE</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener("click", function (event) {
+          if (event.target === overlay) closeReceiveModal();
+        });
+        overlay.querySelector("[data-cancel-receive]").addEventListener("click", closeReceiveModal);
+        overlay.querySelectorAll("[data-receive-input]").forEach(function (input) {
+          input.addEventListener("input", function () {
+            const received = Number(input.value);
+            const remaining = Number(input.max);
+            if (input.value && received > remaining) {
+              setReceiveMessage("To receive quantity cannot exceed the remaining quantity of " + remaining + ".");
+            } else {
+              setReceiveMessage("");
+            }
+          });
+        });
+        overlay.querySelector("[data-mark-all]").addEventListener("click", function () {
+          overlay.querySelectorAll("[data-receive-input]").forEach(function (input) {
+            input.value = input.max || "0";
+          });
+          setReceiveMessage("");
+        });
+        overlay.querySelector("[data-submit-receive]").addEventListener("click", function () {
+          submitReceiveItems(overlay, order);
+        });
+        const firstInput = overlay.querySelector("[data-receive-input]");
+        if (firstInput) firstInput.focus();
+      }
+
+      function closeReceiveModal() {
+        const overlay = document.querySelector("[data-receive-overlay]");
+        if (overlay) overlay.remove();
+      }
+
+      async function submitReceiveItems(overlay, order) {
+        const submitButton = overlay.querySelector("[data-submit-receive]");
+        const items = [];
+        for (const input of overlay.querySelectorAll("[data-receive-input]")) {
+          const rawValue = input.value.trim();
+          const received = rawValue ? Number(rawValue) : 0;
+          const max = Number(input.max);
+          if (input.validity.badInput || !Number.isInteger(received) || received < 0) {
+            setReceiveMessage("Enter a whole number of at least 0 for each item.");
+            input.focus();
+            return;
+          }
+          if (received > max) {
+            setReceiveMessage("To receive quantity cannot exceed the remaining quantity of " + max + ".");
+            input.focus();
+            return;
+          }
+          const itemId = Number(input.dataset.itemId);
+          const expiryInput = Array.from(overlay.querySelectorAll("[data-expiry-input]")).find(function (dateInput) {
+            return Number(dateInput.dataset.itemId) === itemId;
+          });
+          if (itemId > 0 && received > 0) items.push({ itemId, received, expirationDate: expiryInput ? expiryInput.value : "" });
+        }
+
+        if (!items.length) {
+          setReceiveMessage("Enter at least one quantity to receive.");
+          return;
+        }
+
+        submitButton.disabled = true;
+        setReceiveMessage("");
+        try {
+          await window.SakamotoApi.receivePurchaseOrder(order.id || orderId, { items });
+          closeReceiveModal();
+          await loadPurchaseOrder();
+        } catch (error) {
+          setReceiveMessage(error.message || "Unable to receive items.");
+          submitButton.disabled = false;
+        }
+      }
+
+      function setReceiveMessage(message) {
+        const messageNode = document.querySelector("[data-receive-message]");
+        if (messageNode) messageNode.textContent = message || "";
+      }
+
+      function renderError(message) {
+        const calculation = page.querySelector("[data-po-calculation]");
+        if (calculation) {
+          calculation.hidden = true;
+          calculation.innerHTML = "";
+        }
+        page.querySelector("[data-details-page]").innerHTML = `
+          <div class="empty-panel">
+            <div>
+              <h2>Unable to load purchase order.</h2>
+              <p>${escapeHtml(message)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function formatPeso(value) {
+        return "PHP " + Number(value || 0).toFixed(2);
+      }
+
+      function renderPurchaseOrderCalculation(order, receivedQuantity) {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const additionalCosts = Array.isArray(order.additionalCosts) ? order.additionalCosts : [];
+        const summary = order.receiptCostSummary || {};
+        const itemCostsTotal = items.reduce(function (sum, item) {
+          return sum + Number(item.amount || 0);
+        }, 0);
+        const additionalCostsTotal = additionalCosts.reduce(function (sum, cost) {
+          return sum + Number(cost.amount || 0);
+        }, 0);
+        const finalItemsTotal = items.reduce(function (sum, item) {
+          return sum + Number(item.finalAmount || 0);
+        }, 0);
+        const missingItemsCost = Number(summary.missingReportedCost || 0);
+        const recordedMissingCost = items.reduce(function (sum, item) {
+          return sum + Number(item.missingAmount || 0);
+        }, 0);
+        const missingDraftCost = Math.max(0, Math.round((missingItemsCost - recordedMissingCost) * 100) / 100);
+        const damagedItemsCost = Number(summary.damagedItemsCost || 0);
+        const expiredItemsCost = Number(summary.expiredItemsCost || 0);
+        const exceptionItemsCost = Number(summary.totalExceptionItemsCost || 0);
+        const finalOrderCost = Number(summary.finalOrderCost || 0);
+        const totalOrderValue = Number(summary.totalOrderValue || 0);
+        const refundOrCredit = Math.round((finalOrderCost - totalOrderValue) * 100) / 100;
+        const formatQuantity = function (value) {
+          return Number(value || 0).toLocaleString("en-PH", { maximumFractionDigits: 3 });
+        };
+        const initialItemLines = items.map(function (item) {
+          return "<li>" + escapeHtml(item.itemName) + ": " + formatQuantity(item.quantity) + " × " +
+            formatSummaryPeso(item.purchaseCost) + " = " + formatSummaryPeso(item.amount) + "</li>";
+        }).join("");
+        const initialAdditionalCostLines = additionalCosts.map(function (cost) {
+          return "<li>" + escapeHtml(cost.label) + ": " + formatSummaryPeso(cost.amount) + "</li>";
+        }).join("");
+        const finalItemLines = items.map(function (item) {
+          const itemReceivedQuantity = Number(item.receivedQuantity || 0);
+          const receivedCost = item.actualReceivedAmount === null || item.actualReceivedAmount === undefined
+            ? itemReceivedQuantity * Number(item.purchaseCost || 0)
+            : Number(item.actualReceivedAmount || 0);
+          const receivedCostDescription = item.actualReceivedAmount === null || item.actualReceivedAmount === undefined
+            ? formatQuantity(itemReceivedQuantity) + " received × PO unit cost " + formatSummaryPeso(item.purchaseCost) +
+              " = " + formatSummaryPeso(receivedCost)
+            : "actual received cost " + formatSummaryPeso(receivedCost);
+          const missingCost = Number(item.missingAmount || 0);
+          return "<li>" + escapeHtml(item.itemName) + ": " + receivedCostDescription +
+            " + recorded missing cost " + formatSummaryPeso(missingCost) +
+            "; final item amount " + formatSummaryPeso(item.finalAmount) + "</li>";
+        }).join("");
+        return "<h3>How the totals are calculated</h3><ul>" +
+          "<li><strong>Initial Order Cost:</strong> Item costs " + formatSummaryPeso(itemCostsTotal) +
+          " + additional costs " + formatSummaryPeso(additionalCostsTotal) + " = " +
+          formatSummaryPeso(order.totalAmount) + "." +
+          "<ul>" + (initialItemLines || "<li>No items recorded; item cost is " + formatSummaryPeso(0) + ".</li>") +
+          (initialAdditionalCostLines || "<li>No additional costs recorded; additional costs are " + formatSummaryPeso(0) + ".</li>") +
+          "</ul></li>" +
+          "<li><strong>Final Order Cost:</strong> Final item amounts " + formatSummaryPeso(finalItemsTotal) +
+          " + additional costs " + formatSummaryPeso(additionalCostsTotal) + " = " +
+          formatSummaryPeso(finalOrderCost) + "." +
+          "<ul>" + (finalItemLines || "<li>No items recorded; final item amounts are " + formatSummaryPeso(0) + ".</li>") +
+          "</ul></li>" +
+          "<li><strong>Salable Items Value:</strong> " + formatSummaryPeso(summary.sellableItemsCost) +
+          " from salable quantities × actual unit costs, falling back to PO unit cost when needed.</li>" +
+          "<li><strong>Missing Items Value:</strong> Recorded missing costs " +
+          formatSummaryPeso(recordedMissingCost) + " + saved draft missing costs " +
+          formatSummaryPeso(missingDraftCost) + " = " + formatSummaryPeso(missingItemsCost) + ".</li>" +
+          "<li><strong>Damaged Items Value:</strong> Recorded and saved draft damaged costs = " +
+          formatSummaryPeso(damagedItemsCost) + ".</li>" +
+          "<li><strong>Expired Items Value:</strong> Recorded and saved draft expired costs = " +
+          formatSummaryPeso(expiredItemsCost) + ".</li>" +
+          "<li><strong>Total Exception Items Value:</strong> " + formatSummaryPeso(missingItemsCost) + " missing + " +
+          formatSummaryPeso(damagedItemsCost) + " damaged + " + formatSummaryPeso(expiredItemsCost) +
+          " expired = " + formatSummaryPeso(exceptionItemsCost) + ".</li>" +
+          "<li><strong>Total Physical Items Received:</strong> " + formatQuantity(receivedQuantity) +
+          " units, including damaged and expired items.</li>" +
+          "<li><strong>Total Order Value:</strong> " + formatSummaryPeso(finalOrderCost) +
+          " final order cost − " + formatSummaryPeso(refundOrCredit) + " completed supplier refunds or credits = " +
+          formatSummaryPeso(totalOrderValue) + ".</li></ul>" +
+          (Number(receivedQuantity) > 0
+            ? ""
+            : "<p>There are no received items to include in the salable value calculation yet.</p>");
+      }
+
+      function formatSummaryPeso(value) {
+        return "₱ " + Number(value || 0).toLocaleString("en-PH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatResolutionPeso(value) {
+        return "₱" + Number(value || 0).toLocaleString("en-PH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatSupplierResolution(resolution) {
+        if (!resolution) return "";
+        const statuses = [];
+        const refundedItems = resolution.refundedItems || [];
+        if (Number(resolution.refundedAmount) > 0 && refundedItems.length) {
+          statuses.push(formatSupplierResolutionTrigger(
+            "Refunded: " + formatResolutionPeso(resolution.refundedAmount),
+            formatSupplierResolutionPopover("Refunded", refundedItems, true)
+          ));
+        }
+        Object.entries(resolution.replacementQuantitiesByUnit || {}).forEach(function (entry) {
+          const quantity = Number(entry[1]);
+          const replacementItems = (resolution.replacementItems || []).filter(function (item) {
+            return item.unit === entry[0] && Number(item.quantity) > 0;
+          });
+          if (quantity <= 0 || !replacementItems.length) return;
+          const formattedQuantity = quantity.toLocaleString("en-PH", { maximumFractionDigits: 3 });
+          statuses.push(formatSupplierResolutionTrigger(
+            "Replaced: " + formattedQuantity + " " + entry[0],
+            formatSupplierResolutionPopover("Replaced", replacementItems, false)
+          ));
+        });
+        return statuses.length
+          ? ' <span class="po-cost-summary-resolution">' + statuses.join(" ") + "</span>"
+          : "";
+      }
+
+      function formatSupplierResolutionTrigger(label, popoverContent) {
+        return '<span class="po-cost-summary-resolution-wrap">' +
+          '<button class="po-cost-summary-resolution-trigger" type="button" data-resolution-toggle aria-expanded="false">[' +
+          escapeHtml(label) + "]</button>" + popoverContent + "</span>";
+      }
+
+      function formatSupplierResolutionPopover(label, items, includeRefundAmount) {
+        const content = items.map(function (item) {
+          const quantity = Number(item.quantity).toLocaleString("en-PH", { maximumFractionDigits: 3 });
+          const unit = item.unit ? " " + escapeHtml(item.unit) : "";
+          const amount = includeRefundAmount ? " — " + formatResolutionPeso(item.amount) : "";
+          const status = includeRefundAmount ? "Refunded: " : "Replaced: ";
+          return '<div class="po-cost-summary-resolution-item">' + status + escapeHtml(item.itemName) +
+            " — " + quantity + unit + amount + "</div>";
+        }).join("");
+        return '<div class="po-cost-summary-resolution-popover" role="dialog" aria-label="' +
+          escapeHtml(label + " item details") + '" hidden>' + content + "</div>";
+      }
+
+      function handleSupplierResolutionClick(event) {
+        const trigger = event.target.closest("[data-resolution-toggle]");
+        if (trigger && page.contains(trigger)) {
+          const popover = trigger.parentElement.querySelector(".po-cost-summary-resolution-popover");
+          const shouldOpen = Boolean(popover && popover.hidden);
+          closeSupplierResolutionPopovers();
+          if (!shouldOpen) return;
+          popover.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+          const triggerRect = trigger.getBoundingClientRect();
+          const popoverRect = popover.getBoundingClientRect();
+          const left = Math.max(12, Math.min(triggerRect.left, window.innerWidth - popoverRect.width - 12));
+          const belowTop = triggerRect.bottom + 6;
+          const top = belowTop + popoverRect.height <= window.innerHeight - 12
+            ? belowTop
+            : Math.max(12, triggerRect.top - popoverRect.height - 6);
+          popover.style.left = left + "px";
+          popover.style.top = top + "px";
+          event.stopPropagation();
+          return;
+        }
+        if (!event.target.closest(".po-cost-summary-resolution-popover")) {
+          closeSupplierResolutionPopovers();
+        }
+      }
+
+      function closeSupplierResolutionPopovers() {
+        page.querySelectorAll(".po-cost-summary-resolution-popover:not([hidden])").forEach(function (popover) {
+          popover.hidden = true;
+          const trigger = popover.parentElement.querySelector("[data-resolution-toggle]");
+          if (trigger) trigger.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function formatReplacementItems(replacement) {
+        const quantities = Object.entries(replacement.quantitiesByUnit || {}).map(function (entry) {
+          return Number(entry[1]).toLocaleString("en-PH", { maximumFractionDigits: 3 }) + " " + entry[0];
+        }).join(", ");
+        return escapeHtml(quantities) + " · " + formatPeso(replacement.value);
+      }
+
+      function formatSignedPeso(value) {
+        const amount = Number(value || 0);
+        if (amount > 0) return "+PHP " + amount.toFixed(2);
+        if (amount < 0) return "-PHP " + Math.abs(amount).toFixed(2);
+        return formatPeso(0);
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "-";
+        return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      }
+
+      function purchaseOrderStatusInfo(order) {
+        const totals = (order.items || []).reduce(function (summary, item) {
+          summary.total += Number(item.quantity || 0);
+          summary.received += Number(item.receivedQuantity || 0);
+          return summary;
+        }, { total: 0, received: 0 });
+        if (order.status === "cancelled") {
+          return { label: "Cancelled", received: totals.received, total: totals.total };
+        }
+        if (order.status === "completed_refunded") {
+          return { label: "Completed (Refunded)", received: totals.received, total: totals.total };
+        }
+        if (order.status === "completed_missing") {
+          return { label: "Completed (Missing Reported)", received: totals.received, total: totals.total };
+        }
+        if (order.status === "completed_resolved") {
+          return { label: "Completed (Resolved)", received: totals.received, total: totals.total };
+        }
+        if (totals.total > 0 && totals.received >= totals.total) {
+          return { label: "Received", received: totals.received, total: totals.total };
+        }
+        if (totals.received > 0) {
+          return { label: "Partially Received", received: totals.received, total: totals.total };
+        }
+        return { label: "Pending", received: totals.received, total: totals.total };
+      }
+
+      function creatorProfile(order) {
+        return {
+          name: String(order.createdBy?.name || order.createdByName || order.creator?.name || "").trim() || "Unknown",
+          role: String(order.createdBy?.role || order.createdByRole || order.creator?.role || "").trim(),
+          email: String(order.createdBy?.email || order.createdByEmail || order.creator?.email || "").trim(),
+          branchName: String(order.createdBy?.branchName || order.createdByBranchName || order.creator?.branchName || order.storeName || "").trim()
+        };
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+    });
+  </script>
+</body>
+</html>

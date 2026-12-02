@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "knowledge_base": "sakamoto-owner-rag",
+  "generated_for": "Owner RAG Phase 4",
+  "total_unique_owner_source_pages": 69,
+  "total_documentation_files": 66,
+  "registered_documents": 62,
+  "fully_verified_documents": 59,
+  "partially_verified_documents": 0,
+  "unverified_documents": 3,
+  "coverage_percentage": 89.86,
+  "coverage_calculation": "62 registered canonical documentation entries divided by 69 total physical Owner HTML source files (62 / 69 = 89.86%). Redirects, legacy aliases, moved Purchasing files, and zero-byte or shared module files reduce the canonical registered denominator.",
+  "missing_pages": [
+    {
+      "source_html": "views/owner/purchasing/create-manual-purchase-list.html",
+      "page_name": "Create Manual Purchase List",
+      "reason": "Source file is zero-byte and is not a usable canonical page."
+    }
+  ],
+  "duplicate_documents": [],
+  "redirect_and_legacy_aliases": [
+    {
+      "source_html": "views/owner/customers/loyalty-history.html",
+      "canonical_or_destination": "views/owner/customers/customer.html",
+      "disposition": "Redirect alias; documentation retained but not independently registered."
+    },
+    {
+      "source_html": "views/owner/customers/point-adjustment.html",
+      "canonical_or_destination": "views/owner/customers/customer.html",
+      "disposition": "Redirect alias; documentation retained but not independently registered."
+    },
+    {
+      "source_html": "views/owner/product/item-redeem-selection.html",
+      "canonical_or_destination": "views/owner/product/redeemable-items.html",
+      "disposition": "Redirect alias; documentation retained but not independently registered."
+    },
+    {
+      "source_html": "views/owner/inventory/request-transfer-items.html",
+      "canonical_or_destination": "views/owner/inventory/request-transfer-items-v3.html",
+      "disposition": "Legacy redirect alias; canonical v3 workflow registered."
+    },
+    {
+      "source_html": "views/owner/inventory/request-transfer-items-v2.html",
+      "canonical_or_destination": "views/owner/inventory/request-transfer-items-v3.html",
+      "disposition": "Legacy redirect alias; canonical v3 workflow registered."
+    },
+    {
+      "source_html": "views/owner/inventory/manual-purchases.html",
+      "canonical_or_destination": "views/owner/purchasing/manual-purchases.html",
+      "disposition": "Redirect moved to Purchasing module."
+    },
+    {
+      "source_html": "views/owner/inventory/manual-purchase-history.html",
+      "canonical_or_destination": "views/owner/purchasing/manual-purchase-history.html",
+      "disposition": "Redirect moved to Purchasing module."
+    },
+    {
+      "source_html": "views/owner/inventory/returns-and-claims.html",
+      "canonical_or_destination": "views/owner/purchasing/returns-and-claims.html",
+      "disposition": "Redirect moved to Purchasing module."
+    }
+  ],
+  "pages_requiring_further_review": [
+    {
+      "page_name": "Add Categories",
+      "source_html": "views/owner/product/add-items/add-categories.html",
+      "reason": "Unverified miswired source renders a redeemable-item interface instead of category management."
+    },
+    {
+      "page_name": "Add Discount",
+      "source_html": "views/owner/product/add-items/add-discount.html",
+      "reason": "Unverified standalone form has no confirmed save API handler."
+    },
+    {
+      "page_name": "Add Promo",
+      "source_html": "views/owner/product/add-items/add-promo.html",
+      "reason": "No confirmed promo persistence or checkout application route."
+    }
+  ],
+  "verification_summary": {
+    "fully_verified": 59,
+    "partially_verified": 0,
+    "unverified": 3
+  },
+  "notes": [
+    "Four Markdown alias or non-canonical audit documents are retained in RAG/owner but are not registered as independent central-index knowledge documents.",
+    "The 62 registered documents correspond to canonical unique Owner source/workflow pages. Activity Logs and Login History are registered Owner pages.",
+    "The generated chunk cache is rebuilt from registered Markdown when the Owner RAG service starts and detects an index or content change."
+  ]
+}

@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .suppliers-page {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    [data-supplier-content] {
+      display: grid;
+      gap: 16px;
+    }
+
+    .page-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .supplier-controls,
+    .filter-row,
+    .supplier-filter-toolbar,
+    .supplier-filter-group,
+    .history-filters,
+    .filter-group,
+    .date-range,
+    .po-filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .supplier-controls,
+    .supplier-filter-toolbar,
+    .history-filters {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .filter-group {
+      min-width: 0;
+    }
+
+    .po-filters {
+      justify-content: flex-start;
+      min-width: 0;
+    }
+
+    .supplier-filter-group {
+      flex: 1 1 760px;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .primary-button,
+    .danger-button,
+    .secondary-button,
+    .filter-control {
+      min-height: 38px;
+      height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 12px;
+    }
+
+    .primary-button,
+    .danger-button,
+    .secondary-button {
+      min-height: 40px;
+      height: 40px;
+      border-color: #20242a;
+      font-weight: 900;
+      padding: 0 14px;
+    }
+
+    .primary-button {
+      background: #20242a;
+      color: #ffffff;
+    }
+
+    .secondary-button {
+      background: #ffffff;
+      color: #20242a;
+    }
+
+    .danger-button {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    .filter-control {
+      flex: 0 1 auto;
+      width: auto;
+      min-width: 150px;
+      max-width: min(360px, 100%);
+      padding: 0 10px;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .filter-control select {
+      width: auto;
+      min-width: 0;
+      max-width: 300px;
+      height: 36px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .filter-control svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      color: #667085;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .date-picker { position: relative; }
+
+    .date-range-button {
+      min-height: 38px;
+      height: 38px;
+      min-width: 240px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 12px;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .date-range-button svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      color: #667085;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .date-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(420px, calc(100vw - 48px));
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.14);
+      display: none;
+      gap: 14px;
+      padding: 16px;
+      z-index: 14001;
+      max-height: min(360px, calc(100vh - 150px));
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .date-picker.open .date-popover { display: grid; }
+    .date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .input-field { display: grid; gap: 7px; }
+    .input-field label { color: #5f6874; font-size: 0.78rem; font-weight: 800; }
+    .input-field input { width: 100%; min-height: 38px; border: 1px solid #d8dde3; border-radius: 6px; color: #111827; font: inherit; padding: 0 10px; }
+    .date-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .date-actions button { min-height: 36px; border: 1px solid #d8dde3; border-radius: 6px; background: #ffffff; color: #20242a; cursor: pointer; font: inherit; font-size: 0.86rem; font-weight: 800; padding: 0 12px; }
+    .date-actions .apply-date { background: #20242a; border-color: #20242a; color: #ffffff; }
+
+    .empty-panel {
+      min-height: 420px;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .empty-content {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      max-width: 460px;
+    }
+
+    .empty-content h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.18rem;
+      font-weight: 900;
+    }
+
+    .empty-content p {
+      margin: 0;
+      color: #687280;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .supplier-form-panel,
+    .table-panel {
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 2px;
+      box-shadow: none;
+      min-width: 0;
+    }
+
+    .supplier-form-panel {
+      padding: 22px;
+    }
+
+    .supplier-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #20242a;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #cfd5dd;
+      border-radius: 6px;
+      color: #111827;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+    }
+
+    .field textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #20242a;
+      outline: 2px solid rgba(32, 36, 42, 0.12);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .supplier-notice-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 24, 39, 0.42);
+      padding: 24px;
+    }
+
+    .supplier-notice-overlay.open {
+      display: flex;
+    }
+
+    .supplier-form-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 14900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 24, 39, 0.42);
+      padding: 24px;
+    }
+
+    .supplier-form-overlay.open {
+      display: flex;
+    }
+
+    .supplier-form-dialog {
+      width: min(760px, calc(100vw - 48px));
+      max-height: min(860px, calc(100vh - 48px));
+      overflow: auto;
+      background: #ffffff;
+      border: 1px solid #d9dde3;
+      border-radius: 6px;
+      box-shadow: 0 22px 54px rgba(17, 24, 39, 0.24);
+    }
+
+    .supplier-form-header {
+      min-height: 56px;
+      border-bottom: 1px solid #e2e5e9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+    }
+
+    .supplier-form-header h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .supplier-form-close {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: #667085;
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .supplier-form-dialog .supplier-form-panel {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 18px;
+    }
+
+    .supplier-notice-modal {
+      width: min(420px, calc(100vw - 48px));
+      background: #ffffff;
+      border: 1px solid #d9dde3;
+      border-radius: 6px;
+      box-shadow: 0 22px 54px rgba(17, 24, 39, 0.24);
+      overflow: hidden;
+    }
+
+    .supplier-notice-header {
+      min-height: 56px;
+      border-bottom: 1px solid #e2e5e9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+    }
+
+    .supplier-notice-header h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .supplier-notice-close {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: #667085;
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .supplier-notice-body {
+      display: grid;
+      gap: 18px;
+      padding: 20px 18px 18px;
+    }
+
+    .supplier-notice-body p {
+      margin: 0;
+      color: #20242a;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .supplier-notice-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .table-panel {
+      overflow: hidden;
+    }
+
+    .table-actions {
+      min-height: 58px;
+      border-bottom: 1px solid #dde1e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      flex-wrap: wrap;
+    }
+    .manager-page.manager-page.manager-page.report-header-tint-page .suppliers-page .table-actions { background-color: #ffffff !important; }
+
+    .table-actions h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .table-action-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .search-field {
+      min-height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 9px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .search-field input {
+      width: 220px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .search-field svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      color: #667085;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .delete-selected-button[hidden] {
+      display: none;
+    }
+
+    .supplier-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 940px;
+    }
+
+    .supplier-table th,
+    .supplier-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 18px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .supplier-table th {
+      background: #FFF1F3;
+      color: #20242a;
+      font-size: 0.82rem;
+      font-weight: 900;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .manager-page.manager-page.manager-page.manager-page .suppliers-page .supplier-table thead th { background-color: #fff1f2 !important; color: #be123c !important; }
+
+    .supplier-table td {
+      color: #111827;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: #ffffff;
+    }
+
+    .supplier-table th:nth-child(n+3),
+    .supplier-table td:nth-child(n+3) {
+      text-align: center;
+    }
+
+    .supplier-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .supplier-table tbody tr.is-selected td {
+      background: #f3f3f3;
+    }
+
+    .selection-cell {
+      width: 48px;
+      text-align: center;
+    }
+
+    .supplier-select,
+    .select-all-suppliers {
+      width: 18px;
+      height: 18px;
+      accent-color: #20242a;
+      cursor: pointer;
+    }
+
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 560px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      display: block;
+    }
+
+    .manager-page .suppliers-page .supplier-controls,
+    .manager-page .suppliers-page .filter-row,
+    .manager-page .suppliers-page .supplier-filter-toolbar,
+    .manager-page .suppliers-page .supplier-filter-group,
+    .manager-page .suppliers-page .history-filters,
+    .manager-page .suppliers-page .filter-group,
+    .manager-page .suppliers-page .date-range,
+    .manager-page .suppliers-page .date-picker {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .manager-page .suppliers-page .table-panel,
+    .manager-page .suppliers-page .table-scroll {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .manager-page .suppliers-page .filter-control.system-select-control {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .manager-page .suppliers-page .filter-control.system-select-control.system-select-open,
+    .manager-page .suppliers-page .date-picker.open {
+      z-index: 14000 !important;
+    }
+
+    .manager-page .suppliers-page .date-range:has(.date-picker.open) {
+      z-index: 15000 !important;
+    }
+
+    .manager-page .suppliers-page .date-range:has(.date-picker.open) .date-picker.open {
+      z-index: 15001 !important;
+    }
+
+    .manager-page .suppliers-page .date-range:has(.date-picker.open) .date-popover {
+      z-index: 15002 !important;
+    }
+
+    .manager-page .suppliers-page .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .owner-page .suppliers-page,
+    .manager-page .suppliers-page {
+      gap: 18px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host,
+    .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex-wrap: nowrap !important;
+      gap: 12px !important;
+      width: 100% !important;
+      padding-top: 8px !important;
+      overflow: visible !important;
+    }
+
+    .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host > .filter-group,
+    .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host > .filter-group {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex-wrap: wrap !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      width: auto !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host .date-range,
+    .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host .date-picker,
+    .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host .filter-control,
+    .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host .date-range,
+    .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host .date-picker,
+    .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host .filter-control {
+      flex: 0 0 auto !important;
+    }
+
+    .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host > .owner-user-card,
+    .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host > .manager-user-card {
+      flex: 0 0 auto !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      margin-bottom: 0 !important;
+      align-self: center !important;
+    }
+
+    .owner-page .suppliers-page .table-actions,
+    .manager-page .suppliers-page .table-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      min-height: 60px !important;
+      padding: 0 18px !important;
+    }
+
+    .owner-page .suppliers-page .table-action-right,
+    .manager-page .suppliers-page .table-action-right {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      flex-wrap: nowrap !important;
+      gap: 10px !important;
+      margin-left: auto !important;
+    }
+
+    @media (min-width: 721px) and (max-width: 1366px) {
+      .owner-page .suppliers-page .add-supplier-button,
+      .manager-page .suppliers-page .add-supplier-button,
+      .owner-page .suppliers-page .add-supplier-empty-button,
+      .manager-page .suppliers-page .add-supplier-empty-button {
+        flex: 0 0 auto !important;
+        font-size: 0.78rem !important;
+        font-weight: 400 !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        min-width: max-content !important;
+        padding: 0 10px !important;
+        width: auto !important;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .supplier-form-overlay {
+        --supplier-form-mobile-offset: env(safe-area-inset-top, 0px);
+        --supplier-form-mobile-gap: 12px;
+        align-items: flex-start;
+        box-sizing: border-box;
+        inset: 0;
+        justify-content: center;
+        overflow-y: auto;
+        padding: calc(var(--supplier-form-mobile-offset) + var(--supplier-form-mobile-gap)) 12px max(1rem, env(safe-area-inset-bottom, 0px));
+        z-index: 19010;
+      }
+
+      .supplier-form-dialog {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        width: min(100%, 52rem);
+        max-height: calc(100dvh - var(--supplier-form-mobile-offset) - var(--supplier-form-mobile-gap) - max(1rem, env(safe-area-inset-bottom, 0px)));
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      body.supplier-form-modal-open .sakamoto-floating-ai-chatbot {
+        display: none !important;
+      }
+
+      .supplier-form-header {
+        flex: 0 0 auto;
+      }
+
+      .supplier-form-dialog .supplier-form-panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .supplier-form-panel {
+        padding: 18px;
+      }
+
+      .page-toolbar {
+        align-items: stretch;
+      }
+
+      .page-toolbar .primary-button {
+        width: 100%;
+      }
+
+      .supplier-controls,
+      .filter-row,
+      .supplier-filter-toolbar,
+      .supplier-filter-group,
+      .history-filters,
+      .filter-group,
+      .table-actions,
+      .table-action-right,
+      .form-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .manager-page .suppliers-page [data-supplier-content],
+      .manager-page .suppliers-page .supplier-controls,
+      .manager-page .suppliers-page .filter-row,
+      .manager-page .suppliers-page .supplier-filter-toolbar,
+      .manager-page .suppliers-page .supplier-filter-group,
+      .manager-page .suppliers-page .history-filters,
+      .manager-page .suppliers-page .filter-group,
+      .manager-page .suppliers-page .table-actions,
+      .manager-page .suppliers-page .table-action-right {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+      }
+
+      .filter-control,
+      .filter-control select,
+      .system-select-native,
+      .system-select-button,
+      .date-range,
+      .date-picker,
+      .date-range-button,
+      .search-field,
+      .search-field input,
+      .primary-button,
+      .secondary-button,
+      .danger-button {
+        width: 100% !important;
+        max-width: none;
+      }
+
+      .manager-page .suppliers-page .search-field {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+      }
+
+      .manager-page .suppliers-page .search-field input {
+        flex: 1 1 auto !important;
+        height: 36px !important;
+        min-height: 0 !important;
+        max-height: 36px !important;
+      }
+
+      .manager-page .suppliers-page .filter-control,
+      .manager-page .suppliers-page .filter-control.system-select-control,
+      .manager-page .suppliers-page .filter-control select,
+      .manager-page .suppliers-page .system-select-native,
+      .manager-page .suppliers-page .system-select-button {
+        box-sizing: border-box !important;
+        height: 38px !important;
+        max-width: none !important;
+        min-height: 38px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .manager-page .suppliers-page .filter-control,
+      .manager-page .suppliers-page .filter-control.system-select-control {
+        flex: 0 0 auto !important;
+      }
+
+      .manager-page .suppliers-page .system-select-button {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        justify-content: flex-start !important;
+        overflow: visible !important;
+        padding-right: 28px !important;
+        text-overflow: clip !important;
+        white-space: nowrap !important;
+      }
+
+      .manager-page .suppliers-page .system-select-menu {
+        box-sizing: border-box !important;
+        left: 0 !important;
+        right: auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right .search-field {
+        order: 1 !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right .add-supplier-button {
+        order: 2 !important;
+        font-weight: 400 !important;
+      }
+
+      .manager-page .suppliers-page .add-supplier-empty-button {
+        font-weight: 400 !important;
+      }
+
+      .manager-page .suppliers-page .table-scroll {
+        display: block !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+
+      .manager-page .suppliers-page .supplier-table.keep-table {
+        border-collapse: collapse !important;
+        display: table !important;
+        min-width: 940px !important;
+        width: 100% !important;
+      }
+
+      .manager-page .suppliers-page .supplier-table.keep-table thead {
+        display: table-header-group !important;
+      }
+
+      .manager-page .suppliers-page .supplier-table.keep-table tbody {
+        display: table-row-group !important;
+      }
+
+      .manager-page .suppliers-page .supplier-table.keep-table tr {
+        display: table-row !important;
+        width: auto !important;
+      }
+
+      .manager-page .suppliers-page .supplier-table.keep-table th,
+      .manager-page .suppliers-page .supplier-table.keep-table td {
+        display: table-cell !important;
+        white-space: nowrap !important;
+        width: auto !important;
+      }
+
+      .manager-page .suppliers-page .supplier-table.keep-table td::before {
+        content: none !important;
+        display: none !important;
+      }
+
+      .date-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host,
+      .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host,
+      .owner-page .suppliers-page .table-actions,
+      .manager-page .suppliers-page .table-actions,
+      .owner-page .suppliers-page .table-action-right,
+      .manager-page .suppliers-page .table-action-right {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+      }
+
+      .owner-page .suppliers-page .po-filters-bar.owner-profile-toolbar-host > .owner-user-card,
+      .manager-page .suppliers-page .po-filters-bar.manager-profile-toolbar-host > .manager-user-card {
+        align-self: flex-end !important;
+        margin-left: 0 !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .manager-page .suppliers-page .table-actions {
+        gap: 12px !important;
+        padding: 10px 12px 14px !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right {
+        gap: 10px !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right .search-field {
+        order: 1 !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right .add-supplier-button {
+        align-items: center !important;
+        display: inline-flex !important;
+        gap: 8px !important;
+        justify-content: center !important;
+        order: 2 !important;
+        text-align: center !important;
+        width: 100% !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right .add-supplier-button::before {
+        content: none !important;
+        display: none !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right .add-supplier-button svg {
+        color: currentColor !important;
+        display: block !important;
+        flex: 0 0 18px !important;
+        height: 18px !important;
+        width: 18px !important;
+      }
+
+      .manager-page .suppliers-page .table-action-right .danger-button {
+        order: 3 !important;
+      }
+
+      .manager-page .suppliers-page .table-scroll {
+        margin-top: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script src="../../../assets/js/api.js?v=manager-rag-chat-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page, .manager-page");
+      if (!page) return;
+
+      page.dataset.databaseConnected = "suppliers";
+      let suppliers = [];
+      let stores = [];
+      let selectedSuppliers = new Set();
+      let supplierCurrentPage = 1;
+      let supplierRowsPerPage = 10;
+      let supplierPageIds = [];
+      const filters = {
+        search: "",
+        storeId: "",
+        status: ""
+      };
+
+      function renderSuppliersShell() {
+        selectedSuppliers = new Set();
+        page.innerHTML = `
+          <section class="suppliers-page" aria-label="Suppliers">
+            <div class="page-toolbar">
+              <div class="page-title"><h1>Suppliers</h1></div>
+            </div>
+            <div data-supplier-content></div>
+          </section>
+        `;
+      }
+
+      function renderPage() {
+        renderSuppliersShell();
+        loadSuppliers();
+      }
+
+      async function loadSuppliers() {
+        const content = page.querySelector("[data-supplier-content]");
+        if (content) {
+          content.innerHTML = `
+            <section class="empty-panel" aria-label="Loading suppliers">
+              <div class="empty-content">
+                <h2>Loading suppliers...</h2>
+                <p>Please wait while the supplier records are loaded from the database.</p>
+              </div>
+            </section>
+          `;
+        }
+
+        try {
+          const results = await Promise.all([
+            window.SakamotoApi.getSuppliers(),
+            window.SakamotoApi.getStores ? window.SakamotoApi.getStores().catch(function () { return { stores: [] }; }) : Promise.resolve({ stores: [] })
+          ]);
+          suppliers = results[0].suppliers || [];
+          stores = results[1].stores || [];
+          renderSupplierContent();
+        } catch (error) {
+          renderSupplierError(error.message);
+        }
+      }
+
+      function renderSupplierError(message) {
+        const content = page.querySelector("[data-supplier-content]");
+        if (!content) return;
+
+        content.innerHTML = `
+          <section class="empty-panel" aria-label="Supplier loading error">
+            <div class="empty-content">
+              <h2>Unable to load suppliers.</h2>
+              <p>${escapeHtml(message)}</p>
+              <button class="secondary-button retry-button" type="button">Try Again</button>
+            </div>
+          </section>
+        `;
+        content.querySelector(".retry-button").addEventListener("click", loadSuppliers);
+      }
+
+      function renderSupplierContent(keepSearchFocus) {
+        const content = page.querySelector("[data-supplier-content]");
+        if (!content) return;
+        const filteredSuppliers = applyFiltersAndSort();
+        const visibleIdSet = new Set(filteredSuppliers.map(function (supplier) { return Number(supplier.id); }));
+        const hasVisibleSuppliers = filteredSuppliers.length > 0;
+        const totalPages = Math.max(1, Math.ceil(filteredSuppliers.length / supplierRowsPerPage));
+        supplierCurrentPage = Math.min(Math.max(1, supplierCurrentPage), totalPages);
+        const pageStart = (supplierCurrentPage - 1) * supplierRowsPerPage;
+        const visibleSuppliers = filteredSuppliers.slice(pageStart, pageStart + supplierRowsPerPage);
+        supplierPageIds = visibleSuppliers.map(function (supplier) { return Number(supplier.id); });
+        selectedSuppliers = new Set(Array.from(selectedSuppliers).filter(function (id) {
+          return visibleIdSet.has(Number(id));
+        }));
+
+        if (!suppliers.length) {
+          content.innerHTML = `
+            <section class="empty-panel" aria-label="No suppliers">
+              <div class="empty-content">
+                <h2>No suppliers yet.</h2>
+                <p>Add suppliers to create purchase orders and get quick access to contacts.</p>
+                <button class="primary-button add-supplier-empty-button" type="button">Add Supplier</button>
+              </div>
+            </section>
+          `;
+
+          content.querySelector(".add-supplier-empty-button").addEventListener("click", renderForm);
+          return;
+        }
+
+        content.innerHTML = `
+          <section class="table-panel" aria-label="Supplier list">
+            <div class="table-actions">
+              <div class="supplier-title-group">
+                <h2>Suppliers</h2>
+                <div class="table-count">${filteredSuppliers.length} supplier${filteredSuppliers.length === 1 ? "" : "s"}</div>
+              </div>
+              <div class="table-action-right">
+                <button class="primary-button add-supplier-button" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+                  Add Supplier
+                </button>
+                <label class="search-field" for="supplier-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="supplier-search" type="search" placeholder="Search Supplier" value="${escapeHtml(filters.search)}" autocomplete="off">
+                </label>
+                <button class="danger-button delete-selected-button" type="button" hidden>Delete</button>
+              </div>
+            </div>
+            <div class="table-scroll keep-table-wrap">
+              <table class="supplier-table keep-table">
+                <thead>
+                  <tr>
+                    <th class="selection-cell" scope="col">
+                      <input class="select-all-suppliers" type="checkbox" aria-label="Select all suppliers" ${visibleSuppliers.length ? "" : "disabled"}>
+                    </th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Contact</th>
+                    <th scope="col">Phone Number</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${visibleSuppliers.length ? visibleSuppliers.map(function (supplier) {
+                    const checked = selectedSuppliers.has(Number(supplier.id));
+                    return `
+                      <tr class="${checked ? "is-selected" : ""}">
+                        <td class="selection-cell">
+                          <input class="supplier-select" type="checkbox" data-id="${supplier.id}" aria-label="Select ${escapeHtml(supplier.name || "supplier")}" ${checked ? "checked" : ""}>
+                        </td>
+                        <td>${escapeHtml(supplier.name)}</td>
+                        <td>${escapeHtml(supplier.contactPerson)}</td>
+                        <td>${escapeHtml(supplier.phoneNumber)}</td>
+                        <td>${escapeHtml(supplier.email)}</td>
+                        <td><button class="text-button edit-supplier-button" type="button" data-edit-supplier="${supplier.id}">Edit</button></td>
+                      </tr>
+                    `;
+                  }).join("") : '<tr class="empty-row"><td colspan="6">No matching suppliers.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" data-pagination="manual">
+              <div class="pager">
+                <button class="previous-page" type="button" aria-label="Previous page" ${!hasVisibleSuppliers || supplierCurrentPage <= 1 ? "disabled" : ""}>Previous</button>
+                <button class="next-page" type="button" aria-label="Next page" ${!hasVisibleSuppliers || supplierCurrentPage >= totalPages ? "disabled" : ""}>Next</button>
+                <span>Page:</span>
+                <input class="small-input page-input" type="text" inputmode="numeric" value="${supplierCurrentPage}" aria-label="Current page">
+                <span data-total-pages>of ${totalPages}</span>
+              </div>
+              <div class="rows-control">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page" ${!hasVisibleSuppliers ? "disabled" : ""}>
+                  ${renderRowsPerPageOptions()}
+                </select>
+              </div>
+            </div>
+          </section>
+        `;
+
+        syncTabletSupplierHeader(content);
+        [0, 100, 400].forEach(function (delay) {
+          window.setTimeout(function () {
+            syncTabletSupplierHeader(content);
+          }, delay);
+        });
+        content.querySelector(".add-supplier-button").addEventListener("click", function () { renderForm(); });
+        content.querySelectorAll("[data-edit-supplier]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const supplier = suppliers.find(function (entry) {
+              return Number(entry.id) === Number(button.dataset.editSupplier);
+            });
+            if (supplier) renderForm(supplier);
+          });
+        });
+        const searchInput = content.querySelector("#supplier-search");
+        searchInput.addEventListener("input", function () {
+          filters.search = searchInput.value;
+          supplierCurrentPage = 1;
+          renderSupplierContent(true);
+        });
+        if (keepSearchFocus) {
+          searchInput.focus();
+          searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+        }
+
+        content.querySelectorAll(".supplier-select").forEach(function (checkbox) {
+          checkbox.addEventListener("change", function () {
+            const id = Number(checkbox.dataset.id);
+            if (checkbox.checked) {
+              selectedSuppliers.add(id);
+              checkbox.closest("tr").classList.add("is-selected");
+            } else {
+              selectedSuppliers.delete(id);
+              checkbox.closest("tr").classList.remove("is-selected");
+            }
+            updateSelectionState(content);
+          });
+        });
+
+        content.querySelector(".select-all-suppliers").addEventListener("change", function (event) {
+          supplierPageIds.forEach(function (id) {
+            selectedSuppliers.delete(id);
+          });
+          content.querySelectorAll(".supplier-select").forEach(function (checkbox) {
+            checkbox.checked = event.currentTarget.checked;
+            checkbox.closest("tr").classList.toggle("is-selected", checkbox.checked);
+            if (checkbox.checked) {
+              selectedSuppliers.add(Number(checkbox.dataset.id));
+            }
+          });
+          updateSelectionState(content);
+        });
+
+        content.querySelector(".delete-selected-button").addEventListener("click", async function () {
+          const selectedCount = selectedSuppliers.size;
+          const message = selectedCount === 1
+            ? "Delete the selected supplier? This action cannot be undone."
+            : "Delete the selected suppliers? This action cannot be undone.";
+
+          if (!window.confirm(message)) return;
+
+          try {
+            await Promise.all(Array.from(selectedSuppliers).map(function (supplierId) {
+              return window.SakamotoApi.deleteSupplier(supplierId);
+            }));
+            selectedSuppliers = new Set();
+            loadSuppliers();
+          } catch (error) {
+            window.alert(error.message);
+          }
+        });
+
+        bindSupplierPagination(content, totalPages);
+        updateSelectionState(content);
+        updateFluidSelectWidths(content);
+      }
+
+      function syncTabletSupplierHeader(content) {
+        if (!window.matchMedia("(min-width: 761px) and (max-width: 960px)").matches) return;
+        const header = content.querySelector(".table-actions");
+        const titleGroup = content.querySelector(".supplier-title-group");
+        const title = titleGroup && titleGroup.querySelector("h2");
+        const actions = content.querySelector(".table-action-right");
+        const addButton = content.querySelector(".add-supplier-button");
+        const search = content.querySelector(".search-field");
+        if (!header || !titleGroup || !actions || !addButton || !search) return;
+
+        header.style.setProperty("display", "flex", "important");
+        header.style.setProperty("flex-flow", "row nowrap", "important");
+        header.style.setProperty("align-items", "center", "important");
+        header.style.setProperty("justify-content", "flex-start", "important");
+        header.style.setProperty("gap", "10px", "important");
+        titleGroup.style.setProperty("display", "flex", "important");
+        titleGroup.style.setProperty("flex-direction", "column", "important");
+        titleGroup.style.setProperty("align-items", "flex-start", "important");
+        titleGroup.style.setProperty("gap", "2px", "important");
+        titleGroup.style.setProperty("flex", "0 0 auto", "important");
+        if (title) {
+          title.style.setProperty("font-family", 'Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif', "important");
+          title.style.setProperty("font-size", "0.95rem", "important");
+          title.style.setProperty("font-weight", "700", "important");
+          title.style.setProperty("letter-spacing", "0", "important");
+          title.style.setProperty("line-height", "1.2", "important");
+        }
+        actions.style.setProperty("display", "flex", "important");
+        actions.style.setProperty("flex-flow", "row nowrap", "important");
+        actions.style.setProperty("align-items", "center", "important");
+        actions.style.setProperty("justify-content", "flex-end", "important");
+        actions.style.setProperty("flex", "1 1 auto", "important");
+        actions.style.setProperty("width", "auto", "important");
+        actions.style.setProperty("margin-left", "auto", "important");
+        addButton.style.setProperty("flex", "0 0 auto", "important");
+        addButton.style.setProperty("width", "auto", "important");
+        addButton.style.setProperty("min-width", "max-content", "important");
+        addButton.style.setProperty("height", "34px", "important");
+        addButton.style.setProperty("min-height", "34px", "important");
+        addButton.style.setProperty("padding", "0 12px", "important");
+        addButton.style.setProperty("font-size", "0.8125rem", "important");
+        addButton.style.setProperty("line-height", "1", "important");
+        addButton.style.setProperty("white-space", "nowrap", "important");
+        search.style.setProperty("flex", "0 0 320px", "important");
+        search.style.setProperty("width", "320px", "important");
+        search.style.setProperty("min-width", "320px", "important");
+        search.style.setProperty("max-width", "320px", "important");
+      }
+
+      function renderRowsPerPageOptions() {
+        return [10, 25, 50, 100].map(function (value) {
+          return '<option value="' + value + '" ' + (supplierRowsPerPage === value ? "selected" : "") + ">" + value + "</option>";
+        }).join("");
+      }
+
+      function bindSupplierPagination(content, totalPages) {
+        const previousButton = content.querySelector(".previous-page");
+        const nextButton = content.querySelector(".next-page");
+        const pageInput = content.querySelector(".page-input");
+        const rowsSelect = content.querySelector(".rows-select");
+
+        previousButton.addEventListener("click", function () {
+          if (supplierCurrentPage <= 1) return;
+          supplierCurrentPage -= 1;
+          renderSupplierContent();
+        });
+
+        nextButton.addEventListener("click", function () {
+          if (supplierCurrentPage >= totalPages) return;
+          supplierCurrentPage += 1;
+          renderSupplierContent();
+        });
+
+        pageInput.addEventListener("change", function () {
+          const nextPage = Number(pageInput.value);
+          supplierCurrentPage = Number.isFinite(nextPage) ? Math.min(Math.max(1, Math.trunc(nextPage)), totalPages) : 1;
+          renderSupplierContent();
+        });
+
+        pageInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") pageInput.blur();
+        });
+
+        rowsSelect.addEventListener("change", function () {
+          const nextRows = Number(rowsSelect.value);
+          supplierRowsPerPage = [10, 25, 50, 100].includes(nextRows) ? nextRows : 10;
+          supplierCurrentPage = 1;
+          renderSupplierContent();
+        });
+      }
+
+      function applyFiltersAndSort() {
+        const query = filters.search.trim().toLowerCase();
+        return suppliers.filter(function (supplier) {
+          const searchable = [
+            supplier.name,
+            supplier.contactPerson,
+            supplier.phoneNumber,
+            supplier.email
+          ].join(" ").toLowerCase();
+          return !query || searchable.includes(query);
+        }).sort(function (a, b) {
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
+      }
+
+      function updateFluidSelectWidths(root) {
+        if (window.SakamotoResizeFilterSelects) window.SakamotoResizeFilterSelects(root || document);
+      }
+
+      function updateSelectionState(content) {
+        const selectedCount = selectedSuppliers.size;
+        const deleteButton = content.querySelector(".delete-selected-button");
+        const selectAll = content.querySelector(".select-all-suppliers");
+
+        deleteButton.hidden = selectedCount === 0;
+        deleteButton.textContent = selectedCount > 1 ? "Delete (" + selectedCount + ")" : "Delete";
+        const selectedPageCount = supplierPageIds.filter(function (id) {
+          return selectedSuppliers.has(id);
+        }).length;
+        selectAll.checked = supplierPageIds.length > 0 && selectedPageCount === supplierPageIds.length;
+        selectAll.indeterminate = selectedPageCount > 0 && selectedPageCount < supplierPageIds.length;
+      }
+
+      function positionSupplierFormBelowMobileHeader(overlay) {
+        if (!overlay) return;
+        if (!window.matchMedia("(max-width: 800px)").matches) {
+          overlay.style.removeProperty("--supplier-form-mobile-offset");
+          return;
+        }
+        const header = document.querySelector(".manager-layout > .manager-main > .manager-top-header");
+        const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+        overlay.style.setProperty("--supplier-form-mobile-offset", headerBottom + "px");
+      }
+
+      function refreshSupplierFormMobilePosition() {
+        positionSupplierFormBelowMobileHeader(document.querySelector(".supplier-form-overlay"));
+      }
+
+      function renderForm(supplierToEdit) {
+        const isEditing = Boolean(supplierToEdit && supplierToEdit.id);
+        const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        closeSupplierFormModal();
+        const overlay = document.createElement("div");
+        overlay.className = "supplier-form-overlay open";
+        overlay.setAttribute("role", "presentation");
+        overlay.innerHTML = `
+          <section class="supplier-form-dialog" role="dialog" aria-modal="true" aria-labelledby="supplier-form-title">
+            <div class="supplier-form-header">
+              <h2 id="supplier-form-title">${isEditing ? "Edit Supplier" : "Add Supplier"}</h2>
+              <button class="supplier-form-close" type="button" aria-label="Close supplier form">&times;</button>
+            </div>
+            <section class="supplier-form-panel">
+              <form class="supplier-form">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="supplierName">Supplier Name</label>
+                    <input id="supplierName" name="supplierName" type="text" required value="${escapeHtml(isEditing ? supplierToEdit.name || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="contactPerson">Contact Person</label>
+                    <input id="contactPerson" name="contactPerson" type="text" value="${escapeHtml(isEditing ? supplierToEdit.contactPerson || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" value="${escapeHtml(isEditing ? supplierToEdit.email || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="phoneNumber">Phone Number</label>
+                    <input id="phoneNumber" name="phoneNumber" type="tel" inputmode="tel" pattern="(09\d{9}|\+639\d{9})" value="${escapeHtml(isEditing ? supplierToEdit.phoneNumber || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="website">Website</label>
+                    <input id="website" name="website" type="url" value="${escapeHtml(isEditing ? supplierToEdit.website || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="zipCode">ZIP Code</label>
+                    <input id="zipCode" name="zipCode" type="text" value="${escapeHtml(isEditing ? supplierToEdit.zipCode || "" : "")}">
+                  </div>
+                  <div class="field full-width">
+                    <label for="addressLine1">Address Line 1: House No./Street/Subdivision</label>
+                    <input id="addressLine1" name="addressLine1" type="text" value="${escapeHtml(isEditing ? supplierToEdit.addressLine1 || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="addressLine2">Address Line 2: Barangay</label>
+                    <input id="addressLine2" name="addressLine2" type="text" value="${escapeHtml(isEditing ? supplierToEdit.addressLine2 || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="city">City/Municipality</label>
+                    <input id="city" name="city" type="text" value="${escapeHtml(isEditing ? supplierToEdit.city || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="province">Province/Region</label>
+                    <input id="province" name="province" type="text" value="${escapeHtml(isEditing ? supplierToEdit.province || "" : "")}">
+                  </div>
+                  <div class="field">
+                    <label for="country">Country</label>
+                    <input id="country" name="country" type="text" value="${escapeHtml(isEditing ? supplierToEdit.country || "Philippines" : "Philippines")}">
+                  </div>
+                  <div class="field full-width">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="notes">${escapeHtml(isEditing ? supplierToEdit.notes || "" : "")}</textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="secondary-button cancel-button" type="button">Cancel</button>
+                  <button class="primary-button" type="submit">${isEditing ? "Save Changes" : "Save"}</button>
+                </div>
+              </form>
+            </section>
+          </section>
+        `;
+        document.body.appendChild(overlay);
+        document.body.classList.add("supplier-form-modal-open");
+        positionSupplierFormBelowMobileHeader(overlay);
+        window.addEventListener("resize", refreshSupplierFormMobilePosition);
+        window.addEventListener("orientationchange", refreshSupplierFormMobilePosition);
+
+        overlay.querySelector("#supplierName").focus();
+
+        (function () {
+          var phoneInput = overlay.querySelector("#phoneNumber");
+          function sanitizePhone(value) {
+            var result = String(value).replace(/[^\d+]/g, "");
+            var hasLeadingPlus = result.charAt(0) === "+";
+            result = result.replace(/\+/g, "");
+            return hasLeadingPlus ? "+" + result : result;
+          }
+          phoneInput.addEventListener("input", function () {
+            phoneInput.value = sanitizePhone(phoneInput.value);
+          });
+        })();
+
+        overlay.querySelector(".cancel-button").addEventListener("click", function () {
+          closeSupplierFormModal(opener);
+        });
+        overlay.querySelector(".supplier-form-close").addEventListener("click", function () {
+          closeSupplierFormModal(opener);
+        });
+        overlay.addEventListener("mousedown", function (event) {
+          if (event.target === overlay) closeSupplierFormModal(opener);
+        });
+        document.addEventListener("keydown", closeSupplierFormOnEscape);
+        overlay.querySelector(".supplier-form").addEventListener("submit", async function (event) {
+          event.preventDefault();
+          const formData = new FormData(event.currentTarget);
+          const saveButton = event.currentTarget.querySelector(".primary-button");
+          saveButton.disabled = true;
+          saveButton.textContent = "Saving...";
+
+          try {
+            const payload = {
+              name: String(formData.get("supplierName") || "").trim(),
+              contactPerson: String(formData.get("contactPerson") || "").trim(),
+              email: String(formData.get("email") || "").trim(),
+              phoneNumber: String(formData.get("phoneNumber") || "").trim(),
+              website: String(formData.get("website") || "").trim(),
+              addressLine1: String(formData.get("addressLine1") || "").trim(),
+              addressLine2: String(formData.get("addressLine2") || "").trim(),
+              city: String(formData.get("city") || "").trim(),
+              province: String(formData.get("province") || "").trim(),
+              zipCode: String(formData.get("zipCode") || "").trim(),
+              country: String(formData.get("country") || "Philippines").trim(),
+              notes: String(formData.get("notes") || "").trim()
+            };
+            const result = isEditing
+              ? await window.SakamotoApi.updateSupplier(supplierToEdit.id, payload)
+              : await window.SakamotoApi.saveSupplier(payload);
+
+            closeSupplierFormModal(opener);
+            renderSuppliersShell();
+            if (result.supplier) {
+              suppliers = [result.supplier].concat(suppliers.filter(function (supplier) {
+                return Number(supplier.id) !== Number(result.supplier.id);
+              }));
+              renderSupplierContent();
+              loadSuppliers();
+            } else {
+              loadSuppliers();
+            }
+          } catch (error) {
+            showSupplierNotice(error.message || "Unable to save supplier.");
+            saveButton.disabled = false;
+            saveButton.textContent = isEditing ? "Save Changes" : "Save";
+          }
+        });
+      }
+
+      function closeSupplierFormOnEscape(event) {
+        if (event.key === "Escape") closeSupplierFormModal();
+      }
+
+      function closeSupplierFormModal(fallbackFocus) {
+        const modal = document.querySelector(".supplier-form-overlay");
+        if (!modal) return;
+        if (window.SakamotoModalFocusManager) window.SakamotoModalFocusManager.beforeHide(modal, fallbackFocus);
+        modal.remove();
+        document.body.classList.remove("supplier-form-modal-open");
+        document.removeEventListener("keydown", closeSupplierFormOnEscape);
+        window.removeEventListener("resize", refreshSupplierFormMobilePosition);
+        window.removeEventListener("orientationchange", refreshSupplierFormMobilePosition);
+        if (fallbackFocus && document.contains(fallbackFocus)) {
+          fallbackFocus.focus({ preventScroll: true });
+        } else if (page && document.contains(page)) {
+          page.setAttribute("tabindex", "-1");
+          page.focus({ preventScroll: true });
+        }
+      }
+
+      function showSupplierNotice(message) {
+        closeSupplierNotice();
+        const overlay = document.createElement("div");
+        overlay.className = "supplier-notice-overlay open";
+        overlay.setAttribute("role", "presentation");
+        overlay.innerHTML = `
+          <section class="supplier-notice-modal" role="dialog" aria-modal="true" aria-labelledby="supplier-notice-title">
+            <div class="supplier-notice-header">
+              <h2 id="supplier-notice-title">Supplier already registered</h2>
+              <button class="supplier-notice-close" type="button" aria-label="Close supplier notice">&times;</button>
+            </div>
+            <div class="supplier-notice-body">
+              <p>${escapeHtml(message)}</p>
+              <div class="supplier-notice-actions">
+                <button class="primary-button supplier-notice-ok" type="button">OK</button>
+              </div>
+            </div>
+          </section>
+        `;
+        document.body.appendChild(overlay);
+        overlay.querySelector(".supplier-notice-ok").focus();
+        overlay.addEventListener("click", function (event) {
+          if (event.target === overlay || event.target.closest(".supplier-notice-close, .supplier-notice-ok")) {
+            closeSupplierNotice();
+          }
+        });
+        document.addEventListener("keydown", closeSupplierNoticeOnEscape);
+      }
+
+      function closeSupplierNotice() {
+        const modal = document.querySelector(".supplier-notice-overlay");
+        if (modal) modal.remove();
+        document.removeEventListener("keydown", closeSupplierNoticeOnEscape);
+      }
+
+      function closeSupplierNoticeOnEscape(event) {
+        if (event.key === "Escape") closeSupplierNotice();
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+
+      renderPage();
+    });
+  </script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=manager-desktop-toolbar-2"></script>
+</body>
+</html>

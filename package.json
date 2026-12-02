@@ -1,0 +1,35 @@
+{
+  "name": "sakamoto-pos",
+  "version": "1.0.0",
+  "description": "Sakamoto POS backend",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "worker": "node scripts/worker.js",
+    "build:blob-client": "node scripts/build-blob-client.js",
+    "test": "node --test tests/*.test.js",
+    "test:chatbot": "node --test tests/floating-ai-chatbot.test.js tests/sales-summary-rag-service.test.js tests/sales-summary-date-intent.test.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.4.0",
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.22.3",
+    "google-auth-library": "^10.9.0",
+    "jsbarcode": "^3.12.3",
+    "mysql2": "^3.11.5",
+    "nodemailer": "^10.6.3",
+    "pdfkit": "^0.17.2",
+    "qrcode-generator": "^2.0.4",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

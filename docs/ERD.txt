@@ -1,0 +1,422 @@
+================================================================================
+  SAKAMOTO POS — SIMPLIFIED & NORMALIZED ERD
+  Capstone Thesis | July 2026 | 39 Entities · 7 Domains
+================================================================================
+
+CHANGES FROM V1 (49 entities → 39)
+  REMOVED (redundant / non-core):
+    stock_adjustments     → merged into inventory_history (change_type='adjustment')
+    sessions              → auth handled via JWT in-memory
+    backup_logs           → operational, not structural
+    email_logs            → operational, not structural
+    print_queues          → operational, not structural
+    barcode_history       → audit-only, not structural
+    user_settings         → operational, not structural
+    store_settings        → merged into system_config (store_id scope)
+    activity_logs         → merged into audit_log
+  REMOVED (derivable columns):
+    sale_items.subtotal, purchase_order_items.subtotal
+    sales.grand_total
+  FIXED:
+    customer_loyalty_accounts.loyalty_tier → FK to loyalty_tiers (was VARCHAR)
+
+LEGEND
+------
+  [PK]  Primary Key
+  [FK]  Foreign Key
+  [UQ]  Unique
+  [NN]  NOT NULL
+  ──┬── 1-to-many relationship (parent ──┬── child)
+  ──┼── 1-to-1 relationship
+  ──<── many-to-many (junction)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DOMAIN 1 — CORE CONFIG                                                   ║
+║  stores · system_config · tax_rates                                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  stores [PK: store_id]
+  ├── store_code [UQ], store_name, address, contact_number, email
+  ├── currency DEFAULT 'PHP', status DEFAULT 'active', tax_id
+  ├── created_at, updated_at
+  │
+  ├── system_config [PK: config_id]
+  │   ├── store_id [FK→stores], config_key, config_value [TEXT]
+  │   ├── UQ(store_id, config_key)
+  │   └── created_at, updated_at
+  │
+  └── tax_rates [PK: tax_id]
+      ├── tax_name, tax_rate, tax_type DEFAULT 'percentage'
+      ├── status DEFAULT 'active'
+      └── created_at, updated_at
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DOMAIN 2 — PRODUCTS                                                      ║
+║  categories · suppliers · products · product_variants                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  categories [PK: category_id]
+  ├── name, description, parent_category_id [FK→categories], sort_order
+  ├── status DEFAULT 'active'
+  ├── created_at, updated_at
+  │
+  └── products [PK: product_id]
+      ├── sku [UQ], barcode [UQ], product_name, description
+      ├── category_id [FK→categories]
+      ├── supplier_id [FK→suppliers]
+      ├── unit_price, cost_price, reorder_level DEFAULT 0
+      ├── tax_rate DEFAULT 0, status DEFAULT 'active'
+      ├── created_at, updated_at
+      │
+      └── product_variants [PK: variant_id]
+          ├── product_id [FK→products]
+          ├── variant_name, sku [UQ], barcode [UQ]
+          ├── unit_price, cost_price, status DEFAULT 'active'
+          ├── created_at, updated_at
+          │
+          └── (referenced by inventory, sales, purchases, etc.)
+
+  suppliers [PK: supplier_id]
+  ├── supplier_name [UQ], contact_person, contact_number
+  ├── email, address, payment_terms, tax_id
+  ├── status DEFAULT 'active'
+  ├── created_at, updated_at
+  │
+  └── (referenced by products, purchase_orders)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DOMAIN 3 — INVENTORY                                                     ║
+║  inventory · inventory_history · inventory_counts + items                 ║
+║  purchase_orders + items · stock_receiving + items · transfer_orders +  ║
+║  transfer_order_items                                                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  ┌── INVENTORY (current stock levels)
+  │
+  inventory [PK: inventory_id]
+  ├── product_id [FK→products], variant_id [FK→product_variants] [nullable]
+  ├── store_id [FK→stores]
+  ├── quantity DEFAULT 0, min_quantity, max_quantity, location
+  ├── UQ(product_id, variant_id, store_id)
+  ├── created_at, updated_at
+  │
+  ├── inventory_history [PK: history_id]  ← single audit trail
+  │   ├── product_id [FK→products], variant_id [FK→product_variants] [nullable]
+  │   ├── store_id [FK→stores]
+  │   ├── previous_quantity, new_quantity, quantity_change
+  │   ├── change_type VARCHAR(50)  ← 'sale','purchase','adjustment','transfer','count'
+  │   ├── reason TEXT              ← reason for adjustments
+  │   ├── reference_type, reference_id  ← polymorphic link to source
+  │   ├── user_id [FK→users] [nullable]
+  │   ├── changed_at
+  │   └── INDEX(store_id, product_id, changed_at)
+  │
+  ├── inventory_counts [PK: count_id]
+  │   ├── store_id [FK→stores], count_date, status DEFAULT 'draft'
+  │   ├── notes, counted_by [FK→users], verified_by [FK→users] [nullable]
+  │   ├── created_at, updated_at
+  │   │
+  │   └── inventory_count_items [PK: count_item_id]
+  │       ├── count_id [FK→inventory_counts]
+  │       ├── product_id [FK→products], variant_id [FK→product_variants] [nullable]
+  │       ├── expected_quantity, actual_quantity, variance, notes
+  │       └── created_at
+  │
+  ├── purchase_orders [PK: po_id]
+  │   ├── po_number [UQ], supplier_id [FK→suppliers]
+  │   ├── store_id [FK→stores], user_id [FK→users]
+  │   ├── order_date, expected_date, delivered_date
+  │   ├── status DEFAULT 'pending', total_amount, notes
+  │   ├── created_at, updated_at
+  │   │
+  │   ├── purchase_order_items [PK: po_item_id]
+  │   │   ├── po_id [FK→purchase_orders]
+  │   │   ├── product_id [FK→products], variant_id [FK→product_variants] [nullable]
+  │   │   ├── quantity_ordered, quantity_received DEFAULT 0, unit_cost
+  │   │   └── created_at, updated_at
+  │   │
+  │   └── stock_receiving [PK: receiving_id]
+  │       ├── po_id [FK→purchase_orders], store_id [FK→stores]
+  │       ├── user_id [FK→users], receiving_date, status, notes
+  │       ├── created_at, updated_at
+  │       │
+  │       └── stock_receiving_items [PK: receiving_item_id]
+  │           ├── receiving_id [FK→stock_receiving]
+  │           ├── product_id [FK→products], variant_id [FK→product_variants] [nullable]
+  │           ├── quantity_received, unit_cost
+  │           └── created_at
+  │
+  └── transfer_orders [PK: transfer_id]
+      ├── transfer_number [UQ]
+      ├── source_store_id [FK→stores], destination_store_id [FK→stores]
+      ├── user_id [FK→users], transfer_date, status, notes
+      ├── created_at, updated_at
+      │
+      └── transfer_order_items [PK: transfer_item_id]
+          ├── transfer_id [FK→transfer_orders]
+          ├── product_id [FK→products], variant_id [FK→product_variants] [nullable]
+          ├── quantity_requested, quantity_sent, quantity_received, quantity_rejected
+          └── created_at, updated_at
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DOMAIN 4 — CUSTOMERS & LOYALTY                                           ║
+║  customers · loyalty_tiers · loyalty_accounts · loyalty_transactions      ║
+║  loyalty_rewards · reward_redemptions · qr_codes                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  customers [PK: customer_id]
+  ├── first_name, last_name, email [UQ], phone, date_of_birth, address
+  ├── created_at, updated_at
+  │
+  └── customer_loyalty_accounts [PK: account_id]
+      ├── customer_id [FK→customers] [UQ]  ← 1-to-1
+      ├── tier_id [FK→loyalty_tiers]       ← was VARCHAR, now FK
+      ├── points_balance DEFAULT 0, lifetime_points DEFAULT 0
+      ├── lifetime_spent DEFAULT 0.00
+      ├── join_date, last_activity_date
+      ├── created_at, updated_at
+      │
+      ├── loyalty_transactions [PK: txn_id]  ← points ledger
+      │   ├── account_id [FK→loyalty_accounts]
+      │   ├── sale_id [FK→sales] [nullable]
+      │   ├── points_change, transaction_type
+      │   ├── reference_type, reference_id  ← polymorphic
+      │   ├── description
+      │   └── created_at
+      │
+      ├── loyalty_qr_codes [PK: qr_id]
+      │   ├── account_id [FK→loyalty_accounts]
+      │   ├── qr_code [UQ], expires_at, status DEFAULT 'active'
+      │   ├── created_at, last_used_at
+      │
+      └── loyalty_reward_redemptions [PK: redemption_id]
+          ├── account_id [FK→loyalty_accounts]
+          ├── reward_id [FK→loyalty_rewards]
+          ├── sale_id [FK→sales] [nullable]
+          ├── points_spent, redemption_status DEFAULT 'pending'
+          ├── redeemed_at, fulfilled_at
+          └── created_at
+
+  loyalty_tiers [PK: tier_id]
+  ├── tier_name [UQ], min_points, max_points
+  ├── discount_rate DEFAULT 0, multiplier DEFAULT 1.0
+  ├── created_at, updated_at
+  │
+  └── loyalty_rewards [PK: reward_id]
+      ├── reward_name, description, points_required
+      ├── reward_type, reward_value
+      ├── tier_id [FK→loyalty_tiers] [nullable]
+      ├── status DEFAULT 'active'
+      ├── created_at, updated_at
+      └── (referenced by reward_redemptions)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DOMAIN 5 — USERS & SESSIONS                                              ║
+║  users · shifts + shift_transactions · register_sessions · notifications  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  users [PK: user_id]
+  ├── username [UQ], password_hash, email [UQ], full_name
+  ├── role DEFAULT 'cashier', store_id [FK→stores]
+  ├── pin_code, is_active DEFAULT 1, last_login
+  ├── created_at, updated_at
+  │
+  ├── shifts [PK: shift_id]
+  │   ├── user_id [FK→users], store_id [FK→stores]
+  │   ├── shift_start, shift_end
+  │   ├── starting_cash DEFAULT 0, ending_cash, expected_cash, cash_difference
+  │   ├── status DEFAULT 'open', notes
+  │   ├── created_at, updated_at
+  │   │
+  │   └── shift_transactions [PK: shift_txn_id]
+  │       ├── shift_id [FK→shifts]
+  │       ├── transaction_type, amount
+  │       ├── reference_type, reference_id
+  │       ├── notes
+  │       └── created_at
+  │
+  ├── register_sessions [PK: session_id]
+  │   ├── store_id [FK→stores], user_id [FK→users]
+  │   ├── register_number, session_start, session_end
+  │   ├── starting_float DEFAULT 0, ending_float
+  │   ├── status DEFAULT 'open'
+  │   ├── created_at, updated_at
+  │
+  └── notifications [PK: notification_id]
+      ├── user_id [FK→users], title, message
+      ├── notification_type, reference_type, reference_id
+      ├── is_read DEFAULT 0, created_at, read_at
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DOMAIN 6 — SALES                                                         ║
+║  sales · sale_items · sales_payments                                     ║
+║  void_transactions · refunds · hold_transactions                         ║
+║  discounts · discount_assignments                                        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  discounts [PK: discount_id]
+  ├── discount_name, discount_type, discount_value
+  ├── min_purchase, start_date, end_date
+  ├── status DEFAULT 'active'
+  ├── created_at, updated_at
+  │
+  └── discount_assignments [PK: assignment_id]
+      ├── discount_id [FK→discounts]
+      ├── entity_type VARCHAR(50), entity_id INT  ← polymorphic
+      ├── UQ(discount_id, entity_type, entity_id)
+      └── created_at
+
+  sales [PK: sale_id]
+  ├── receipt_number [UQ], store_id [FK→stores]
+  ├── user_id [FK→users], customer_id [FK→customers] [nullable]
+  ├── total_amount, discount_amount DEFAULT 0, tax_amount DEFAULT 0
+  ├── payment_method, payment_status DEFAULT 'pending'
+  ├── sale_status DEFAULT 'completed', notes
+  ├── created_at, updated_at
+  │
+  ├── sale_items [PK: sale_item_id]
+  │   ├── sale_id [FK→sales]
+  │   ├── product_id [FK→products], variant_id [FK→product_variants] [nullable]
+  │   ├── quantity, unit_price, discount_amount DEFAULT 0
+  │   └── created_at
+  │
+  ├── sales_payments [PK: payment_id]
+  │   ├── sale_id [FK→sales], payment_method, payment_reference
+  │   ├── amount, payment_status DEFAULT 'pending', paid_at
+  │
+  ├── void_transactions [PK: void_id]
+  │   ├── sale_id [FK→sales], original_total, void_reason
+  │   ├── voided_by [FK→users], authorized_by [FK→users] [nullable]
+  │   ├── voided_at
+  │
+  ├── refunds [PK: refund_id]
+  │   ├── sale_id [FK→sales], sale_item_id [FK→sale_items] [nullable]
+  │   ├── refund_amount, refund_reason, refund_method
+  │   ├── refunded_by [FK→users], authorized_by [FK→users] [nullable]
+  │   ├── refunded_at
+  │
+  └── hold_transactions [PK: hold_id]
+      ├── store_id [FK→stores], user_id [FK→users]
+      ├── customer_id [FK→customers] [nullable]
+      ├── cart_data [JSON], hold_reason, status DEFAULT 'held'
+      ├── created_at, resumed_at
+      ├── resumed_sale_id [FK→sales] [nullable]
+      ├── expires_at
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DOMAIN 7 — FINANCIAL                                                     ║
+║  expense_categories · expenses                                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  expense_categories [PK: expense_category_id]
+  ├── category_name [UQ], description
+  ├── created_at
+  │
+  └── expenses [PK: expense_id]
+      ├── store_id [FK→stores]
+      ├── expense_category_id [FK→expense_categories]
+      ├── description, amount, expense_date
+      ├── user_id [FK→users], payment_method, reference_number
+      ├── status DEFAULT 'pending'
+      ├── created_at, updated_at
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  AUDIT                                                                     ║
+║  audit_log                                                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  audit_log [PK: audit_id]  ← single audit trail for user actions + data changes
+  ├── table_name, record_id, action VARCHAR(20)  ← 'insert','update','delete','login',etc.
+  ├── old_values [JSON], new_values [JSON]
+  ├── changed_by [FK→users] [nullable]
+  ├── changed_at
+  ├── INDEX(table_name, record_id, action)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  CROSS-DOMAIN RELATIONSHIP MAP                                            ║
+║  Shows only relationships that cross domain boundaries.                   ║
+║  (Intra-domain relationships are shown in the entity trees above.)        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  DOMAIN 1 ── CORE CONFIG ──────────────────────────────────────────────────
+  stores ──> DOMAIN 3 (inventory, inventory_history, inventory_counts,
+  │                  purchase_orders, stock_receiving, transfer_orders)
+  ├──> DOMAIN 5 (users, shifts, register_sessions)
+  ├──> DOMAIN 6 (sales, hold_transactions)
+  └──> DOMAIN 7 (expenses)
+
+  DOMAIN 2 ── PRODUCTS ────────────────────────────────────────────────────
+  products ──> DOMAIN 3 (inventory, inventory_history, inventory_count_items,
+  │                  purchase_order_items, stock_receiving_items,
+  │                  transfer_order_items)
+  └──> DOMAIN 6 (sale_items, discount_assignments)
+
+  product_variants ──> DOMAIN 3 (inventory, inventory_history,
+  │                          inventory_count_items, purchase_order_items,
+  │                          stock_receiving_items, transfer_order_items)
+  └──> DOMAIN 6 (sale_items)
+
+  suppliers ──> DOMAIN 3 (purchase_orders)
+
+  DOMAIN 4 ── CUSTOMERS & LOYALTY ──────────────────────────────────────────
+  customers ──> DOMAIN 6 (sales, hold_transactions)
+  loyalty_accounts ──> DOMAIN 6 (loyalty_transactions.sale_id,
+                                 reward_redemptions.sale_id)
+
+  DOMAIN 5 ── USERS ────────────────────────────────────────────────────────
+  users ──> DOMAIN 3 (purchase_orders, stock_receiving, inventory_history,
+  │                  inventory_counts)
+  ├──> DOMAIN 6 (sales, void_transactions, refunds, hold_transactions)
+  ├──> DOMAIN 7 (expenses)
+  └──> AUDIT (audit_log)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  INDEX SUMMARY                                                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  sales                  INDEX(store_id, created_at)
+  sale_items             INDEX(sale_id)
+  inventory              INDEX(store_id, product_id)
+  inventory_history      INDEX(store_id, product_id, changed_at)
+  purchase_orders        INDEX(supplier_id, status)
+  loyalty_transactions   INDEX(account_id, created_at)
+  audit_log              INDEX(table_name, record_id, action)
+  activity_logs          INDEX(user_id, action, created_at)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  NORMALIZATION NOTES                                                      ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  1NF  ✓ All tables have primary keys, atomic columns, no repeating groups
+  2NF  ✓ All non-key columns depend on the entire PK (no partial dependency)
+  3NF  ✓ No transitive dependencies (e.g., store_name depends on store_id,
+           not on another non-key column)
+  BCNF ✓ Every determinant is a candidate key
+
+  POLYMORPHIC (intentional denormalization — acceptable):
+    discount_assignments   entity_type/entity_id
+    inventory_history      reference_type/reference_id
+    shift_transactions     reference_type/reference_id
+    loyalty_transactions   reference_type/reference_id
+    notifications          reference_type/reference_id
+
+  JSON COLUMNS (intentional — storage of variable/opaque data):
+    hold_transactions.cart_data     ← serialized cart
+    audit_log.old_values            ← before-image
+    audit_log.new_values            ← after-image
+
+
+================================================================================
+  END OF REVISED ERD
+================================================================================

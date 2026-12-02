@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto POS | Hold Transactions</title>
+  <link rel="stylesheet" href="assets/cashier.css?v=modal-guard-2&sidebar-label-color=20261007-3">
+</head>
+<body class="cashier-no-nav cashier-secondary-page">
+  <main class="cashier-shell">
+    <section class="cashier-main">
+      <section class="content held-transactions-page">
+        <div class="held-page-toolbar">
+          <a class="held-back-button" href="dashboard.html" aria-label="Back to POS">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+          </a>
+          <div class="held-filter-bar" aria-label="Hold transaction filters">
+            <label>
+              <select data-hold-sort aria-label="Sort hold transactions">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+            </label>
+            <div class="held-date-picker" data-hold-date-picker>
+              <button class="held-date-button" type="button" aria-label="Open date range filter" aria-expanded="false" data-hold-date-toggle>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path d="M3 10h18"></path>
+                  <path d="M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z"></path>
+                </svg>
+                <span data-hold-date-label>All dates</span>
+              </button>
+              <div class="held-date-popover" aria-label="Select date range">
+                <div class="held-date-grid">
+                  <label>
+                    <span>From</span>
+                    <input type="date" data-hold-date-from aria-label="From date">
+                  </label>
+                  <label>
+                    <span>To</span>
+                    <input type="date" data-hold-date-to aria-label="To date">
+                  </label>
+                </div>
+                <div class="held-date-actions">
+                  <button type="button" data-hold-date-clear>Clear</button>
+                  <button type="button" data-hold-date-apply>Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <label class="held-header-search" for="hold-transaction-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m21 21-4.3-4.3"></path>
+              <path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+            </svg>
+            <input id="hold-transaction-search" type="search" placeholder="Search hold transactions" autocomplete="off" data-hold-search>
+          </label>
+        </div>
+
+        <section class="panel held-transactions-panel">
+          <div class="panel-header held-transactions-header">
+            <h2>Hold Transactions</h2>
+          </div>
+          <p class="held-list-message" data-hold-message role="status" hidden></p>
+          <div class="held-table-wrap">
+            <table class="held-transactions-table">
+              <thead>
+                <tr>
+                  <th>Hold Transaction ID</th>
+                  <th>Date &amp; Time Created</th>
+                  <th>Number of Items</th>
+                  <th>Total Amount</th>
+                  <th>Customer Name</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody data-hold-list>
+                <tr>
+                  <td colspan="7">
+                    <div class="held-empty-state">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h4"></path></svg>
+                      <strong>Loading hold transactions</strong>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <section class="resume-held-modal" data-resume-held-modal role="dialog" aria-modal="true" aria-labelledby="resume-held-title" hidden>
+    <button class="resume-held-backdrop" type="button" data-cancel-resume aria-label="Cancel resume"></button>
+    <div class="resume-held-card">
+      <div class="resume-held-header">
+        <h2 id="resume-held-title">Resume Held Transaction</h2>
+      </div>
+      <div class="resume-held-body">
+        <p>You already have an active transaction.</p>
+        <p>What would you like to do?</p>
+        <p class="resume-held-error" data-resume-held-error role="alert" hidden></p>
+      </div>
+      <div class="resume-held-actions">
+        <button class="ghost-button" type="button" data-cancel-resume>Cancel</button>
+        <button class="primary-button" type="button" data-return-current-to-hold>Return Current Transaction to Hold</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="../../assets/js/api.js?v=shift-summary-page-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../assets/js/offline-sales.js?v=variant-master-availability-1"></script>
+  <script src="assets/cashier-lock.js?v=cashier-lock-9"></script>
+  <script src="assets/cashier.js?v=cashier-logout-modal-1"></script>
+  <script src="../../assets/js/report-date-range-picker.js?v=local-calendar-date-3"></script>
+  <script>
+    (function () {
+      const holdList = document.querySelector("[data-hold-list]");
+      const holdSearch = document.querySelector("[data-hold-search]");
+      const holdSort = document.querySelector("[data-hold-sort]");
+      const holdDateFrom = document.querySelector("[data-hold-date-from]");
+      const holdDateTo = document.querySelector("[data-hold-date-to]");
+      const holdDatePicker = document.querySelector("[data-hold-date-picker]");
+      const holdDateToggle = document.querySelector("[data-hold-date-toggle]");
+      const holdDateLabel = document.querySelector("[data-hold-date-label]");
+      const holdDateApply = document.querySelector("[data-hold-date-apply]");
+      const holdDateClear = document.querySelector("[data-hold-date-clear]");
+      const holdMessage = document.querySelector("[data-hold-message]");
+      const resumeModal = document.querySelector("[data-resume-held-modal]");
+      const resumeError = document.querySelector("[data-resume-held-error]");
+      const returnCurrentButton = document.querySelector("[data-return-current-to-hold]");
+      const cancelResumeButtons = document.querySelectorAll("[data-cancel-resume]");
+      if (!holdDateFrom.value && !holdDateTo.value) {
+        const defaultRange = window.SakamotoReportDateRangePicker.getDefaultDateRange();
+        holdDateFrom.value = defaultRange[0];
+        holdDateTo.value = defaultRange[1];
+      }
+
+      let holdTransactions = [];
+      let searchTimer = null;
+      let pendingResumeIdentifier = null;
+      let resumeProcessing = false;
+
+      updateDateRangeLabel();
+      bindHoldFilters();
+      loadHoldTransactions();
+
+      function bindHoldFilters() {
+        holdSearch.addEventListener("input", function () {
+          window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(loadHoldTransactions, 160);
+        });
+        holdSort.addEventListener("change", loadHoldTransactions);
+        holdDateToggle.addEventListener("click", function () {
+          const isOpen = holdDatePicker.classList.toggle("open");
+          holdDateToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        [holdDateFrom, holdDateTo].forEach(function (field) {
+          field.addEventListener("change", updateDateRangeLabel);
+        });
+        holdDateApply.addEventListener("click", function () {
+          closeDatePicker();
+          updateDateRangeLabel();
+          loadHoldTransactions();
+        });
+        holdDateClear.addEventListener("click", function () {
+          holdDateFrom.value = "";
+          holdDateTo.value = "";
+          closeDatePicker();
+          updateDateRangeLabel();
+          loadHoldTransactions();
+        });
+        document.addEventListener("click", function (event) {
+          if (!holdDatePicker.contains(event.target)) closeDatePicker();
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key !== "Escape") return;
+          closeDatePicker();
+          closeResumeDialog();
+        });
+        holdList.addEventListener("click", function (event) {
+          const resumeButton = event.target.closest("[data-resume-hold]");
+          const deleteButton = event.target.closest("[data-delete-hold]");
+          if (resumeButton) resumeHoldTransaction(resumeButton.dataset.resumeHold);
+          if (deleteButton) deleteHoldTransaction(deleteButton.dataset.deleteHold);
+        });
+        returnCurrentButton.addEventListener("click", returnCurrentTransactionToHold);
+        cancelResumeButtons.forEach(function (button) {
+          button.addEventListener("click", closeResumeDialog);
+        });
+      }
+
+      function closeDatePicker() {
+        holdDatePicker.classList.remove("open");
+        holdDateToggle.setAttribute("aria-expanded", "false");
+      }
+
+      function updateDateRangeLabel() {
+        const from = holdDateFrom.value;
+        const to = holdDateTo.value;
+        if (from && to) {
+          holdDateLabel.textContent = formatShortDate(from) + " - " + formatShortDate(to);
+        } else if (from) {
+          holdDateLabel.textContent = "From " + formatShortDate(from);
+        } else if (to) {
+          holdDateLabel.textContent = "To " + formatShortDate(to);
+        } else {
+          holdDateLabel.textContent = "All dates";
+        }
+      }
+
+      async function loadHoldTransactions() {
+        setMessage("Loading hold transactions...", "muted");
+        try {
+          if (!navigator.onLine) {
+            const user = readCurrentUser();
+            const branchId = currentBranchId(user);
+            holdTransactions = await window.SakamotoOfflineSales.listHolds(user.id, branchId);
+            renderHoldTransactions();
+            clearMessage();
+            return;
+          }
+          const result = await window.SakamotoApi.getHoldTransactions({
+            search: holdSearch.value,
+            sort: holdSort.value,
+            dateFrom: holdDateFrom.value,
+            dateTo: holdDateTo.value
+          });
+          holdTransactions = result.holdTransactions || [];
+          renderHoldTransactions();
+          clearMessage();
+        } catch (error) {
+          holdTransactions = [];
+          renderHoldTransactions();
+          setMessage(error.message || "Unable to load hold transactions.", "danger");
+        }
+      }
+
+      function renderHoldTransactions() {
+        if (!holdTransactions.length) {
+          holdList.innerHTML = '<tr><td colspan="7"><div class="held-empty-state">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h4"></path></svg>' +
+            '<strong>No hold transactions found</strong>' +
+            '<p>Held sales will appear here until they are completed or deleted.</p>' +
+          '</div></td></tr>';
+          return;
+        }
+
+        holdList.innerHTML = holdTransactions.map(function (hold) {
+          const reference = hold.referenceNumber || hold.reference_number || hold.id;
+          return '<tr>' +
+            '<td data-label="Hold Transaction ID"><strong>' + escapeHtml(reference) + '</strong></td>' +
+            '<td data-label="Date & Time Created">' + escapeHtml(formatDateTime(hold.createdAt || hold.created_at)) + '</td>' +
+            '<td data-label="Number of Items">' + escapeHtml(formatQuantity(hold.itemCount || 0)) + '</td>' +
+            '<td data-label="Total Amount"><strong>' + escapeHtml(formatMoney(hold.totalAmount || hold.total_amount || 0)) + '</strong></td>' +
+            '<td data-label="Customer Name">' + escapeHtml(holdCustomerName(hold)) + '</td>' +
+            '<td data-label="Status"><span class="hold-status-badge">On Hold</span></td>' +
+            '<td data-label="Action"><div class="held-row-actions">' +
+              '<button class="primary-button small-button" type="button" data-resume-hold="' + escapeHtml(hold.id) + '">Resume</button>' +
+              '<button class="danger-button small-button" type="button" data-delete-hold="' + escapeHtml(hold.id) + '">Delete</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      async function resumeHoldTransaction(identifier) {
+        setMessage("Restoring hold transaction...", "muted");
+        try {
+          const active = await readActiveTransaction();
+          if (active && active.draft && active.draft.cart.length) {
+            pendingResumeIdentifier = identifier;
+            openResumeDialog();
+            clearMessage();
+            return;
+          }
+          await claimHeldTransaction(identifier);
+        } catch (error) {
+          setMessage(error.message || "Unable to resume this hold transaction.", "danger");
+        }
+      }
+
+      async function returnCurrentTransactionToHold() {
+        if (resumeProcessing || !pendingResumeIdentifier) return;
+        resumeProcessing = true;
+        setResumeProcessing(true);
+        resumeError.hidden = true;
+        let currentReturnedToHold = false;
+        try {
+          const active = await readActiveTransaction();
+          if (active && active.draft && active.draft.cart.length) {
+            const draft = active.draft;
+            const user = readCurrentUser();
+            const branchId = draft.branchId || draft.branch_id || currentBranchId(user);
+            draft.branchId = branchId;
+            draft.branchName = draft.branchName || draft.branch_name || currentBranchName(user);
+            const existingHoldId = draft.heldTransactionId || draft.held_transaction_id ||
+              active.hold && active.hold.id || null;
+            if (!navigator.onLine) {
+              await window.SakamotoOfflineSales.saveHold({
+                cashierId: user.id,
+                branchId: branchId,
+                branchName: draft.branchName,
+                heldTransactionId: existingHoldId,
+                draft
+              });
+              clearCurrentDraft();
+              currentReturnedToHold = true;
+            } else {
+            await window.SakamotoApi.saveHoldTransaction({
+              heldTransactionId: existingHoldId,
+              storeId: branchId,
+              draft: draft
+            });
+            clearCurrentDraft();
+            currentReturnedToHold = true;
+            }
+          }
+          const targetIdentifier = pendingResumeIdentifier;
+          await claimHeldTransaction(targetIdentifier);
+        } catch (error) {
+          if (currentReturnedToHold) {
+            closeResumeDialog(true);
+            pendingResumeIdentifier = null;
+            await loadHoldTransactions();
+            setMessage(
+              "The current transaction was returned to Hold, but the selected transaction could not be resumed. " +
+              (error.message || "Please try again."),
+              "danger"
+            );
+            return;
+          }
+          resumeError.textContent = error.message || "Unable to return the current transaction to Hold.";
+          resumeError.hidden = false;
+        } finally {
+          resumeProcessing = false;
+          setResumeProcessing(false);
+        }
+      }
+
+      async function claimHeldTransaction(identifier) {
+        if (!navigator.onLine) {
+          const user = readCurrentUser();
+          const branchId = currentBranchId(user);
+          const hold = await window.SakamotoOfflineSales.getHold(identifier, user.id, branchId);
+          if (!hold) throw new Error("This held transaction is not available offline on this register.");
+          window.location.href = "dashboard.html?resumeHold=" + encodeURIComponent(hold.id);
+          return;
+        }
+        const result = await window.SakamotoApi.resumeHoldTransaction(identifier);
+        const hold = result.holdTransaction || {};
+        const draft = hold.draft || {};
+        if (!Array.isArray(draft.cart) || !draft.cart.length) {
+          throw new Error("This hold transaction has no restorable cart items.");
+        }
+        window.location.href = "dashboard.html?resumeHold=" + encodeURIComponent(hold.id || identifier);
+      }
+
+      async function readActiveTransaction() {
+        const localDraft = readCurrentDraft();
+        if (!navigator.onLine) {
+          if (localDraft && Array.isArray(localDraft.cart) && localDraft.cart.length) {
+            return { draft: localDraft, hold: null };
+          }
+          const user = readCurrentUser();
+          const branchId = currentBranchId(user);
+          const hold = await window.SakamotoOfflineSales.getActiveHold(user.id, branchId);
+          const draft = hold && hold.draft;
+          return draft && Array.isArray(draft.cart) && draft.cart.length
+            ? { draft: draft, hold: hold }
+            : null;
+        }
+        let activeHold = null;
+        try {
+          const result = await window.SakamotoApi.getActiveHoldTransaction();
+          activeHold = result && result.holdTransaction || null;
+        } catch (error) {
+          if (!localDraft) throw error;
+        }
+        if (localDraft && Array.isArray(localDraft.cart) && localDraft.cart.length) {
+          return { draft: localDraft, hold: activeHold };
+        }
+        const draft = activeHold && activeHold.draft;
+        return draft && Array.isArray(draft.cart) && draft.cart.length
+          ? { draft: draft, hold: activeHold }
+          : null;
+      }
+
+      function openResumeDialog() {
+        resumeError.hidden = true;
+        resumeError.textContent = "";
+        resumeModal.hidden = false;
+        document.body.classList.add("modal-open");
+        returnCurrentButton.focus();
+      }
+
+      function closeResumeDialog(force) {
+        if (resumeProcessing && !force) return;
+        resumeModal.hidden = true;
+        document.body.classList.remove("modal-open");
+        resumeError.hidden = true;
+        resumeError.textContent = "";
+        if (!force) pendingResumeIdentifier = null;
+      }
+
+      function setResumeProcessing(processing) {
+        returnCurrentButton.disabled = processing;
+        returnCurrentButton.textContent = processing
+          ? "Returning Transaction..."
+          : "Return Current Transaction to Hold";
+        cancelResumeButtons.forEach(function (button) {
+          button.disabled = processing;
+        });
+      }
+
+      function currentDraftStorageKey() {
+        const user = readCurrentUser();
+        const identifier = user.id || user.username || "cashier";
+        const branchId = currentBranchId(user) || "branch";
+        return "sakamotoCashierDraft:" + identifier + ":" + branchId;
+      }
+
+      function readCurrentDraft() {
+        try {
+          const draft = JSON.parse(window.localStorage.getItem(currentDraftStorageKey()) || "null");
+          return draft && Array.isArray(draft.cart) && draft.cart.length ? draft : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function clearCurrentDraft() {
+        try {
+          window.localStorage.removeItem(currentDraftStorageKey());
+        } catch (error) {}
+      }
+
+      function readCurrentUser() {
+        try {
+          return JSON.parse(window.localStorage.getItem("sakamotoUser") || window.sessionStorage.getItem("sakamotoUser") || "null") || {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function currentBranchId(user) {
+        const value = Number(user && (
+          user.branchId || user.branch_id || user.activeBranchId || user.active_branch_id ||
+          user.storeId || user.store_id
+        ));
+        return Number.isInteger(value) && value > 0 ? value : null;
+      }
+
+      function currentBranchName(user) {
+        return String(user && (
+          user.branchName || user.branch_name || user.activeBranchName || user.active_branch_name ||
+          user.storeName || user.store_name
+        ) || "").trim();
+      }
+
+      async function deleteHoldTransaction(identifier) {
+        const hold = holdTransactions.find(function (item) {
+          return String(item.id) === String(identifier);
+        });
+        const label = hold && (hold.referenceNumber || hold.reference_number) || identifier;
+        const confirmed = window.confirm("Delete hold transaction " + label + "? This will not affect inventory, receipts, sales history, or loyalty points.");
+        if (!confirmed) return;
+        setMessage("Deleting hold transaction...", "muted");
+        try {
+          if (!navigator.onLine) {
+            const user = readCurrentUser();
+            const branchId = currentBranchId(user);
+            await window.SakamotoOfflineSales.deleteHold(identifier, user.id, branchId);
+            await loadHoldTransactions();
+            setMessage("Hold transaction deleted.", "success");
+            window.setTimeout(clearMessage, 1800);
+            return;
+          }
+          await window.SakamotoApi.deleteHoldTransaction(identifier);
+          await window.SakamotoOfflineSales.deleteHold(
+            identifier,
+            readCurrentUser().id,
+            currentBranchId(readCurrentUser())
+          );
+          await loadHoldTransactions();
+          setMessage("Hold transaction deleted.", "success");
+          window.setTimeout(clearMessage, 1800);
+        } catch (error) {
+          setMessage(error.message || "Unable to delete this hold transaction.", "danger");
+        }
+      }
+
+      function holdCustomerName(hold) {
+        const name = String(hold && (hold.customerName || hold.customer_name) || "").trim();
+        if (!name || /^(walk-in|guest|unknown|customer)$/i.test(name)) return "—";
+        return name;
+      }
+
+      function setMessage(message, tone) {
+        holdMessage.textContent = message;
+        holdMessage.className = "held-list-message " + (tone || "muted");
+        holdMessage.hidden = false;
+      }
+
+      function clearMessage() {
+        holdMessage.textContent = "";
+        holdMessage.hidden = true;
+      }
+
+      function formatDateTime(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "N/A";
+        return date.toLocaleString([], {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      function formatShortDate(value) {
+        const date = new Date(value + "T00:00:00");
+        if (Number.isNaN(date.getTime())) return value;
+        return date.toLocaleDateString([], {
+          month: "short",
+          day: "2-digit",
+          year: "numeric"
+        });
+      }
+
+      function formatQuantity(value) {
+        const number = Number(value || 0);
+        if (!Number.isFinite(number)) return "0";
+        return String(Math.round(number * 1000) / 1000).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+      }
+
+      function formatMoney(value) {
+        return new Intl.NumberFormat("en-PH", {
+          style: "currency",
+          currency: "PHP"
+        }).format(Number(value || 0));
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char];
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

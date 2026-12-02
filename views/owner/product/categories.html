@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .categories-page { display: grid; gap: 18px; max-width: 100%; min-width: 0; overflow-x: hidden; }
+    .page-toolbar, .panel-header, .table-footer, .editor-actions, .item-list-toolbar, .category-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .page-title h1 { margin: 0; color: #111827; font-size: 1.35rem; font-weight: 900; }
+    .search-field, .pager, .rows-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-field {
+      min-height: 42px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #20242a;
+      box-shadow: 0 1px 2px rgba(17,24,39,.06); padding: 0 13px; min-width: 260px; flex-wrap: nowrap; box-sizing: border-box;
+    }
+    .search-field input { width: 210px; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-weight: 700; line-height: 1.2; }
+    .primary-button, .secondary-button, .danger-button {
+      min-height: 42px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #20242a;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer;
+      font: inherit; font-size: .9rem; font-weight: 900; padding: 0 14px;
+    }
+    .primary-button { background: #20242a; border-color: #20242a; color: #fff; }
+    .danger-button { background: #b42318; border-color: #b42318; color: #fff; }
+    .secondary-button:hover { background: #f3f5f7; }
+    .primary-button:disabled, .danger-button:disabled { cursor: not-allowed; opacity: .7; }
+    svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .panel { background: #fff; border: 1px solid #dde1e6; border-radius: 6px; box-shadow: 0 1px 3px rgba(17,24,39,.08); min-width: 0; overflow: visible; }
+    .panel-header { min-height: 58px; border-bottom: 1px solid #dde1e6; padding: 0 18px; }
+    .panel-header h2 { margin: 0; color: #111827; font-size: 1rem; font-weight: 900; }
+    .category-actions { justify-content: flex-end; flex-wrap: nowrap; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: auto; max-height: 540px; scroll-behavior: smooth; scrollbar-width: thin; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+    .categories-table, .category-items-table { width: 100%; border-collapse: collapse; }
+    .categories-table { min-width: 760px; }
+    .category-items-table { min-width: 640px; }
+    th, td { border-bottom: 1px solid #edf0f3; padding: 14px 18px; white-space: nowrap; text-align: left; }
+    th { position: sticky; top: 0; z-index: 2; background: #fff; color: #4b5563; font-size: .82rem; font-weight: 900; }
+    td { color: #111827; font-size: .92rem; font-weight: 700; }
+    .categories-table th:nth-child(3), .categories-table td:nth-child(3), .categories-table th:nth-child(4), .categories-table td:nth-child(4) { text-align: center; }
+    .category-row { cursor: pointer; }
+    .category-row:hover { background: #fafbfc; }
+    .category-row:focus { outline: 3px solid rgba(32,36,42,.14); outline-offset: -3px; }
+    .selection-cell { width: 52px; text-align: center; }
+    .selection-cell input { width: 17px; height: 17px; accent-color: #20242a; }
+    tr.is-selected { background: #FFF1F3; }
+    .table-footer { min-height: 60px; padding: 12px 18px; color: #20242a; font-size: .88rem; font-weight: 800; }
+    .pager button, .rows-select, .small-input { height: 34px; border: 1px solid #d8dde3; border-radius: 7px; background: #fff; color: #20242a; font: inherit; padding: 0 10px; }
+    .small-input { width: 46px; text-align: center; }
+    .empty-row td { color: #6b7280; text-align: center; white-space: normal; }
+    .is-hidden { display: none; }
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.28) !important; padding: 20px;
+      visibility: hidden; opacity: 1; pointer-events: none;
+      isolation: isolate; contain: layout paint style;
+      transform: none !important; filter: none !important; backdrop-filter: none !important;
+      transition: none !important;
+    }
+    .modal-overlay.open { visibility: visible; opacity: 1; pointer-events: auto; }
+    .category-modal, .confirm-modal {
+      width: min(900px, 100%); max-height: min(720px, calc(100vh - 40px)); overflow: auto;
+      background: #fff; border: 1px solid #dde1e6; border-radius: 6px; box-shadow: 0 1px 3px rgba(17,24,39,.08);
+      padding: 18px; display: grid; gap: 16px;
+      opacity: 0; transform: translateY(10px); filter: none !important; backdrop-filter: none !important;
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+    .modal-overlay.open .category-modal, .modal-overlay.open .confirm-modal { opacity: 1; transform: none; }
+    .confirm-modal { width: min(440px, 100%); }
+    .modal-header, .modal-actions, .category-header { display: flex; align-items: center; gap: 14px; }
+    .modal-header { justify-content: space-between; flex-wrap: wrap; }
+    .category-icon {
+      width: 40px; height: 40px; border-radius: 6px; border: 1px solid #dde1e6; background: #fff; color: #20242a;
+      display: grid; place-items: center; flex: 0 0 auto;
+    }
+    .category-title h2, .confirm-modal h2 { margin: 0; color: #111827; font-size: 1.08rem; font-weight: 900; }
+    .category-title span, .confirm-modal p, .selection-count { color: #717680; font-size: .82rem; font-weight: 700; }
+    .confirm-modal p { margin: 0; line-height: 1.5; }
+    .field { display: grid; gap: 7px; }
+    .field label { color: #5f6874; font-size: .78rem; font-weight: 900; }
+    .field input {
+      width: 100%; min-height: 40px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #111827;
+      font: inherit; font-size: .95rem; font-weight: 700; outline: 0; padding: 0 13px;
+    }
+    .field input:focus { border-color: #20242a; box-shadow: 0 0 0 3px rgba(32,36,42,.08); }
+    .form-message {
+      min-height: 38px; border: 1px solid #bbf7d0; border-radius: 6px; background: #f0fdf4; color: #166534;
+      display: none; align-items: center; padding: 9px 12px; font-size: .88rem; font-weight: 800;
+    }
+    .form-message.open { display: flex; }
+    .form-message.error { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+    .success-toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 60020;
+      border: 1px solid #b9dfc8; border-radius: 6px; background: #ecfdf3; color: #16794c;
+      padding: 12px 16px; font-size: .9rem; font-weight: 800; box-shadow: 0 10px 24px rgba(17,24,39,.16);
+    }
+    .success-toast.error { border-color: #efb5b5; background: #fff0f0; color: #9b1c1c; }
+    .item-list-panel { border: 1px solid #dde1e6; border-radius: 6px; overflow: hidden; }
+    .item-list-toolbar { min-height: 54px; padding: 10px 14px; border-bottom: 1px solid #edf0f3; }
+    @media (max-width: 760px) {
+      .page-toolbar, .panel-header, .table-footer, .modal-header, .modal-actions, .editor-actions, .item-list-toolbar, .category-actions { align-items: stretch; flex-direction: column; }
+      .search-field, .search-field input, .primary-button, .secondary-button, .danger-button { width: 100%; }
+    }
+
+    .owner-page .categories-page,
+    .manager-page .categories-page {
+      gap: 12px !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    .owner-page .page-toolbar,
+    .manager-page .page-toolbar,
+    .owner-page .panel-header,
+    .manager-page .panel-header,
+    .owner-page .table-footer,
+    .manager-page .table-footer,
+    .owner-page .editor-actions,
+    .manager-page .editor-actions,
+    .owner-page .item-list-toolbar,
+    .manager-page .item-list-toolbar,
+    .owner-page .category-actions,
+    .manager-page .category-actions {
+      gap: 8px !important;
+    }
+
+    .owner-page .page-title h1,
+    .manager-page .page-title h1 {
+      color: #222222 !important;
+      font-size: 1.15rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .search-field,
+    .manager-page .search-field,
+    .owner-page .primary-button,
+    .manager-page .primary-button,
+    .owner-page .secondary-button,
+    .manager-page .secondary-button,
+    .owner-page .danger-button,
+    .manager-page .danger-button {
+      min-height: 34px !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      padding: 0 10px !important;
+      font-size: 0.86rem !important;
+      font-weight: 600 !important;
+      transition: none !important;
+    }
+
+    .owner-page .search-field,
+    .manager-page .search-field,
+    .owner-page .secondary-button,
+    .manager-page .secondary-button {
+      border: 1px solid #bbbbbb !important;
+      background: #f5f5f5 !important;
+      color: #222222 !important;
+    }
+
+    .owner-page .primary-button,
+    .manager-page .primary-button {
+      border-color: #333333 !important;
+      background: #333333 !important;
+      color: #ffffff !important;
+    }
+
+    .owner-page .danger-button,
+    .manager-page .danger-button {
+      border-color: #9b1c1c !important;
+      background: #ffffff !important;
+      color: #9b1c1c !important;
+    }
+
+    .owner-page .search-field input,
+    .manager-page .search-field input {
+      font-size: 0.88rem !important;
+      font-weight: 400 !important;
+      color: #222222 !important;
+    }
+
+    .owner-page .panel,
+    .manager-page .panel,
+    .owner-page .category-modal,
+    .manager-page .category-modal,
+    .owner-page .confirm-modal,
+    .manager-page .confirm-modal,
+    .owner-page .item-list-panel,
+    .manager-page .item-list-panel {
+      border: 1px solid #cccccc !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .panel-header,
+    .manager-page .panel-header,
+    .owner-page .item-list-toolbar,
+    .manager-page .item-list-toolbar {
+      min-height: 0 !important;
+      padding: 10px 12px !important;
+      border-bottom: 1px solid #dddddd !important;
+    }
+
+    .owner-page .panel-header h2,
+    .manager-page .panel-header h2,
+    .owner-page .category-title h2,
+    .manager-page .category-title h2,
+    .owner-page .confirm-modal h2,
+    .manager-page .confirm-modal h2 {
+      color: #222222 !important;
+      font-size: 0.98rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .category-title span,
+    .manager-page .category-title span,
+    .owner-page .confirm-modal p,
+    .manager-page .confirm-modal p,
+    .owner-page .selection-count,
+    .manager-page .selection-count {
+      color: #555555 !important;
+      font-size: 0.82rem !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .table-wrap,
+    .manager-page .table-wrap {
+      max-height: 540px !important;
+      padding-bottom: 0 !important;
+      scrollbar-width: auto !important;
+    }
+
+    .owner-page .categories-table,
+    .manager-page .categories-table {
+      min-width: 720px !important;
+      table-layout: fixed !important;
+    }
+
+    .owner-page .categories-table th:nth-child(1),
+    .owner-page .categories-table td:nth-child(1),
+    .manager-page .categories-table th:nth-child(1),
+    .manager-page .categories-table td:nth-child(1) {
+      width: 52px !important;
+    }
+
+    .owner-page .categories-table th:nth-child(2),
+    .owner-page .categories-table td:nth-child(2),
+    .manager-page .categories-table th:nth-child(2),
+    .manager-page .categories-table td:nth-child(2) {
+      width: 36% !important;
+      text-align: left !important;
+    }
+
+    .owner-page .categories-table th:nth-child(3),
+    .owner-page .categories-table td:nth-child(3),
+    .manager-page .categories-table th:nth-child(3),
+    .manager-page .categories-table td:nth-child(3) {
+      width: 20% !important;
+      text-align: center !important;
+    }
+
+    .owner-page .categories-table th:nth-child(4),
+    .owner-page .categories-table td:nth-child(4),
+    .manager-page .categories-table th:nth-child(4),
+    .manager-page .categories-table td:nth-child(4) {
+      width: 20% !important;
+      text-align: center !important;
+    }
+
+    .owner-page .categories-table th:nth-child(5),
+    .owner-page .categories-table td:nth-child(5),
+    .manager-page .categories-table th:nth-child(5),
+    .manager-page .categories-table td:nth-child(5) {
+      width: 190px !important;
+      text-align: left !important;
+    }
+
+    .owner-page .category-items-table,
+    .manager-page .category-items-table {
+      min-width: 620px !important;
+    }
+
+    .owner-page th,
+    .owner-page td,
+    .manager-page th,
+    .manager-page td {
+      padding: 10px 12px !important;
+      border-bottom: 1px solid #dddddd !important;
+      font-size: 0.86rem !important;
+      font-weight: 400 !important;
+      color: #222222 !important;
+    }
+
+    .owner-page th,
+    .manager-page th {
+      background: #eeeeee !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page tr.is-selected,
+    .manager-page tr.is-selected {
+      background: #f3f3f3 !important;
+    }
+
+    .owner-page .table-footer,
+    .manager-page .table-footer {
+      min-height: 0 !important;
+      padding: 10px 12px !important;
+      font-size: 0.84rem !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .pager,
+    .manager-page .pager,
+    .owner-page .rows-control,
+    .manager-page .rows-control {
+      gap: 8px !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .pager button,
+    .manager-page .pager button,
+    .owner-page .rows-select,
+    .manager-page .rows-select,
+    .owner-page .small-input,
+    .manager-page .small-input,
+    .owner-page .field input,
+    .manager-page .field input {
+      border: 1px solid #bbbbbb !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .modal-overlay,
+    .manager-page .modal-overlay {
+      background: rgba(0, 0, 0, 0.28) !important;
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .owner-page .categories-page > :not(.modal-overlay),
+    .manager-page .categories-page > :not(.modal-overlay),
+    .owner-page .categories-page .panel,
+    .manager-page .categories-page .panel,
+    .owner-page .categories-page .panel-header,
+    .manager-page .categories-page .panel-header,
+    .owner-page .categories-page .table-wrap,
+    .manager-page .categories-page .table-wrap,
+    .owner-page .categories-page .categories-table,
+    .manager-page .categories-page .categories-table,
+    .owner-page .categories-page .table-footer,
+    .manager-page .categories-page .table-footer {
+      opacity: 1 !important;
+      transform: none !important;
+      scale: 1 !important;
+      translate: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .owner-page .categories-page.modal-open > :not(.modal-overlay),
+    .manager-page .categories-page.modal-open > :not(.modal-overlay) {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .owner-page .category-modal,
+    .manager-page .category-modal,
+    .owner-page .confirm-modal,
+    .manager-page .confirm-modal {
+      padding: 14px !important;
+      gap: 12px !important;
+    }
+
+    .owner-page .category-icon,
+    .manager-page .category-icon {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 2px !important;
+      border-color: #cccccc !important;
+    }
+
+    .owner-page .field,
+    .manager-page .field {
+      gap: 5px !important;
+    }
+
+    .owner-page .field label,
+    .manager-page .field label {
+      color: #333333 !important;
+      font-size: 0.82rem !important;
+      font-weight: 600 !important;
+    }
+
+    .owner-page .field input,
+    .manager-page .field input {
+      min-height: 34px !important;
+      padding: 6px 8px !important;
+      font-size: 0.9rem !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .field input:focus,
+    .manager-page .field input:focus {
+      border-color: #555555 !important;
+      outline: 1px solid #555555 !important;
+    }
+
+    .owner-page .form-message,
+    .manager-page .form-message {
+      min-height: 34px !important;
+      border-radius: 2px !important;
+      padding: 8px 10px !important;
+      font-size: 0.84rem !important;
+      font-weight: 400 !important;
+    }
+
+    @media (max-width: 900px) {
+      .owner-page .page-toolbar,
+      .manager-page .page-toolbar {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .owner-page .search-field,
+      .manager-page .search-field,
+      .owner-page .search-field input,
+      .manager-page .search-field input {
+        width: 100% !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .owner-page,
+      .manager-page {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
+
+      .owner-page .panel-header,
+      .manager-page .panel-header,
+      .owner-page .table-footer,
+      .manager-page .table-footer,
+      .owner-page .modal-header,
+      .manager-page .modal-header,
+      .owner-page .modal-actions,
+      .manager-page .modal-actions,
+      .owner-page .editor-actions,
+      .manager-page .editor-actions,
+      .owner-page .item-list-toolbar,
+      .manager-page .item-list-toolbar,
+      .owner-page .category-actions,
+      .manager-page .category-actions {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .owner-page .primary-button,
+      .manager-page .primary-button,
+      .owner-page .secondary-button,
+      .manager-page .secondary-button,
+      .owner-page .danger-button,
+      .manager-page .danger-button {
+        width: 100% !important;
+      }
+
+      .owner-page .table-wrap,
+      .manager-page .table-wrap {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+
+      .owner-page .categories-table,
+      .owner-page .categories-table thead,
+      .owner-page .categories-table tbody,
+      .owner-page .categories-table tr,
+      .owner-page .categories-table td,
+      .owner-page .category-items-table,
+      .owner-page .category-items-table thead,
+      .owner-page .category-items-table tbody,
+      .owner-page .category-items-table tr,
+      .owner-page .category-items-table td,
+      .manager-page .categories-table,
+      .manager-page .categories-table thead,
+      .manager-page .categories-table tbody,
+      .manager-page .categories-table tr,
+      .manager-page .categories-table td,
+      .manager-page .category-items-table,
+      .manager-page .category-items-table thead,
+      .manager-page .category-items-table tbody,
+      .manager-page .category-items-table tr,
+      .manager-page .category-items-table td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      .owner-page .categories-table thead,
+      .owner-page .category-items-table thead,
+      .manager-page .categories-table thead,
+      .manager-page .category-items-table thead {
+        display: none !important;
+      }
+
+      .owner-page .categories-table tr,
+      .owner-page .category-items-table tr,
+      .manager-page .categories-table tr,
+      .manager-page .category-items-table tr {
+        border-bottom: 1px solid #cccccc !important;
+        padding: 8px 0 !important;
+      }
+
+      .owner-page .categories-table td,
+      .owner-page .category-items-table td,
+      .manager-page .categories-table td,
+      .manager-page .category-items-table td {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        padding: 7px 10px !important;
+        white-space: normal !important;
+        text-align: right !important;
+      }
+
+      .owner-page .categories-table td::before,
+      .owner-page .category-items-table td::before,
+      .manager-page .categories-table td::before,
+      .manager-page .category-items-table td::before {
+        content: attr(data-label);
+        flex: 0 0 38%;
+        color: #555555;
+        font-weight: 600;
+        text-align: left;
+      }
+
+      .owner-page .selection-cell,
+      .manager-page .selection-cell {
+        width: 100% !important;
+        justify-content: flex-start !important;
+      }
+
+      .owner-page .selection-cell::before,
+      .manager-page .selection-cell::before,
+      .owner-page .empty-row td::before,
+      .manager-page .empty-row td::before {
+        content: "" !important;
+        display: none !important;
+      }
+
+      .owner-page .modal-overlay,
+      .manager-page .modal-overlay {
+        align-items: flex-start !important;
+        padding: 12px !important;
+      }
+
+      .owner-page .category-modal,
+      .manager-page .category-modal,
+      .owner-page .confirm-modal,
+      .manager-page .confirm-modal {
+        max-height: calc(100vh - 24px) !important;
+        width: 100% !important;
+      }
+
+      .owner-page .category-header,
+      .manager-page .category-header {
+        align-items: flex-start !important;
+      }
+    }
+
+    .owner-page .categories-page,
+    .manager-page .categories-page {
+      display: grid !important;
+      gap: 14px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+    }
+
+    .owner-page .categories-page .page-toolbar,
+    .manager-page .categories-page .page-toolbar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 14px !important;
+      width: 100% !important;
+      min-height: 42px !important;
+      min-width: 0 !important;
+      flex-wrap: nowrap !important;
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 7000 !important;
+    }
+
+    .owner-page .categories-page .table-panel,
+    .manager-page .categories-page .table-panel {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      border: 1px solid #dde1e6 !important;
+      border-radius: 4px !important;
+      background: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05) !important;
+      overflow: hidden !important;
+    }
+
+    .owner-page .categories-page .table-header,
+    .manager-page .categories-page .table-header {
+      min-height: 58px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 16px !important;
+      padding: 8px 16px !important;
+      border-bottom: 1px solid #dde1e6 !important;
+      background: #FFF1F3 !important;
+      flex-wrap: nowrap !important;
+    }
+
+    .owner-page .categories-page .table-title-group,
+    .manager-page .categories-page .table-title-group {
+      display: grid !important;
+      gap: 4px !important;
+      min-width: max-content !important;
+      flex: 0 0 auto !important;
+    }
+
+    .owner-page .categories-page .table-header h1,
+    .manager-page .categories-page .table-header h1 {
+      margin: 0 !important;
+      color: #111827 !important;
+      font-family: Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0 !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      overflow-wrap: normal !important;
+    }
+
+    .owner-page .categories-page .table-count,
+    .manager-page .categories-page .table-count {
+      color: #717680 !important;
+      font-size: 0.82rem !important;
+      font-weight: 600 !important;
+    }
+
+    .owner-page .categories-page .table-header-actions,
+    .manager-page .categories-page .table-header-actions {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 10px !important;
+      min-width: 0 !important;
+      flex: 0 1 auto !important;
+      margin-left: auto !important;
+      flex-wrap: nowrap !important;
+    }
+
+    .owner-page .categories-page :where(.primary-button, .secondary-button, .danger-button, .search-field),
+    .manager-page .categories-page :where(.primary-button, .secondary-button, .danger-button, .search-field) {
+      height: 38px !important;
+      min-height: 38px !important;
+      max-height: 38px !important;
+      border-radius: 6px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      padding: 0 12px !important;
+      font: inherit !important;
+      font-size: 0.9rem !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      box-shadow: none !important;
+      box-sizing: border-box !important;
+    }
+
+    .owner-page .categories-page .search-field,
+    .manager-page .categories-page .search-field {
+      width: min(300px, 32vw) !important;
+      min-width: 240px !important;
+      max-width: 300px !important;
+      margin: 0 !important;
+      border: 1px solid #d8dde3 !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      cursor: text !important;
+      flex: 0 1 300px !important;
+      flex-wrap: nowrap !important;
+    }
+
+    .owner-page .categories-page .search-field input,
+    .manager-page .categories-page .search-field input {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      padding: 0 !important;
+      color: #20242a !important;
+      font: inherit !important;
+      font-size: 0.9rem !important;
+      font-weight: 700 !important;
+      outline: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .categories-page .primary-button,
+    .manager-page .categories-page .primary-button {
+      border: 1px solid #20242a !important;
+      background: #20242a !important;
+      color: #ffffff !important;
+      white-space: nowrap !important;
+    }
+
+    .owner-page .categories-page .secondary-button,
+    .manager-page .categories-page .secondary-button {
+      border: 1px solid #d8dde3 !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+    }
+
+    .owner-page .categories-page .danger-button,
+    .manager-page .categories-page .danger-button {
+      border: 1px solid #efb9b9 !important;
+      background: #ffffff !important;
+      color: #b42318 !important;
+    }
+
+    .owner-page .categories-page .table-header-actions .delete-selected-categories-button {
+      height: 34px !important;
+      min-height: 34px !important;
+      max-height: 34px !important;
+      padding: 0 10px !important;
+      border: 1px solid #9b1c1c !important;
+      border-radius: 2px !important;
+      background: #ffffff !important;
+      color: #9b1c1c !important;
+      font-size: 0.86rem !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+      transition: none !important;
+    }
+
+    .owner-page .categories-page .table-header-actions .delete-selected-categories-button[hidden] {
+      display: none !important;
+    }
+
+    .owner-page .categories-page .table-header-actions .add-category-button,
+    .owner-page .categories-page .table-header-actions .delete-selected-categories-button,
+    .manager-page .categories-page .table-header-actions .add-category-button,
+    .manager-page .categories-page .table-header-actions .delete-selected-categories-button {
+      flex: 0 0 auto !important;
+      margin: 0 !important;
+    }
+
+    @media (min-width: 1025px) {
+      .owner-page .categories-page .table-header-actions .add-category-button,
+      .manager-page .categories-page .table-header-actions .add-category-button {
+        font-weight: 400 !important;
+      }
+    }
+
+    .owner-page .categories-page .table-wrap,
+    .manager-page .categories-page .table-wrap {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      max-height: 560px !important;
+      padding-bottom: 6px !important;
+      overflow-x: auto !important;
+      overflow-y: auto !important;
+      scrollbar-width: thin !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-x: contain !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table),
+    .manager-page .categories-page :where(.categories-table, .category-items-table) {
+      display: table !important;
+      width: max-content !important;
+      border-collapse: collapse !important;
+      table-layout: auto !important;
+    }
+
+    .owner-page .categories-page .categories-table,
+    .manager-page .categories-page .categories-table {
+      min-width: 720px !important;
+    }
+
+    .owner-page .categories-page .category-items-table,
+    .manager-page .categories-page .category-items-table {
+      min-width: 620px !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table) thead,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) thead {
+      display: table-header-group !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table) tbody,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) tbody {
+      display: table-row-group !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table) tr,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) tr {
+      display: table-row !important;
+      border: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table) th,
+    .owner-page .categories-page :where(.categories-table, .category-items-table) td,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) th,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) td {
+      display: table-cell !important;
+      min-height: 0 !important;
+      border-bottom: 1px solid #edf0f3 !important;
+      padding: 11px 12px !important;
+      color: #111827 !important;
+      font-size: 0.92rem !important;
+      font-weight: 700 !important;
+      line-height: 1.35 !important;
+      text-align: left !important;
+      white-space: nowrap !important;
+      vertical-align: middle !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table) th,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) th {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 100 !important;
+      padding: 8px 12px !important;
+      background: #FFF1F3 !important;
+      color: #4b5563 !important;
+      font-size: 0.82rem !important;
+      font-weight: 800 !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table) td::before,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) td::before {
+      content: none !important;
+      display: none !important;
+    }
+
+    .owner-page .categories-page :where(.categories-table, .category-items-table) th:first-child,
+    .owner-page .categories-page :where(.categories-table, .category-items-table) td:first-child,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) th:first-child,
+    .manager-page .categories-page :where(.categories-table, .category-items-table) td:first-child {
+      width: 52px !important;
+      text-align: center !important;
+    }
+
+    .owner-page .categories-page .categories-table th:nth-child(n + 3),
+    .owner-page .categories-page .categories-table td:nth-child(n + 3),
+    .owner-page .categories-page .category-items-table th:nth-child(n + 3),
+    .owner-page .categories-page .category-items-table td:nth-child(n + 3),
+    .manager-page .categories-page .categories-table th:nth-child(n + 3),
+    .manager-page .categories-page .categories-table td:nth-child(n + 3),
+    .manager-page .categories-page .category-items-table th:nth-child(n + 3),
+    .manager-page .categories-page .category-items-table td:nth-child(n + 3) {
+      text-align: center !important;
+    }
+
+    .owner-page .categories-page .table-footer,
+    .manager-page .categories-page .table-footer {
+      min-height: 55px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px 14px !important;
+      padding: 8px 16px !important;
+      border-top: 0 !important;
+      background: #ffffff !important;
+      flex-wrap: wrap !important;
+    }
+
+    .owner-page .categories-page :where(.pager, .table-settings),
+    .manager-page .categories-page :where(.pager, .table-settings) {
+      min-height: 32px !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      color: #20242a !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      flex-wrap: wrap !important;
+    }
+
+    .owner-page .categories-page .pager button,
+    .manager-page .categories-page .pager button {
+      min-width: 60px !important;
+      height: 28px !important;
+      min-height: 28px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      padding: 0 8px !important;
+      font: inherit !important;
+      font-size: 0.76rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .categories-page :where(.small-input, .rows-select),
+    .manager-page .categories-page :where(.small-input, .rows-select) {
+      height: 32px !important;
+      min-height: 32px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 7px !important;
+      background-color: #ffffff !important;
+      color: #20242a !important;
+      padding: 0 9px !important;
+      font: inherit !important;
+      font-size: 0.86rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .categories-page .small-input,
+    .manager-page .categories-page .small-input {
+      width: 50px !important;
+      min-width: 50px !important;
+      flex-basis: 50px !important;
+      text-align: center !important;
+    }
+
+    .owner-page .categories-page .rows-select,
+    .manager-page .categories-page .rows-select {
+      width: 56px !important;
+      min-width: 56px !important;
+      max-width: 56px !important;
+      flex-basis: 56px !important;
+    }
+
+    @media (min-width: 761px) {
+      .owner-page .categories-page .table-wrap {
+        overflow-x: auto !important;
+      }
+
+      .owner-page .categories-page :where(.categories-table, .category-items-table) {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+      }
+
+      .owner-page .categories-page :where(.categories-table, .category-items-table) th,
+      .owner-page .categories-page :where(.categories-table, .category-items-table) td {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .owner-page .categories-page,
+      .manager-page .categories-page {
+        gap: 14px !important;
+      }
+
+      .owner-page .categories-page .page-toolbar,
+      .manager-page .categories-page .page-toolbar,
+      .owner-page .categories-page .table-header,
+      .manager-page .categories-page .table-header {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+      }
+
+      .owner-page .categories-page .table-header,
+      .manager-page .categories-page .table-header {
+        padding: 12px !important;
+      }
+
+      .owner-page .categories-page .table-header-actions,
+      .manager-page .categories-page .table-header-actions {
+        width: 100% !important;
+        margin-left: 0 !important;
+        flex-wrap: wrap !important;
+      }
+
+      .owner-page .categories-page .table-header-actions .search-field,
+      .manager-page .categories-page .table-header-actions .search-field {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: 1 1 100% !important;
+        order: 1 !important;
+      }
+
+      .owner-page .categories-page .table-header-actions .add-category-button,
+      .owner-page .categories-page .table-header-actions .delete-selected-categories-button,
+      .manager-page .categories-page .table-header-actions .add-category-button,
+      .manager-page .categories-page .table-header-actions .delete-selected-categories-button {
+        width: 100% !important;
+        order: 2 !important;
+      }
+
+      .owner-page .categories-page .table-wrap,
+      .manager-page .categories-page .table-wrap {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        max-height: 560px !important;
+      }
+
+      .owner-page .categories-page .table-footer,
+      .manager-page .categories-page .table-footer,
+      .owner-page .categories-page .modal-header,
+      .manager-page .categories-page .modal-header,
+      .owner-page .categories-page .modal-actions,
+      .manager-page .categories-page .modal-actions,
+      .owner-page .categories-page .editor-actions,
+      .manager-page .categories-page .editor-actions,
+      .owner-page .categories-page .item-list-toolbar,
+      .manager-page .categories-page .item-list-toolbar {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .owner-page .categories-page :where(.pager, .table-settings),
+      .manager-page .categories-page :where(.pager, .table-settings) {
+        width: 100% !important;
+        justify-content: flex-start !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .owner-page .categories-page .modal-overlay,
+      .manager-page .categories-page .modal-overlay {
+        inset: 70px 0 0 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 12px 18px 20px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+      }
+
+      .owner-page .categories-page .category-modal,
+      .manager-page .categories-page .category-modal {
+        width: min(100%, 340px) !important;
+        max-height: calc(100vh - 112px) !important;
+        padding: 12px !important;
+        gap: 10px !important;
+        border-radius: 8px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+      }
+
+      @supports (height: 100dvh) {
+        .owner-page .categories-page .category-modal,
+        .manager-page .categories-page .category-modal {
+          max-height: calc(100dvh - 112px) !important;
+        }
+      }
+
+      .owner-page .categories-page .category-modal .modal-header,
+      .manager-page .categories-page .category-modal .modal-header {
+        gap: 10px !important;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid #e5e7eb !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-header,
+      .manager-page .categories-page .category-modal .category-header {
+        width: 100% !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-icon,
+      .manager-page .categories-page .category-modal .category-icon {
+        width: 32px !important;
+        height: 32px !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-title h2,
+      .manager-page .categories-page .category-modal .category-title h2 {
+        font-size: 1rem !important;
+        line-height: 1.2 !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-title span,
+      .manager-page .categories-page .category-modal .category-title span {
+        font-size: 0.78rem !important;
+        line-height: 1.35 !important;
+      }
+
+      .owner-page .categories-page .category-modal .modal-actions,
+      .manager-page .categories-page .category-modal .modal-actions {
+        width: 100% !important;
+        gap: 8px !important;
+      }
+
+      .owner-page .categories-page .category-modal .field,
+      .manager-page .categories-page .category-modal .field {
+        gap: 5px !important;
+      }
+
+      .owner-page .categories-page .category-modal .field input,
+      .manager-page .categories-page .category-modal .field input {
+        min-height: 36px !important;
+      }
+
+      .owner-page .categories-page .category-modal .item-list-panel,
+      .manager-page .categories-page .category-modal .item-list-panel {
+        max-height: min(290px, calc(100vh - 340px)) !important;
+        overflow: hidden !important;
+      }
+
+      .owner-page .categories-page .category-modal .item-list-toolbar,
+      .manager-page .categories-page .category-modal .item-list-toolbar {
+        min-height: 0 !important;
+        gap: 8px !important;
+        padding: 10px !important;
+      }
+
+      .owner-page .categories-page .category-modal .table-wrap,
+      .manager-page .categories-page .category-modal .table-wrap {
+        display: block !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        max-height: 220px !important;
+        padding-bottom: 0 !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-items-table,
+      .manager-page .categories-page .category-modal .category-items-table {
+        display: table !important;
+        width: max-content !important;
+        min-width: 520px !important;
+        border-collapse: collapse !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-items-table thead,
+      .manager-page .categories-page .category-modal .category-items-table thead {
+        display: table-header-group !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-items-table tbody,
+      .manager-page .categories-page .category-modal .category-items-table tbody {
+        display: table-row-group !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-items-table tr,
+      .manager-page .categories-page .category-modal .category-items-table tr {
+        display: table-row !important;
+        padding: 0 !important;
+        border-bottom: 0 !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-items-table th,
+      .owner-page .categories-page .category-modal .category-items-table td,
+      .manager-page .categories-page .category-modal .category-items-table th,
+      .manager-page .categories-page .category-modal .category-items-table td {
+        display: table-cell !important;
+        width: auto !important;
+        padding: 10px 12px !important;
+        white-space: nowrap !important;
+        text-align: left !important;
+        vertical-align: middle !important;
+      }
+
+      .owner-page .categories-page .category-modal .category-items-table td::before,
+      .manager-page .categories-page .category-modal .category-items-table td::before {
+        content: none !important;
+        display: none !important;
+      }
+
+      .owner-page .categories-page .confirm-modal,
+      .manager-page .categories-page .confirm-modal {
+        width: min(100%, 340px) !important;
+        max-height: calc(100vh - 112px) !important;
+        border-radius: 8px !important;
+      }
+    }
+
+    .owner-page .categories-page .category-delete-dialog,
+    .manager-page .categories-page .category-delete-dialog {
+      width: min(460px, 100%) !important;
+      max-height: calc(100vh - 32px) !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      overflow: hidden !important;
+      border: 1px solid #d0d5dd !important;
+      border-radius: 4px !important;
+      background: #ffffff !important;
+      box-shadow: 0 14px 30px rgba(17, 24, 39, 0.16) !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .owner-page .categories-page .category-delete-header,
+    .manager-page .categories-page .category-delete-header {
+      min-height: 65px !important;
+      padding: 12px 14px !important;
+      border-bottom: 1px solid #e4e7ec !important;
+      background: #fff1f3 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+    }
+
+    .owner-page .categories-page .category-delete-header h2,
+    .manager-page .categories-page .category-delete-header h2 {
+      margin: 0 !important;
+      color: #252525 !important;
+      font-size: 1rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .categories-page .category-delete-close,
+    .manager-page .categories-page .category-delete-close {
+      width: 36px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 !important;
+      border: 1px solid #c7c7c7 !important;
+      border-radius: 3px !important;
+      background: #ffffff !important;
+      color: #222222 !important;
+      font-size: 1.1rem !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+      flex: 0 0 auto !important;
+    }
+
+    .owner-page .categories-page .category-delete-close:hover,
+    .manager-page .categories-page .category-delete-close:hover {
+      background: #f3f4f6 !important;
+    }
+
+    .owner-page .categories-page .category-delete-body,
+    .manager-page .categories-page .category-delete-body {
+      display: grid !important;
+      gap: 12px !important;
+      padding: 18px !important;
+      min-height: 0 !important;
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
+    }
+
+    .owner-page .categories-page .category-delete-body p,
+    .manager-page .categories-page .category-delete-body p {
+      margin: 0 !important;
+      color: #475467 !important;
+      font-size: 0.92rem !important;
+      font-weight: 400 !important;
+      line-height: 1.5 !important;
+    }
+
+    .owner-page .categories-page .category-delete-footer,
+    .manager-page .categories-page .category-delete-footer {
+      display: flex !important;
+      justify-content: flex-end !important;
+      gap: 8px !important;
+      padding: 10px 14px !important;
+      border-top: 1px solid #e4e7ec !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .categories-page .category-delete-footer button,
+    .manager-page .categories-page .category-delete-footer button {
+      min-height: 38px !important;
+      width: auto !important;
+      border-radius: 4px !important;
+      font-size: 0.88rem !important;
+    }
+
+    @media (max-width: 480px) {
+      .owner-page .categories-page .category-delete-dialog,
+      .manager-page .categories-page .category-delete-dialog {
+        width: 100% !important;
+        max-height: calc(100vh - 24px) !important;
+      }
+
+      .owner-page .categories-page .category-delete-body,
+      .manager-page .categories-page .category-delete-body {
+        padding: 16px !important;
+      }
+
+      .owner-page .categories-page .category-delete-footer,
+      .manager-page .categories-page .category-delete-footer {
+        flex-wrap: wrap !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .owner-page .categories-page .table-header-actions .add-category-button,
+      .manager-page .categories-page .table-header-actions .add-category-button {
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 12.48px !important;
+        font-weight: 400 !important;
+        line-height: 12.48px !important;
+        letter-spacing: normal !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      let categories = [];
+      let products = [];
+      let categoryProductsRequestId = 0;
+      let categoryLoadInFlight = null;
+      let categoryLoadQueued = false;
+      let currentPage = 1;
+      let editingCategory = null;
+      let selectedCategories = new Set();
+      let pendingDeleteCategories = [];
+      let categoryDeleteModalTrigger = null;
+      let selectedItems = new Set();
+      let pendingRemovalIds = [];
+
+      page.innerHTML = `
+        <section class="categories-page" aria-label="Categories">
+          <div class="page-toolbar">
+            <div class="page-title">
+              <h1>Categories</h1>
+            </div>
+          </div>
+
+          <section class="panel table-panel" aria-label="Categories table">
+            <div class="panel-header table-header">
+              <div class="table-title-group">
+                <h1>All Categories</h1>
+                <div class="table-count" data-category-count>0 categories</div>
+              </div>
+              <div class="category-actions table-header-actions" aria-label="Category actions">
+                <label class="search-field" for="category-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="category-search" type="search" placeholder="Search categories">
+                </label>
+                <button class="primary-button add-category-button" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+                  Add Category
+                </button>
+                <button class="danger-button delete-selected-categories-button" type="button" hidden>Delete</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="categories-table">
+                <thead>
+                  <tr>
+                    <th class="selection-cell" scope="col">
+                      <input class="select-all-categories" type="checkbox" aria-label="Select all categories">
+                    </th>
+                    <th>Category Name</th>
+                    <th>Items</th>
+                    <th>Active Items</th>
+                    <th>Last Updated</th>
+                  </tr>
+                </thead>
+                <tbody data-category-rows></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" aria-label="Previous page">Previous</button>
+                <button type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input" type="number" min="1" value="1" aria-label="Current page">
+                <span data-page-count>of 1</span>
+              </div>
+              <div class="rows-control table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option><option>100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <div class="modal-overlay" data-category-modal aria-hidden="true">
+            <section class="category-modal" role="dialog" aria-modal="true" aria-label="Category editor">
+              <div class="modal-header">
+                <div class="category-header">
+                  <div class="category-icon">
+                    <svg viewBox="0 0 24 24"><path d="M20 7 12 3 4 7l8 4 8-4z"></path><path d="M4 7v10l8 4 8-4V7"></path><path d="M12 11v10"></path></svg>
+                  </div>
+                  <div class="category-title">
+                    <h2 data-editor-title>Category Editor</h2>
+                    <span data-editor-subtitle>Manage category details and assigned items.</span>
+                  </div>
+                </div>
+                <div class="modal-actions">
+                  <button class="secondary-button cancel-category-button" type="button">Cancel</button>
+                  <button class="primary-button save-category-button" type="button">Save Category</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="category-name">Category Name</label>
+                <input id="category-name" type="text">
+              </div>
+              <div class="form-message" data-category-message role="status" aria-live="polite"></div>
+
+              <section class="item-list-panel" aria-label="Items in this category" data-item-editor>
+                <div class="item-list-toolbar">
+                  <span class="selection-count" data-selection-count>Select items to remove from this category.</span>
+                  <button class="danger-button delete-selected-items-button" type="button" hidden>Delete</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="category-items-table">
+                    <thead>
+                      <tr>
+                        <th class="selection-cell" scope="col">
+                          <input class="select-all-items" type="checkbox" aria-label="Select all items in this category">
+                        </th>
+                        <th scope="col">Item Name</th>
+                        <th scope="col">Barcode</th>
+                        <th scope="col">Stock</th>
+                      </tr>
+                    </thead>
+                    <tbody data-category-item-rows></tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+          </div>
+
+          <div class="modal-overlay" data-confirm-modal aria-hidden="true">
+            <section class="confirm-modal" role="dialog" aria-modal="true" aria-label="Confirm remove items">
+              <h2>Remove selected items?</h2>
+              <p data-confirm-message>The selected items will be removed from this category.</p>
+              <div class="editor-actions">
+                <button class="secondary-button cancel-remove-button" type="button">Cancel</button>
+                <button class="danger-button confirm-remove-button" type="button">Delete</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="modal-overlay" data-category-delete-modal aria-hidden="true">
+            <section class="confirm-modal category-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-category-title">
+              <header class="category-delete-header">
+                <h2 id="delete-category-title">Delete Category</h2>
+                <button class="category-delete-close" type="button" aria-label="Close delete confirmation">&times;</button>
+              </header>
+              <div class="category-delete-body">
+                <p data-category-delete-message></p>
+                <p data-category-delete-warning hidden>The items assigned to this category will be moved to No Category.</p>
+              </div>
+              <footer class="category-delete-footer">
+                <button class="secondary-button cancel-category-delete-button" type="button">Cancel</button>
+                <button class="danger-button confirm-category-delete-button" type="button">Delete Category</button>
+              </footer>
+            </section>
+          </div>
+        </section>
+      `;
+
+      const rowsBody = page.querySelector("[data-category-rows]");
+      const countTarget = page.querySelector("[data-category-count]");
+      const searchInput = page.querySelector("#category-search");
+      const previousPageButton = page.querySelector('.pager button[aria-label="Previous page"]');
+      const nextPageButton = page.querySelector('.pager button[aria-label="Next page"]');
+      const currentPageInput = page.querySelector('.pager input[aria-label="Current page"]');
+      const pageCountTarget = page.querySelector("[data-page-count]");
+      const rowsPerPageSelect = page.querySelector(".rows-select");
+      const selectAllCategories = page.querySelector(".select-all-categories");
+      const deleteCategoriesButton = page.querySelector(".delete-selected-categories-button");
+      const categoryModal = page.querySelector("[data-category-modal]");
+      const confirmModal = page.querySelector("[data-confirm-modal]");
+      const categoryDeleteModal = page.querySelector("[data-category-delete-modal]");
+      const categoryDeleteMessage = page.querySelector("[data-category-delete-message]");
+      const categoryDeleteWarning = page.querySelector("[data-category-delete-warning]");
+      const closeCategoryDeleteButton = page.querySelector(".category-delete-close");
+      const cancelCategoryDeleteButton = page.querySelector(".cancel-category-delete-button");
+      const confirmCategoryDeleteButton = page.querySelector(".confirm-category-delete-button");
+      const categoryInput = page.querySelector("#category-name");
+      const categoryMessage = page.querySelector("[data-category-message]");
+      const editorTitle = page.querySelector("[data-editor-title]");
+      const editorSubtitle = page.querySelector("[data-editor-subtitle]");
+      const itemRowsBody = page.querySelector("[data-category-item-rows]");
+      const selectionCount = page.querySelector("[data-selection-count]");
+      const selectAllItems = page.querySelector(".select-all-items");
+      const deleteItemsButton = page.querySelector(".delete-selected-items-button");
+      const confirmMessage = page.querySelector("[data-confirm-message]");
+      const confirmRemoveButton = page.querySelector(".confirm-remove-button");
+
+      page.querySelector(".add-category-button").addEventListener("click", function () {
+        openCategoryEditor(null);
+      });
+      page.querySelector(".cancel-category-button").addEventListener("click", closeCategoryEditor);
+      page.querySelector(".save-category-button").addEventListener("click", saveCategory);
+      deleteCategoriesButton.addEventListener("click", deleteSelectedCategories);
+      closeCategoryDeleteButton.addEventListener("click", closeCategoryDeleteModal);
+      cancelCategoryDeleteButton.addEventListener("click", closeCategoryDeleteModal);
+      confirmCategoryDeleteButton.addEventListener("click", confirmCategoryDeletion);
+      page.querySelector(".cancel-remove-button").addEventListener("click", closeConfirmModal);
+      confirmRemoveButton.addEventListener("click", removeSelectedItems);
+      deleteItemsButton.addEventListener("click", openConfirmModal);
+      selectAllCategories.addEventListener("change", toggleAllCategories);
+      selectAllItems.addEventListener("change", toggleAllItems);
+      categoryModal.addEventListener("click", function (event) {
+        if (event.target === categoryModal) closeCategoryEditor();
+      });
+      confirmModal.addEventListener("click", function (event) {
+        if (event.target === confirmModal) closeConfirmModal();
+      });
+      categoryDeleteModal.addEventListener("click", function (event) {
+        if (event.target === categoryDeleteModal) closeCategoryDeleteModal();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && categoryDeleteModal.classList.contains("open")) {
+          closeCategoryDeleteModal();
+        }
+      });
+      searchInput.addEventListener("input", function () {
+        currentPage = 1;
+        renderCategories();
+      });
+      previousPageButton.addEventListener("click", function () {
+        if (currentPage > 1) {
+          currentPage -= 1;
+          renderCategories();
+        }
+      });
+      nextPageButton.addEventListener("click", function () {
+        currentPage += 1;
+        renderCategories();
+      });
+      rowsPerPageSelect.addEventListener("change", function () {
+        currentPage = 1;
+        renderCategories();
+      });
+      currentPageInput.addEventListener("change", function () {
+        const requestedPage = Number.parseInt(currentPageInput.value, 10);
+        currentPage = Number.isFinite(requestedPage) ? requestedPage : 1;
+        renderCategories();
+      });
+
+      function loadData() {
+        if (categoryLoadInFlight) {
+          categoryLoadQueued = true;
+          return categoryLoadInFlight;
+        }
+        rowsBody.innerHTML = '<tr class="empty-row"><td colspan="5"><strong>Loading categories...</strong></td></tr>';
+        const loadTask = (async function () {
+          try {
+            const result = await window.SakamotoApi.getCategories();
+            categories = result.categories || [];
+            products = [];
+            renderCategories();
+          } catch (error) {
+            rowsBody.innerHTML = '<tr class="empty-row"><td colspan="5"><strong>' + escapeHtml(error.message) + '</strong></td></tr>';
+          }
+        })();
+        let guardedLoad;
+        guardedLoad = loadTask.finally(async function () {
+          if (categoryLoadInFlight !== guardedLoad) return;
+          categoryLoadInFlight = null;
+          if (categoryLoadQueued) {
+            categoryLoadQueued = false;
+            await loadData();
+          }
+        });
+        categoryLoadInFlight = guardedLoad;
+        return guardedLoad;
+      }
+
+      function renderCategories() {
+        const query = searchInput.value.trim().toLowerCase();
+        const visibleCategories = categories.filter(function (category) {
+          return !query || String(category.name || "").toLowerCase().includes(query);
+        });
+        const pageSize = Math.max(1, Number.parseInt(rowsPerPageSelect.value, 10) || 10);
+        const totalPages = Math.max(1, Math.ceil(visibleCategories.length / pageSize));
+        currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+        const startIndex = (currentPage - 1) * pageSize;
+        const pageCategories = visibleCategories.slice(startIndex, startIndex + pageSize);
+        currentPageInput.value = String(currentPage);
+        currentPageInput.max = String(totalPages);
+        pageCountTarget.textContent = "of " + totalPages;
+        previousPageButton.disabled = currentPage === 1;
+        nextPageButton.disabled = currentPage === totalPages;
+        countTarget.textContent = visibleCategories.length + " categor" + (visibleCategories.length === 1 ? "y" : "ies");
+
+        if (!pageCategories.length) {
+          rowsBody.innerHTML = '<tr class="empty-row"><td colspan="5"><strong>No matching categories</strong></td></tr>';
+          updateCategorySelectionState(visibleCategories);
+          return;
+        }
+
+        rowsBody.innerHTML = pageCategories.map(function (category) {
+          return `
+            <tr class="category-row${selectedCategories.has(category.name) ? " is-selected" : ""}" data-category-name="${escapeAttribute(category.name)}" tabindex="0" aria-label="Edit ${escapeHtml(category.name)}">
+              <td class="selection-cell" data-label="">
+                <input class="category-check" type="checkbox" data-category-name="${escapeAttribute(category.name)}" aria-label="Select ${escapeHtml(category.name)}"${selectedCategories.has(category.name) ? " checked" : ""}>
+              </td>
+              <td data-label="Category Name">${escapeHtml(category.name)}</td>
+              <td data-label="Items">${Number(category.itemCount || 0)}</td>
+              <td data-label="Active Items">${Number(category.activeItemCount || 0)}</td>
+              <td data-label="Last Updated">${formatDate(category.updatedAt || category.createdAt)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        rowsBody.querySelectorAll(".category-check").forEach(function (checkbox) {
+          checkbox.addEventListener("change", function () {
+            if (checkbox.checked) {
+              selectedCategories.add(checkbox.dataset.categoryName);
+              checkbox.closest("tr").classList.add("is-selected");
+            } else {
+              selectedCategories.delete(checkbox.dataset.categoryName);
+              checkbox.closest("tr").classList.remove("is-selected");
+            }
+            updateCategorySelectionState(visibleCategories);
+          });
+        });
+
+        rowsBody.querySelectorAll(".category-row").forEach(function (row) {
+          row.addEventListener("click", function (event) {
+            if (event.target.closest("input, label, button, a")) return;
+            const category = categories.find(function (item) {
+              return item.name === row.dataset.categoryName;
+            });
+            openCategoryEditor(category || { name: row.dataset.categoryName });
+          });
+          row.addEventListener("keydown", function (event) {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            if (event.target.closest("input, label, button, a")) return;
+            event.preventDefault();
+            const category = categories.find(function (item) {
+              return item.name === row.dataset.categoryName;
+            });
+            openCategoryEditor(category || { name: row.dataset.categoryName });
+          });
+        });
+
+        updateCategorySelectionState(visibleCategories);
+      }
+
+      function toggleAllCategories(event) {
+        const query = searchInput.value.trim().toLowerCase();
+        const visibleCategories = categories.filter(function (category) {
+          return !query || String(category.name || "").toLowerCase().includes(query);
+        });
+
+        visibleCategories.forEach(function (category) {
+          if (event.currentTarget.checked) {
+            selectedCategories.add(category.name);
+          } else {
+            selectedCategories.delete(category.name);
+          }
+        });
+
+        rowsBody.querySelectorAll(".category-check").forEach(function (checkbox) {
+          checkbox.checked = event.currentTarget.checked;
+          checkbox.closest("tr").classList.toggle("is-selected", checkbox.checked);
+        });
+
+        updateCategorySelectionState(visibleCategories);
+      }
+
+      function updateCategorySelectionState(visibleCategories) {
+        const visibleNames = visibleCategories.map(function (category) {
+          return category.name;
+        });
+        const selectedVisibleCount = visibleNames.filter(function (name) {
+          return selectedCategories.has(name);
+        }).length;
+
+        selectAllCategories.disabled = visibleNames.length === 0;
+        selectAllCategories.checked = visibleNames.length > 0 && selectedVisibleCount === visibleNames.length;
+        selectAllCategories.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < visibleNames.length;
+        deleteCategoriesButton.hidden = selectedCategories.size === 0;
+        deleteCategoriesButton.textContent = selectedCategories.size > 1 ? "Delete (" + selectedCategories.size + ")" : "Delete";
+      }
+
+      function deleteSelectedCategories() {
+        const selected = categories.filter(function (category) {
+          return selectedCategories.has(category.name);
+        });
+        if (!selected.length) return;
+
+        pendingDeleteCategories = selected;
+        const quotedNames = selected.map(function (category) {
+          return "\u2018" + category.name + "\u2019";
+        });
+        const categoryNames = quotedNames.length === 1
+          ? quotedNames[0]
+          : quotedNames.slice(0, -1).join(", ") + " and " + quotedNames[quotedNames.length - 1];
+        categoryDeleteMessage.textContent = "Are you sure you want to delete " + categoryNames + "?";
+        categoryDeleteWarning.hidden = !selected.some(function (category) {
+          return Number(category.itemCount || 0) > 0;
+        });
+        categoryDeleteModalTrigger = document.activeElement;
+        categoryDeleteModal.classList.add("open");
+        categoryDeleteModal.setAttribute("aria-hidden", "false");
+        confirmCategoryDeleteButton.focus();
+      }
+
+      function closeCategoryDeleteModal() {
+        categoryDeleteModal.classList.remove("open");
+        categoryDeleteModal.setAttribute("aria-hidden", "true");
+        pendingDeleteCategories = [];
+        categoryDeleteWarning.hidden = true;
+        if (categoryDeleteModalTrigger && !categoryDeleteModalTrigger.hidden) {
+          categoryDeleteModalTrigger.focus();
+        }
+        categoryDeleteModalTrigger = null;
+      }
+
+      async function confirmCategoryDeletion() {
+        if (!pendingDeleteCategories.length) return;
+        const selected = pendingDeleteCategories.slice();
+
+        deleteCategoriesButton.disabled = true;
+        deleteCategoriesButton.textContent = "Deleting...";
+        confirmCategoryDeleteButton.disabled = true;
+        confirmCategoryDeleteButton.textContent = "Deleting...";
+
+        try {
+          await Promise.all(selected.map(function (category) {
+            return window.SakamotoApi.deleteCategory(category.id);
+          }));
+          selectedCategories = new Set();
+          selectAllCategories.checked = false;
+          selectAllCategories.indeterminate = false;
+          closeCategoryDeleteModal();
+          await loadData();
+          showCategoryDeleteToast(selected.length === 1 ? "Category deleted successfully." : "Categories deleted successfully.");
+        } catch (error) {
+          showCategoryDeleteToast(error.message || "Unable to delete category.", true);
+        } finally {
+          deleteCategoriesButton.disabled = false;
+          deleteCategoriesButton.textContent = "Delete";
+          deleteCategoriesButton.hidden = selectedCategories.size === 0;
+          confirmCategoryDeleteButton.disabled = false;
+          confirmCategoryDeleteButton.textContent = "Delete Category";
+        }
+      }
+
+      function showCategoryDeleteToast(message, isError) {
+        const existingToast = document.querySelector("[data-success-toast]");
+        if (existingToast) existingToast.remove();
+
+        const toast = document.createElement("div");
+        toast.className = "success-toast" + (isError ? " error" : "");
+        toast.dataset.successToast = "true";
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", isError ? "assertive" : "polite");
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        window.setTimeout(function () {
+          toast.remove();
+        }, 3200);
+      }
+
+      function openCategoryEditor(category) {
+        editingCategory = category;
+        selectedItems = new Set();
+        products = [];
+        categoryInput.value = category ? category.name : "";
+        hideCategoryMessage();
+        editorTitle.textContent = category ? "Edit Category" : "Add Category";
+        editorSubtitle.textContent = category ? "Correct the category name and manage assigned items." : "Save the category before assigning items.";
+        page.querySelector("[data-item-editor]").hidden = !category;
+        categoryModal.classList.add("open");
+        categoryModal.setAttribute("aria-hidden", "false");
+        categoryInput.focus();
+        if (category) loadCategoryProducts(category.name);
+        else renderCategoryItems();
+      }
+
+      function closeCategoryEditor() {
+        categoryModal.classList.remove("open");
+        categoryModal.setAttribute("aria-hidden", "true");
+        editingCategory = null;
+        selectedItems = new Set();
+        products = [];
+        categoryProductsRequestId += 1;
+      }
+
+      async function loadCategoryProducts(categoryName) {
+        const requestId = ++categoryProductsRequestId;
+        products = [];
+        itemRowsBody.innerHTML = '<tr class="empty-row"><td colspan="4"><strong>Loading category items...</strong></td></tr>';
+        try {
+          const result = await window.SakamotoApi.getCategoryProducts(categoryName);
+          if (requestId !== categoryProductsRequestId || !editingCategory || editingCategory.name !== categoryName) return;
+          products = result.products || [];
+          renderCategoryItems();
+        } catch (error) {
+          if (requestId !== categoryProductsRequestId || !editingCategory || editingCategory.name !== categoryName) return;
+          itemRowsBody.innerHTML = '<tr class="empty-row"><td colspan="4"><strong>' + escapeHtml(error.message) + '</strong></td></tr>';
+          showCategoryMessage(error.message || "Unable to load category items.", true);
+        }
+      }
+
+      async function saveCategory() {
+        const name = categoryInput.value.trim();
+        if (!name) {
+          showCategoryMessage("Category name is required.", true);
+          return;
+        }
+
+        const saveButton = page.querySelector(".save-category-button");
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        try {
+          let saveResult = null;
+          if (editingCategory && editingCategory.id) {
+            await window.SakamotoApi.updateCategory(editingCategory.id, { name: name });
+          } else {
+            saveResult = await window.SakamotoApi.saveCategory({ name: name });
+          }
+
+          if (editingCategory && !editingCategory.id && editingCategory.name !== name) {
+            const productsToMove = getCategoryProducts(editingCategory.name);
+            await Promise.all(productsToMove.map(function (product) {
+              return window.SakamotoApi.updateProduct(product.id, Object.assign({}, product, { category: name }));
+            }));
+          }
+
+          await refreshDataAfterEditorChange(name);
+          showCategoryMessage(editingCategory && editingCategory.id
+            ? "Category updated successfully."
+            : saveResult && saveResult.restored
+              ? "Category restored successfully."
+              : "Category saved successfully.");
+        } catch (error) {
+          showCategoryMessage(error.message, true);
+        } finally {
+          saveButton.disabled = false;
+          saveButton.textContent = "Save Category";
+        }
+      }
+
+      function showCategoryMessage(message, isError) {
+        categoryMessage.textContent = message;
+        categoryMessage.classList.toggle("error", Boolean(isError));
+        categoryMessage.classList.add("open");
+      }
+
+      function hideCategoryMessage() {
+        categoryMessage.textContent = "";
+        categoryMessage.classList.remove("open");
+        categoryMessage.classList.remove("error");
+      }
+
+      function renderCategoryItems() {
+        const categoryItems = editingCategory ? getCategoryProducts(editingCategory.name) : [];
+        selectedItems = new Set(Array.from(selectedItems).filter(function (productId) {
+          return categoryItems.some(function (product) {
+            return Number(product.id) === Number(productId);
+          });
+        }));
+
+        if (!editingCategory) {
+          itemRowsBody.innerHTML = "";
+          updateSelectionState(categoryItems);
+          return;
+        }
+
+        if (!categoryItems.length) {
+          itemRowsBody.innerHTML = '<tr class="empty-row"><td colspan="4"><strong>No items are assigned to this category.</strong></td></tr>';
+          updateSelectionState(categoryItems);
+          return;
+        }
+
+        itemRowsBody.innerHTML = categoryItems.map(function (product) {
+          const checked = selectedItems.has(Number(product.id)) ? " checked" : "";
+          return `
+            <tr${checked ? ' class="is-selected"' : ""}>
+              <td class="selection-cell" data-label="">
+                <input class="category-item-check" type="checkbox" data-product-id="${product.id}" aria-label="Select ${escapeHtml(product.name)}"${checked}>
+              </td>
+              <td data-label="Item Name">${escapeHtml(product.name)}</td>
+              <td data-label="Barcode">${escapeHtml(product.productCode || product.barcode || "-")}</td>
+              <td data-label="Stock">${product.trackStock ? String(product.inStock) : "-"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        itemRowsBody.querySelectorAll(".category-item-check").forEach(function (checkbox) {
+          checkbox.addEventListener("change", function () {
+            const id = Number(checkbox.dataset.productId);
+            if (checkbox.checked) {
+              selectedItems.add(id);
+              checkbox.closest("tr").classList.add("is-selected");
+            } else {
+              selectedItems.delete(id);
+              checkbox.closest("tr").classList.remove("is-selected");
+            }
+            updateSelectionState(categoryItems);
+          });
+        });
+
+        updateSelectionState(categoryItems);
+      }
+
+      function toggleAllItems(event) {
+        const categoryItems = editingCategory ? getCategoryProducts(editingCategory.name) : [];
+        selectedItems = new Set();
+
+        if (event.currentTarget.checked) {
+          categoryItems.forEach(function (product) {
+            selectedItems.add(Number(product.id));
+          });
+        }
+
+        itemRowsBody.querySelectorAll(".category-item-check").forEach(function (checkbox) {
+          checkbox.checked = event.currentTarget.checked;
+          checkbox.closest("tr").classList.toggle("is-selected", checkbox.checked);
+        });
+
+        updateSelectionState(categoryItems);
+      }
+
+      function updateSelectionState(categoryItems) {
+        const totalItems = categoryItems.length;
+        const selectedCount = selectedItems.size;
+        selectionCount.textContent = selectedCount === 0
+          ? "Select items to remove from this category."
+          : selectedCount === 1
+            ? "1 item selected"
+            : selectedCount + " items selected";
+        deleteItemsButton.hidden = selectedCount === 0;
+        selectAllItems.disabled = totalItems === 0;
+        selectAllItems.checked = totalItems > 0 && selectedCount === totalItems;
+        selectAllItems.indeterminate = selectedCount > 0 && selectedCount < totalItems;
+      }
+
+      function openConfirmModal() {
+        pendingRemovalIds = Array.from(selectedItems);
+        if (!pendingRemovalIds.length) return;
+
+        confirmMessage.textContent = pendingRemovalIds.length === 1
+          ? "This item will be removed from " + editingCategory.name + ". The item record will stay in the product list."
+          : "These " + pendingRemovalIds.length + " items will be removed from " + editingCategory.name + ". The item records will stay in the product list.";
+        confirmModal.classList.add("open");
+        confirmModal.setAttribute("aria-hidden", "false");
+        confirmRemoveButton.focus();
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.remove("open");
+        confirmModal.setAttribute("aria-hidden", "true");
+        pendingRemovalIds = [];
+      }
+
+      async function removeSelectedItems() {
+        if (!pendingRemovalIds.length || !editingCategory) return;
+
+        confirmRemoveButton.disabled = true;
+        confirmRemoveButton.textContent = "Deleting...";
+        deleteItemsButton.disabled = true;
+        deleteItemsButton.textContent = "Deleting...";
+
+        try {
+          const productsToRemove = products.filter(function (product) {
+            return pendingRemovalIds.includes(Number(product.id));
+          });
+
+          await Promise.all(productsToRemove.map(function (product) {
+            return window.SakamotoApi.updateProduct(product.id, Object.assign({}, product, { category: "No category" }));
+          }));
+
+          selectedItems = new Set();
+          closeConfirmModal();
+          await refreshDataAfterEditorChange(editingCategory.name);
+        } catch (error) {
+          window.alert(error.message);
+        } finally {
+          confirmRemoveButton.disabled = false;
+          confirmRemoveButton.textContent = "Delete";
+          deleteItemsButton.disabled = false;
+          deleteItemsButton.textContent = "Delete";
+        }
+      }
+
+      async function refreshDataAfterEditorChange(categoryName) {
+        const result = await window.SakamotoApi.getCategories();
+        categories = result.categories || [];
+        renderCategories();
+
+        if (categoryModal.classList.contains("open")) {
+          editingCategory = categories.find(function (category) {
+            return category.name === categoryName;
+          }) || editingCategory;
+          if (editingCategory) await loadCategoryProducts(editingCategory.name);
+        }
+      }
+
+      function getCategoryProducts(categoryName) {
+        return products.filter(function (product) {
+          return (product.category || "No category") === categoryName;
+        }).sort(function (a, b) {
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "-";
+        return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function escapeAttribute(value) {
+        return escapeHtml(value).replace(/`/g, "&#96;");
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+
+      loadData();
+      window.addEventListener("sakamoto:inventory-updated", loadData);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") loadData();
+      });
+    });
+  </script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=owner-desktop-toolbar-1"></script>
+  <script src="../../../assets/js/owner-desktop-layout.js?v=owner-wide-layout-2"></script>
+</body>
+</html>

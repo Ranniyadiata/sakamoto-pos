@@ -1,0 +1,2673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .counting-page {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0;
+    }
+
+    body:has(.counting-page) {
+      height: auto !important;
+      min-height: 100vh;
+      overflow-y: auto !important;
+    }
+
+    .manager-layout:has(.counting-page),
+    .manager-main:has(.counting-page),
+    .manager-page:has(.counting-page) {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    .manager-layout:has(.counting-page),
+    .manager-page:has(.counting-page) {
+      min-height: 100vh;
+    }
+
+    .page-toolbar,
+    .count-controls,
+    .table-footer,
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-toolbar,
+    .table-footer,
+    .form-actions {
+      justify-content: space-between;
+    }
+
+    .page-toolbar {
+      width: 100%;
+      align-items: flex-start;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .manager-page .counting-page .page-toolbar {
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      margin: 0 !important;
+    }
+
+    .manager-page .counting-page .back-button {
+      align-self: flex-start !important;
+      margin-left: 0 !important;
+    }
+
+    .page-title {
+      display: grid;
+      gap: 4px;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.24rem;
+      font-weight: 800;
+    }
+
+    .page-title span {
+      color: #667085;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .count-card {
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      overflow: hidden;
+    }
+
+    .count-controls {
+      min-height: 76px;
+      border-bottom: 1px solid #e6e9ee;
+      padding: 16px 20px;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 180px;
+    }
+
+    .field.item-field {
+      flex: 1 1 320px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .field.quantity-field {
+      width: 140px;
+    }
+
+    .field label {
+      color: #5f6874;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 38px;
+      border: 0;
+      border-bottom: 1px solid #d8dde3;
+      border-radius: 0;
+      background: transparent;
+      color: #111827;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: 0;
+      padding: 0 4px;
+    }
+
+    .reason-entry input,
+    .reason-entry select,
+    .reason-entry textarea {
+      width: 100%;
+      height: 38px;
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: 0;
+      padding: 0 10px;
+    }
+
+    .reason-entry textarea {
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 8px 10px;
+      resize: none;
+      overflow-y: auto;
+    }
+
+    .field input:focus,
+    .reason-entry input:focus,
+    .reason-entry select:focus,
+    .reason-entry textarea:focus {
+      border-bottom-color: #20242a;
+      box-shadow: 0 1px 0 #20242a;
+    }
+
+    .reason-entry input:focus,
+    .reason-entry select:focus,
+    .reason-entry textarea:focus {
+      border: 1px solid #20242a;
+      box-shadow: 0 0 0 3px rgba(32, 36, 42, 0.08);
+    }
+
+    .count-item-suggestions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 70;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 12px 26px rgba(17, 24, 39, 0.14);
+      padding: 4px 0;
+    }
+
+    .count-item-suggestions[hidden] {
+      display: none !important;
+    }
+
+    .count-item-suggestion {
+      width: 100%;
+      min-height: 38px;
+      border: 0;
+      background: #ffffff;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      text-align: left;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .count-item-suggestion:hover,
+    .count-item-suggestion:focus {
+      background: #f3f5f7;
+      outline: 0;
+    }
+
+    .text-button,
+    .primary-button,
+    .secondary-button {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 0 13px;
+    }
+
+    .primary-button {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .text-button {
+      border-color: transparent;
+      background: transparent;
+      color: #267348;
+      padding-inline: 4px;
+    }
+
+    .text-button:hover,
+    .secondary-button:hover {
+      background: #f3f5f7;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: none;
+      overflow-x: auto;
+      overflow-y: clip;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    .count-table {
+      width: 100%;
+      min-width: 880px;
+      border-collapse: collapse;
+    }
+
+    .count-table th,
+    .count-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 20px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .count-table th {
+      background: #FFF1F3;
+      color: #4b5563;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .count-table td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .count-table th:nth-child(n+2),
+    .count-table td:nth-child(n+2) {
+      text-align: right;
+    }
+
+    .count-table th:nth-child(2),
+    .count-table td:nth-child(2) {
+      text-align: center;
+    }
+
+    .count-table th:nth-child(6),
+    .count-table td:nth-child(6) {
+      min-width: clamp(166px, 15vw, 210px);
+    }
+
+    .item-name {
+      display: grid;
+      gap: 2px;
+    }
+
+    .item-name-line {
+      display: contents;
+    }
+
+    .item-name:has(.planned-warning) .item-name-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .item-name span {
+      color: #667085;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .planned-warning {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      border: 1px solid #f0c36a;
+      border-radius: 50%;
+      background: #fff8e6;
+      color: #9a6700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .planned-warning::after {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 240px;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      background: #20242a;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.16);
+      content: attr(data-tooltip);
+      display: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.35;
+      padding: 7px 9px;
+      text-align: left;
+      white-space: normal;
+      z-index: 20;
+    }
+
+    .planned-warning:hover::after,
+    .planned-warning:focus::after {
+      display: block;
+    }
+
+
+    .reasons-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .reasons-cell > * {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .reason-count {
+      text-align: left;
+    }
+
+    .reasons-cell .reason-count-button {
+      line-height: 1.2;
+    }
+
+    .reason-breakdown {
+      white-space: normal;
+      text-align: left;
+    }
+
+    .adjustment-status {
+      color: #667085;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .adjustment-pending {
+      color: #9a6700;
+    }
+
+    .adjustment-applied {
+      color: #267348;
+    }
+
+    .quantity-field input {
+      text-align: right;
+    }
+
+    .reason-count-button,
+    .reason-edit-button,
+    .reason-remove-button {
+      border: 0;
+      background: transparent;
+      color: #267348;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 5px 2px;
+    }
+
+    .reason-edit-button {
+      color: #667085;
+      text-decoration: underline;
+    }
+
+    .manage-reasons-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70040 !important;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.46);
+      backdrop-filter: blur(3px);
+    }
+
+    .manage-reasons-modal-backdrop.open {
+      display: flex;
+    }
+
+    .manage-reasons-modal {
+      display: flex;
+      flex-direction: column;
+      width: min(980px, calc(100vw - 32px));
+      max-width: 100%;
+      max-height: calc(100dvh - 32px);
+      min-height: 0;
+      margin: auto;
+      overflow: hidden;
+    }
+
+    .manage-reasons-body {
+      display: grid;
+      align-content: start;
+      gap: 6px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px 16px !important;
+    }
+
+    .reason-item-summary {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      border: 1px solid #edf0f3;
+      border-left: 3px solid #be123c;
+      border-radius: 6px;
+      background: #fbfcfd;
+      padding: 10px;
+    }
+
+    .reason-item-summary > div {
+      display: grid;
+      align-content: start;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .reason-item-summary span,
+    .reason-item-summary strong {
+      overflow-wrap: anywhere;
+    }
+
+    .reason-item-summary span {
+      color: #667085;
+      font-size: 0.75rem;
+      font-weight: 650;
+    }
+
+    .reason-item-summary strong {
+      color: #111827;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .reason-allocation-help {
+      margin: 0;
+      color: #5f6874;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .reason-entry-list {
+      display: grid;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: min(45vh, 360px);
+      min-width: 0;
+      gap: 4px;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      overscroll-behavior: contain;
+    }
+
+    .reason-entry {
+      display: grid;
+      min-width: 860px;
+      grid-template-columns: minmax(150px, 1.5fr) minmax(80px, 0.7fr) minmax(160px, 2.2fr) max-content;
+      grid-template-rows: auto auto auto;
+      align-items: start;
+      column-gap: 8px;
+      row-gap: 2px;
+      border-bottom: 1px solid #edf0f3;
+      padding-bottom: 5px;
+    }
+
+    .reason-entry .field {
+      display: grid;
+      min-width: 0;
+      gap: 4px;
+    }
+
+    .reason-entry .reason-field {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .reason-entry .quantity-field {
+      grid-column: 2;
+      grid-row: 1;
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .reason-entry .remarks-field {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .reason-entry .reason-expiration-fields {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      align-self: start;
+      gap: 8px;
+      margin-top: 4px;
+      padding: 10px;
+      border: 1px solid #e4e7ec;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .reason-stock-batch {
+      display: grid;
+      grid-template-columns: minmax(100px, 0.75fr) minmax(180px, 1.25fr) max-content max-content;
+      align-items: end;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid #e4e7ec;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .reason-stock-batch-title {
+      grid-column: 1 / -1;
+      color: #475467;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .reason-stock-batch .no-expiry-field {
+      align-self: end;
+      min-height: 38px;
+      padding-bottom: 8px;
+    }
+
+    .add-stock-batch-button,
+    .remove-stock-batch-button {
+      align-self: end;
+      min-height: 38px;
+      white-space: nowrap;
+    }
+
+    .add-stock-batch-button {
+      justify-self: start;
+      margin: 0;
+    }
+
+    .reason-entry .quantity-field input {
+      min-width: 0;
+      padding-inline: 6px;
+    }
+
+    .reason-entry .reason-remove-button {
+      align-self: start;
+      margin-top: 24px;
+      grid-column: 4;
+      grid-row: 1;
+    }
+
+    .reason-entry:not(.has-expiration) {
+      grid-template-columns: minmax(150px, 1.5fr) minmax(80px, 0.7fr) minmax(160px, 2.2fr) max-content;
+    }
+
+    .reason-validation-message {
+      min-height: 1.25em;
+      margin: 0;
+      color: #b42318;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .reason-quantity-error {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      width: max-content;
+      max-width: 100%;
+      color: #b42318;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .reason-expiration-fields {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .reason-expiration-fields[hidden] {
+      display: none !important;
+    }
+
+    .reason-expiration-fields .no-expiry-field {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 20px;
+      white-space: nowrap;
+    }
+
+    .reason-expiration-fields .no-expiry-field input {
+      width: auto;
+      height: auto;
+      min-height: 0;
+    }
+
+    .manage-reasons-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .manage-reasons-actions > div,
+    .manage-reasons-actions > .add-another-reason-button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reason-remove-button {
+      min-height: 38px;
+      padding-inline: 10px;
+      white-space: nowrap;
+    }
+
+    .difference-positive {
+      color: #16794c;
+    }
+
+    .difference-negative {
+      color: #b42318;
+    }
+
+    .empty-row td {
+      padding: 44px 20px;
+      color: #667085;
+      text-align: center !important;
+    }
+
+    .form-actions {
+      border-top: 1px solid #edf0f3;
+      padding: 14px 20px;
+      justify-content: flex-end;
+    }
+
+    .message-line:empty {
+      display: none;
+    }
+
+    .message-line:not(:empty) {
+      margin-right: auto;
+      color: #40556f;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .message-line.error {
+      color: #b42318;
+    }
+
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 24, 39, 0.34);
+      padding: 20px;
+    }
+
+    .confirm-modal-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-modal {
+      width: min(420px, 100%);
+      border: 1px solid #dde1e6;
+      border-radius: 7px;
+      background: #ffffff;
+      box-shadow: 0 14px 30px rgba(17, 24, 39, 0.16);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .confirm-modal h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .confirm-modal p {
+      margin: 0;
+      color: #5f6874;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .completion-summary {
+      color: #5f6874;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .completion-validation-modal {
+      width: min(420px, 100%);
+      max-height: calc(100vh - 40px);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .completion-validation-modal > h2,
+    .completion-validation-modal > p,
+    .completion-validation-modal > .confirm-actions {
+      flex: 0 0 auto;
+    }
+
+    .completion-validation-list {
+      max-height: min(260px, max(0px, calc(100vh - 300px)));
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin: 0;
+      padding: 0 0 0 20px;
+      color: #5f6874;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .completion-validation-list li + li {
+      margin-top: 6px;
+    }
+
+    .complete-confirm-modal {
+      width: min(640px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow: hidden;
+    }
+
+    .completion-summary h3 {
+      margin: 0;
+      color: #344054;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stock-change-table {
+      display: grid;
+      border: 1px solid #e4e7ec;
+      border-radius: 6px;
+    }
+
+    .stock-change-list {
+      max-height: min(260px, max(0px, calc(100vh - 320px)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .stock-change-header,
+    .stock-change-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+    }
+
+    .stock-change-header {
+      background: #f8fafc;
+      color: #667085;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .stock-change-row {
+      border-top: 1px solid #eaecf0;
+      color: #344054;
+    }
+
+    .stock-change-header > :not(:first-child),
+    .stock-change-row > :not(:first-child) {
+      text-align: center;
+    }
+
+    .stock-change-item {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .stock-change-value {
+      white-space: nowrap;
+    }
+
+    .stock-change-value.positive {
+      color: #067647;
+      font-weight: 700;
+    }
+
+    .stock-change-value.negative {
+      color: #b42318;
+      font-weight: 700;
+    }
+
+    .stock-change-value.unchanged {
+      color: #667085;
+    }
+
+    @media (max-width: 480px) {
+      .stock-change-header,
+      .stock-change-row {
+        grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding: 8px 7px;
+        font-size: 0.76rem;
+      }
+
+      .stock-change-header {
+        font-size: 0.68rem;
+      }
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .manager-page.manager-page .counting-page .manager-notification-shell.manager-notification-shell {
+      display: none !important;
+    }
+
+    body:has(.manager-page .counting-page) .manager-layout.manager-layout .manager-notification-shell.manager-notification-shell {
+      display: none !important;
+    }
+
+    body:has(.manager-page .counting-page) .manager-layout.manager-layout .manager-user-card.manager-user-card {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      .page-toolbar,
+      .count-controls,
+      .form-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .field,
+      .field.quantity-field,
+      .primary-button,
+      .secondary-button,
+      .text-button {
+        width: 100%;
+      }
+
+      .count-table th,
+      .count-table td {
+        padding: 13px 14px;
+      }
+
+      .reason-item-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .reason-entry {
+        gap: 6px;
+      }
+
+      .reason-entry-list {
+        overflow-x: auto;
+      }
+
+      .reason-entry {
+        min-width: 640px;
+      }
+
+      .manage-reasons-actions {
+        align-items: center;
+        flex-direction: row;
+        gap: 8px;
+      }
+
+      .manage-reasons-actions > div {
+        flex: 0 0 auto;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+
+      .manage-reasons-actions > .add-another-reason-button {
+        flex: 0 1 auto;
+        width: auto;
+        white-space: nowrap;
+      }
+
+      .manage-reasons-actions > div > button,
+      .manage-reasons-actions > .add-another-reason-button,
+      .reason-entry .reason-remove-button {
+        width: auto;
+      }
+
+      .manage-reasons-modal .modal-footer {
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .reason-remove-button {
+        justify-self: end;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .reason-item-summary {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .manager-page .counting-page .manage-reasons-modal-backdrop {
+        align-items: center;
+        padding: 12px;
+      }
+
+      .manager-page .counting-page .manage-reasons-modal {
+        width: 100%;
+        max-width: 440px;
+        max-height: calc(100dvh - 24px);
+        border-radius: 8px;
+      }
+
+      .manager-page .counting-page .manage-reasons-modal .modal-header {
+        flex: 0 0 auto;
+        padding: 14px 16px;
+      }
+
+      .manager-page .counting-page .manage-reasons-body {
+        gap: 10px;
+        padding: 12px !important;
+        overflow-x: hidden;
+      }
+
+      .manager-page .counting-page .reason-item-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 9px;
+      }
+
+      .manager-page .counting-page .reason-entry-list {
+        overflow-x: auto;
+        overflow-y: auto;
+      }
+
+      .manager-page .counting-page .reason-entry {
+        min-width: 640px;
+        grid-template-columns: minmax(0, 1fr) minmax(84px, 0.45fr);
+        grid-template-rows: auto auto auto auto auto;
+        column-gap: 8px;
+        row-gap: 8px;
+        padding: 0 0 10px;
+      }
+
+      .manager-page .counting-page .reason-entry .reason-field {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+
+      .manager-page .counting-page .reason-entry .quantity-field {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .manager-page .counting-page .reason-entry .remarks-field {
+        grid-column: 1 / -1;
+        grid-row: 4;
+      }
+
+      .manager-page .counting-page .reason-entry .reason-remove-button {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: 0;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .manager-page .counting-page .reason-entry .reason-quantity-error {
+        grid-column: 1 / -1;
+        grid-row: 5;
+        width: auto;
+        white-space: normal;
+      }
+
+      .manager-page .counting-page .reason-entry .reason-expiration-fields {
+        grid-column: 1 / -1;
+        grid-row: 3;
+      }
+
+      .manager-page .counting-page .reason-stock-batch {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: end;
+      }
+
+      .manager-page .counting-page .reason-stock-batch .no-expiry-field {
+        grid-column: 1;
+      }
+
+      .manager-page .counting-page .reason-stock-batch .remove-stock-batch-button {
+        grid-column: 2;
+      }
+
+      .manager-page .counting-page .manage-reasons-actions {
+        flex: 0 0 auto;
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .manager-page .counting-page .manage-reasons-actions > div {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .manager-page .counting-page .manage-reasons-actions > .add-another-reason-button {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .manager-page .counting-page .manage-reasons-actions > div > button {
+        width: auto;
+      }
+
+      .manager-page .counting-page .count-controls .field.item-field {
+        width: 320px;
+        max-width: 100%;
+        min-width: 0;
+        flex: 0 1 auto;
+        align-self: center;
+      }
+
+      .manager-page .counting-page .count-controls #count-item {
+        width: 100%;
+        height: 36px !important;
+        min-height: 36px !important;
+        box-sizing: border-box;
+        padding: 0 13px;
+        border: 1px solid #d8dde3;
+        border-radius: 2px;
+        background: #ffffff;
+      }
+
+      .manager-page .counting-page .count-controls .add-item-button {
+        width: 320px;
+        max-width: 100%;
+        min-width: 0;
+        height: 36px;
+        min-height: 36px;
+        box-sizing: border-box;
+        align-self: center;
+        padding: 0 12px;
+        border: 1px solid #20242a;
+        border-radius: 6px;
+        background: #20242a;
+        color: #ffffff !important;
+      }
+
+      .manager-page .counting-page .count-controls .add-item-button:hover {
+        background: #343a40;
+      }
+    }
+
+    @media (min-width: 1101px) {
+      .manager-page .counting-page .page-toolbar.manager-profile-toolbar-host {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        gap: 12px !important;
+        width: 100% !important;
+        padding-top: 8px !important;
+      }
+
+      .manager-page .counting-page .page-toolbar.manager-profile-toolbar-host > .back-button {
+        align-self: center !important;
+      }
+
+      .manager-page .counting-page .page-toolbar.manager-profile-toolbar-host > .manager-notification-shell {
+        margin-left: auto !important;
+        align-self: center !important;
+      }
+
+      .manager-page .counting-page .page-toolbar.manager-profile-toolbar-host > .manager-user-card {
+        align-self: center !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script src="../../../assets/js/api.js?v=inventory-counting-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4&manager-rag-chat-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".manager-page");
+      if (!page) return;
+
+      const INVENTORY_COUNT_REASONS = ["Loss", "Damage", "Expired", "Counting Error", "Found Stock", "Manual Correction"];
+      const countNumber = new URLSearchParams(window.location.search).get("count") || "";
+      const unplannedStorageKey = "sakamoto.inventoryCountUnplanned." + countNumber;
+      let count = null;
+      let products = [];
+      let countItems = [];
+      let plannedProductIds = new Set();
+      let unplannedProductIds = loadUnplannedProductIds();
+      let countItemsRevision = 0;
+      let isSaving = false;
+      let refreshInFlight = null;
+      let refreshQueued = false;
+      const liveRefreshIntervalMs = 10000;
+
+      page.innerHTML = `
+        <section class="counting-page" aria-label="Inventory counting">
+          <div class="page-toolbar">
+            <a class="secondary-button back-button" href="Inventory-counts.html">Back</a>
+            <div class="page-title">
+              <h1>Inventory Counting</h1>
+              <span data-page-subtitle>Loading inventory count...</span>
+            </div>
+          </div>
+
+          <section class="count-card" aria-label="Counting process">
+            <div class="count-controls">
+              <div class="field item-field">
+                <label for="count-item">Count Item</label>
+                <input id="count-item" type="text" placeholder="Search item" autocomplete="off">
+                <div class="count-item-suggestions" data-count-item-suggestions hidden></div>
+              </div>
+              <button class="text-button add-item-button" type="button">+ Add Item</button>
+            </div>
+
+            <div class="table-wrap keep-table-wrap">
+              <table class="count-table keep-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th data-stock-baseline-label>Current Stock</th>
+                    <th data-stock-result-label>Adjustment Stock</th>
+                    <th>Stock Change</th>
+                    <th>Stock Value Change</th>
+                    <th>Reason Details</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-count-body></tbody>
+              </table>
+            </div>
+
+            <div class="form-actions">
+              <div class="message-line" data-message></div>
+              <button class="secondary-button save-button" type="button">Save</button>
+              <button class="primary-button complete-button" type="button">Complete</button>
+            </div>
+          </section>
+
+          <div class="confirm-modal-backdrop" data-save-modal aria-hidden="true" hidden>
+            <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="save-count-title" aria-describedby="save-count-description">
+              <h2 id="save-count-title">Save Inventory Count?</h2>
+              <p id="save-count-description">Are you sure you want to save this inventory count? Your progress will be saved, but inventory stock levels will not be changed. You can continue editing the count later.</p>
+              <div class="confirm-actions">
+                <button class="secondary-button cancel-save-button" type="button">Cancel</button>
+                <button class="primary-button confirm-save-button" type="button">Save Progress</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="confirm-modal-backdrop" data-complete-modal aria-hidden="true" hidden>
+            <section class="confirm-modal complete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="complete-count-title" aria-describedby="complete-count-description">
+              <h2 id="complete-count-title">Complete Inventory Count?</h2>
+              <p id="complete-count-description">Completing this count will apply the following stock changes to your inventory. Once completed, this count can no longer be edited.</p>
+              <div class="completion-summary" data-completion-summary></div>
+              <p>Please verify that all quantities and reason details are correct before proceeding.</p>
+              <div class="confirm-actions">
+                <button class="secondary-button cancel-complete-button" type="button">Cancel</button>
+                <button class="primary-button confirm-complete-button" type="button">Complete Count</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="confirm-modal-backdrop" data-completion-validation-modal aria-hidden="true" hidden>
+            <section class="confirm-modal completion-validation-modal" role="dialog" aria-modal="true" aria-labelledby="completion-validation-title" aria-describedby="completion-validation-description">
+              <h2 id="completion-validation-title">Cannot Complete Inventory Count</h2>
+              <p id="completion-validation-description">Please complete all required inventory count details before proceeding. Ensure that all required Adjustment Stock quantities and Reason Details have been filled in.</p>
+              <ul class="completion-validation-list" data-completion-validation-list></ul>
+              <div class="confirm-actions">
+                <button class="primary-button back-to-count-button" type="button">Back to Count</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="confirm-modal-backdrop" data-remove-modal aria-hidden="true" hidden>
+            <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="remove-item-title" aria-describedby="remove-item-description">
+              <h2 id="remove-item-title">Remove item from this count?</h2>
+              <p id="remove-item-description"><strong data-remove-item-name></strong> will be removed from the current inventory count only. This will not delete the product from the catalog or change its actual inventory stock.</p>
+              <div class="confirm-actions">
+                <button class="secondary-button cancel-remove-button" type="button">Cancel</button>
+                <button class="primary-button confirm-remove-button" type="button">Remove Item</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="manage-reasons-modal-backdrop employee-modal-backdrop" data-reasons-modal aria-hidden="true" hidden>
+            <section class="manage-reasons-modal modal-card" role="dialog" aria-modal="true" aria-labelledby="manage-reasons-title">
+              <header class="modal-header">
+                <h2 id="manage-reasons-title">Stock Adjustment Details</h2>
+              </header>
+              <div class="modal-body manage-reasons-body">
+                <div class="reason-item-summary" data-reason-item-summary></div>
+                <p class="reason-allocation-help">Save reason details to preview stock changes. Inventory is adjusted only when the count is completed. For added stock, enter an expiration date or select No expiry. Manual Correction sets target stock and cannot be combined with other reasons.</p>
+                <div class="reason-entry-list" data-reason-entry-list></div>
+                <p class="reason-validation-message" data-reason-validation role="alert" aria-live="polite"></p>
+              </div>
+              <footer class="modal-footer manage-reasons-actions">
+                <button class="secondary-button add-another-reason-button" type="button">+ Add Reason</button>
+                <div>
+                  <button class="secondary-button cancel-reasons-button" type="button">Cancel</button>
+                  <button class="primary-button save-reasons-button" type="button">Save Reasons</button>
+                </div>
+              </footer>
+            </section>
+          </div>
+        </section>
+      `;
+
+      const itemSearch = page.querySelector("#count-item");
+      const itemSuggestions = page.querySelector("[data-count-item-suggestions]");
+      const countBody = page.querySelector("[data-count-body]");
+      const subtitle = page.querySelector("[data-page-subtitle]");
+      const messageLine = page.querySelector("[data-message]");
+      const saveModal = page.querySelector("[data-save-modal]");
+      const cancelSaveButton = page.querySelector(".cancel-save-button");
+      const confirmSaveButton = page.querySelector(".confirm-save-button");
+      const completeModal = page.querySelector("[data-complete-modal]");
+      const completionSummary = page.querySelector("[data-completion-summary]");
+      const cancelCompleteButton = page.querySelector(".cancel-complete-button");
+      const confirmCompleteButton = page.querySelector(".confirm-complete-button");
+      const completionValidationModal = page.querySelector("[data-completion-validation-modal]");
+      const completionValidationList = page.querySelector("[data-completion-validation-list]");
+      const backToCountButton = page.querySelector(".back-to-count-button");
+      const removeModal = page.querySelector("[data-remove-modal]");
+      const cancelRemoveButton = page.querySelector(".cancel-remove-button");
+      const confirmRemoveButton = page.querySelector(".confirm-remove-button");
+      const reasonsModal = page.querySelector("[data-reasons-modal]");
+      const reasonItemSummary = page.querySelector("[data-reason-item-summary]");
+      const reasonEntryList = page.querySelector("[data-reason-entry-list]");
+      const reasonValidation = page.querySelector("[data-reason-validation]");
+      let reasonItemIndex = -1;
+      let reasonDraft = [];
+      let removeItemIndex = -1;
+      let removeItemTrigger = null;
+
+      page.querySelector(".add-item-button").addEventListener("click", addToCounted);
+      countBody.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-count-item-button");
+        if (button) openRemoveItemModal(Number(button.dataset.index), button);
+      });
+      itemSearch.addEventListener("change", function () {
+        if (itemSearch.value.trim()) addToCounted();
+      });
+      itemSearch.addEventListener("focus", showItemSuggestions);
+      itemSearch.addEventListener("input", showItemSuggestions);
+      itemSearch.addEventListener("click", showItemSuggestions);
+      itemSearch.addEventListener("blur", function () {
+        window.setTimeout(hideItemSuggestions, 120);
+      });
+      itemSearch.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        hideItemSuggestions();
+        addToCounted();
+      });
+      if (itemSuggestions) {
+        itemSuggestions.addEventListener("mousedown", function (event) {
+          event.preventDefault();
+        });
+        itemSuggestions.addEventListener("click", function (event) {
+          const option = event.target.closest(".count-item-suggestion");
+          if (!option) return;
+          itemSearch.value = option.dataset.itemName || option.textContent.trim();
+          hideItemSuggestions();
+          itemSearch.focus();
+        });
+      }
+      document.addEventListener("click", function (event) {
+        if (event.target === itemSearch || (itemSuggestions && itemSuggestions.contains(event.target))) return;
+        hideItemSuggestions();
+      });
+      page.querySelector(".save-button").addEventListener("click", openSaveModal);
+      page.querySelector(".complete-button").addEventListener("click", requestCompletion);
+      reasonsModal.querySelector(".add-another-reason-button").addEventListener("click", function () {
+        reasonDraft.push({ reason: "", quantity: "", adjustmentDirection: "decrease", remarks: "" });
+        renderReasonEntries();
+      });
+      reasonsModal.querySelector(".cancel-reasons-button").addEventListener("click", closeReasonsModal);
+      reasonsModal.querySelector(".save-reasons-button").addEventListener("click", saveReasonAssignment);
+      reasonEntryList.addEventListener("click", function (event) {
+        const addBatch = event.target.closest("[data-add-stock-batch]");
+        if (addBatch) {
+          const entry = reasonDraft[Number(addBatch.dataset.index)];
+          if (entry) {
+            entry.stockBatches = entry.stockBatches || [];
+            entry.stockBatches.push({ quantity: "", expirationDate: "", noExpiryDate: false });
+            renderReasonEntries();
+          }
+          return;
+        }
+        const removeBatch = event.target.closest("[data-remove-stock-batch]");
+        if (removeBatch) {
+          const entry = reasonDraft[Number(removeBatch.dataset.index)];
+          if (entry && Array.isArray(entry.stockBatches) && entry.stockBatches.length > 1) {
+            entry.stockBatches.splice(Number(removeBatch.dataset.batchIndex), 1);
+            renderReasonEntries();
+            updateReasonProjection();
+          }
+          return;
+        }
+        const removeButton = event.target.closest("[data-remove-reason]");
+        if (!removeButton) return;
+        reasonDraft.splice(Number(removeButton.dataset.removeReason), 1);
+        renderReasonEntries();
+        updateReasonProjection();
+      });
+      reasonEntryList.addEventListener("input", updateReasonDraftField);
+      reasonEntryList.addEventListener("input", function (event) {
+        const batchField = event.target.closest("[data-stock-batch-field]");
+        if (!batchField) return;
+        const entry = reasonDraft[Number(batchField.dataset.index)];
+        const batch = entry && entry.stockBatches[Number(batchField.dataset.batchIndex)];
+        if (batch) {
+          batch[batchField.dataset.stockBatchField] = batchField.value;
+          updateReasonProjection();
+        }
+      });
+      reasonEntryList.addEventListener("change", function (event) {
+        const noExpiry = event.target.closest("[data-reason-no-expiry]");
+        if (!noExpiry) return;
+        const entry = reasonDraft[Number(noExpiry.dataset.index)];
+        const batch = entry && entry.stockBatches[Number(noExpiry.dataset.batchIndex)];
+        if (!batch) return;
+        batch.noExpiryDate = noExpiry.checked;
+        if (batch.noExpiryDate) batch.expirationDate = "";
+        renderReasonEntries();
+        updateReasonProjection();
+      });
+      reasonEntryList.addEventListener("change", function (event) {
+        const select = event.target.closest('select[data-reason-field="reason"]');
+        if (!select) {
+          updateReasonDraftField(event);
+          return;
+        }
+        const index = Number(select.dataset.reasonIndex);
+        updateReasonDraftField(event);
+        renderReasonEntries();
+        updateReasonProjection();
+        const updatedSelect = reasonEntryList.querySelector('select[data-reason-index="' + index + '"]');
+        if (updatedSelect) updatedSelect.focus();
+      });
+      reasonsModal.addEventListener("click", function (event) {
+        if (event.target === reasonsModal) closeReasonsModal();
+      });
+      cancelSaveButton.addEventListener("click", closeSaveModal);
+      saveModal.addEventListener("click", function (event) {
+        if (event.target === saveModal) closeSaveModal();
+      });
+      confirmSaveButton.addEventListener("click", function () {
+        closeSaveModal();
+        saveProgress();
+      });
+      cancelCompleteButton.addEventListener("click", closeCompleteModal);
+      completeModal.addEventListener("click", function (event) {
+        if (event.target === completeModal) closeCompleteModal();
+      });
+      backToCountButton.addEventListener("click", closeCompletionValidationModal);
+      completionValidationModal.addEventListener("click", function (event) {
+        if (event.target === completionValidationModal) closeCompletionValidationModal();
+      });
+      cancelRemoveButton.addEventListener("click", closeRemoveItemModal);
+      removeModal.addEventListener("click", function (event) {
+        if (event.target === removeModal) closeRemoveItemModal();
+      });
+      confirmRemoveButton.addEventListener("click", removeSelectedItem);
+      confirmCompleteButton.addEventListener("click", function () {
+        closeCompleteModal();
+        completeCount();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && saveModal.classList.contains("open")) closeSaveModal();
+        if (event.key === "Escape" && removeModal.classList.contains("open")) closeRemoveItemModal();
+        if (event.key === "Escape" && completeModal.classList.contains("open")) closeCompleteModal();
+        if (event.key === "Escape" && completionValidationModal.classList.contains("open")) closeCompletionValidationModal();
+        if (event.key === "Escape" && reasonsModal.classList.contains("open")) closeReasonsModal();
+      });
+
+      loadCount();
+      renderTable();
+      window.setInterval(refreshLiveInventory, liveRefreshIntervalMs);
+      window.addEventListener("focus", refreshLiveInventory);
+      window.addEventListener("sakamoto:inventory-updated", refreshLiveInventory);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") refreshLiveInventory();
+      });
+
+      async function loadCount() {
+        if (!countNumber) {
+          setMessage("No inventory count was selected.", true);
+          return;
+        }
+        try {
+          const results = await Promise.all([
+            window.SakamotoApi.getInventoryCount(countNumber),
+            window.SakamotoApi.getProducts()
+          ]);
+          count = results[0].inventoryCount;
+          products = results[1].products || [];
+          plannedProductIds = new Set((count.items || []).map(function (item) {
+            return String(item.productId || item.id);
+          }));
+          countItems = (count.items || []).map(function (item) {
+            return markUnplanned(normalizeCountItem(item));
+          });
+          updateCountItemsFromInventory();
+          subtitle.textContent = count.number + " - " + (count.store || "-");
+          page.querySelector(".back-button").href = "inventory-count-details.html?count=" + encodeURIComponent(count.number);
+          renderOptions();
+          renderTable();
+          setCompletedState(count.status !== "In Progress");
+        } catch (error) {
+          setMessage(error.message || "Unable to load inventory count.", true);
+        }
+      }
+
+      async function refreshLiveInventory() {
+        if (refreshInFlight) {
+          refreshQueued = true;
+          return refreshInFlight;
+        }
+        if (!count || count.status === "Completed" || isSaving || document.hidden) return Promise.resolve();
+        const revision = countItemsRevision;
+        const refreshTask = (async function () {
+          try {
+            const results = await window.SakamotoApi.getProducts();
+            if (isSaving || revision !== countItemsRevision) return;
+            products = results.products || products;
+            updateCountItemsFromInventory();
+            renderOptions();
+            if (reasonsModal.classList.contains("open")) updateReasonProjection();
+          } catch (error) {}
+        })();
+        let guardedRefresh;
+        guardedRefresh = refreshTask.finally(function () {
+          if (refreshInFlight !== guardedRefresh) return;
+          refreshInFlight = null;
+          if (refreshQueued) {
+            refreshQueued = false;
+            refreshLiveInventory();
+          }
+        });
+        refreshInFlight = guardedRefresh;
+        return guardedRefresh;
+      }
+
+      function renderOptions() {
+        renderItemSuggestions();
+      }
+
+      function matchingCountProducts(query) {
+        const normalizedQuery = normalizeSearch(query);
+        return availableProductsForBranch().filter(function (item) {
+          if (!normalizedQuery) return true;
+          return matchesSearch(item, normalizedQuery);
+        }).slice(0, 8);
+      }
+
+      function renderItemSuggestions() {
+        if (!itemSuggestions) return;
+        const matches = matchingCountProducts(itemSearch.value);
+        itemSuggestions.innerHTML = matches.map(function (item) {
+          return '<button class="count-item-suggestion" type="button" data-item-name="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</button>';
+        }).join("");
+        itemSuggestions.hidden = !matches.length || document.activeElement !== itemSearch;
+      }
+
+      function showItemSuggestions() {
+        renderItemSuggestions();
+      }
+
+      function hideItemSuggestions() {
+        if (itemSuggestions) itemSuggestions.hidden = true;
+      }
+
+      function addToCounted() {
+        if (!count || count.status !== "In Progress") return;
+        const query = normalizeSearch(itemSearch.value);
+        const product = availableProductsForBranch().find(function (availableItem) {
+          return matchesSearch(availableItem, query);
+        });
+        if (!product) return setMessage("No item found for that name or barcode.", true);
+
+        const existing = countItems.find(function (countItem) {
+          return String(countItem.productId) === String(product.productId || product.id) &&
+            String(countItem.variantId || "") === String(product.variantId || "");
+        });
+        const item = existing || normalizeProduct(product);
+        item.isUnplanned = !plannedProductIds.has(String(item.productId));
+        if (item.isUnplanned) {
+          unplannedProductIds.add(String(item.productId));
+          saveUnplannedProductIds();
+        }
+        if (!existing) countItems.push(item);
+        itemSearch.value = "";
+        itemSearch.value = "";
+        hideItemSuggestions();
+        setMessage("");
+        renderTable();
+      }
+
+      function openReasonsModal(index) {
+        if (!count || count.status !== "In Progress") return;
+        const item = countItems[index];
+        if (!item) return;
+        reasonItemIndex = index;
+        reasonDraft = (Array.isArray(item.reasons) ? item.reasons : []).map(function (entry) {
+          return {
+            reason: entry.reason || "",
+            quantity: String(entry.quantity ?? ""),
+            adjustmentDirection: entry.adjustmentDirection || "decrease",
+            remarks: entry.remarks || "",
+            stockBatches: Array.isArray(entry.stockBatches) ? entry.stockBatches.map(function (batch) {
+              return {
+                quantity: String(batch.quantity ?? ""),
+                expirationDate: batch.expirationDate || "",
+                noExpiryDate: batch.noExpiryDate === true
+              };
+            }) : []
+          };
+        });
+        if (!reasonDraft.length) reasonDraft.push({ reason: "", quantity: "", adjustmentDirection: "decrease", remarks: "" });
+        reasonDraft.forEach(function (entry) {
+          ensureReasonStockBatches(item, entry, true);
+        });
+
+        reasonItemSummary.innerHTML = `
+          <div><span>Item</span><strong>${escapeHtml(item.name)}<br>Barcode ${escapeHtml(item.sku || "-")}</strong></div>
+          <div><span data-modal-stock-baseline-label>${reasonDraft.some(function (entry) { return entry.reason; }) ? "Preview Stock" : "Current Stock"}</span><strong>${formatNumber(item.liveStock ?? item.expectedStock ?? 0)}</strong></div>
+          <div><span data-modal-stock-result-label>${reasonDraft.some(function (entry) { return entry.reason; }) ? "Current Stock" : "Adjustment Stock"}</span><strong data-modal-projected-stock>${Array.isArray(item.reasons) && item.reasons.length ? formatNumber(item.counted) : "—"}</strong></div>
+          <div><span>Stock Change</span><strong data-modal-difference>${Array.isArray(item.reasons) && item.reasons.length ? formatStockChange(differenceFor(item)) : "—"}</strong></div>
+          <div><span>Stock Value Change</span><strong data-modal-adjustment-value>${Array.isArray(item.reasons) && item.reasons.length ? formatMoney(differenceFor(item) * Number(item.unitCost || 0)) : "—"}</strong></div>
+          <div><span>Adjustment Status</span><strong data-modal-adjustment-status>${Array.isArray(item.reasons) && item.reasons.length ? (count.status === "Completed" ? "Applied" : "Pending application") : "Pending"}</strong></div>
+        `;
+        reasonValidation.textContent = "";
+        renderReasonEntries();
+        reasonsModal.querySelectorAll("button, input, select, textarea").forEach(function (control) {
+          control.disabled = false;
+        });
+        reasonsModal.classList.add("open");
+        reasonsModal.hidden = false;
+        reasonsModal.setAttribute("aria-hidden", "false");
+        reasonsModal.querySelector(".cancel-reasons-button").focus();
+      }
+
+      function closeReasonsModal() {
+        reasonsModal.classList.remove("open");
+        reasonsModal.hidden = true;
+        reasonsModal.setAttribute("aria-hidden", "true");
+        if (reasonItemIndex >= 0) {
+          const button = countBody.querySelector('.manage-reasons-button[data-index="' + reasonItemIndex + '"]');
+          if (button) button.focus();
+        } else {
+          page.querySelector(".add-item-button").focus();
+        }
+        reasonItemIndex = -1;
+      }
+
+      function renderReasonEntries() {
+        const item = countItems[reasonItemIndex];
+        reasonEntryList.innerHTML = reasonDraft.map(function (entry, index) {
+          ensureReasonStockBatches(item, entry, false);
+          const manualSelected = reasonDraft.some(function (otherEntry, otherIndex) {
+            return otherIndex !== index && otherEntry.reason === "Manual Correction";
+          });
+          const hasOtherReasons = reasonDraft.some(function (otherEntry, otherIndex) {
+            return otherIndex !== index && otherEntry.reason && otherEntry.reason !== "Manual Correction";
+          });
+          const countingErrorSelected = reasonDraft.some(function (otherEntry, otherIndex) {
+            return otherIndex !== index && otherEntry.reason === "Counting Error";
+          });
+          const availableReasons = INVENTORY_COUNT_REASONS.filter(function (reason) {
+            if (manualSelected && reason !== "Manual Correction") return false;
+            if (reason === "Manual Correction" && hasOtherReasons) return false;
+            if (reason === "Counting Error" && countingErrorSelected && entry.reason !== reason) return false;
+            return true;
+          });
+          const isStockTarget = entry.reason === "Manual Correction" || entry.reason === "Counting Error";
+          const batchQuantity = incomingStockQuantity(item, entry);
+          const showBatches = batchQuantity > 0;
+          const needsBatchEditor = ["Found Stock", "Counting Error", "Manual Correction"].includes(entry.reason);
+          const stockBatches = needsBatchEditor ? `
+            <div class="reason-expiration-fields" data-reason-batches data-index="${index}" ${showBatches ? "" : "hidden"}>
+              ${(entry.stockBatches || []).map(function (batch, batchIndex) {
+                return `
+                  <div class="reason-stock-batch">
+                   <span class="reason-stock-batch-title">Batch ${batchIndex + 1}</span>
+                    <label class="field">
+                      <span>Added Qty</span>
+                      <input type="number" min="0.001" max="999999999.999" step="0.001" value="${escapeHtml(batch.quantity)}" data-stock-batch-field="quantity" data-index="${index}" data-batch-index="${batchIndex}" aria-label="Added quantity for batch ${batchIndex + 1}">
+                    </label>
+                    <label class="field">
+                      <span>Exp Date</span>
+                      <input type="date" min="${localDateToday()}" value="${escapeHtml(batch.expirationDate)}" data-stock-batch-field="expirationDate" data-index="${index}" data-batch-index="${batchIndex}" aria-label="Expiration date for batch ${batchIndex + 1}" ${batch.noExpiryDate ? "disabled" : ""}>
+                    </label>
+                    <label class="no-expiry-field">
+                      <input type="checkbox" data-reason-no-expiry data-index="${index}" data-batch-index="${batchIndex}" ${batch.noExpiryDate ? "checked" : ""}>
+                      <span>No expiry</span>
+                    </label>
+                    ${entry.stockBatches.length > 1 ? `<button class="secondary-button remove-stock-batch-button" type="button" data-remove-stock-batch data-index="${index}" data-batch-index="${batchIndex}" aria-label="Remove batch ${batchIndex + 1}">Remove batch</button>` : ""}
+                  </div>
+                `;
+              }).join("")}
+              <button class="text-button add-stock-batch-button" type="button" data-add-stock-batch data-index="${index}">+ Add batch</button>
+            </div>
+          ` : "";
+          return `
+            <div class="reason-entry${showBatches ? " has-expiration" : ""}">
+              <label class="field reason-field">
+                <span>Reason</span>
+                <select data-reason-field="reason" data-reason-index="${index}" aria-label="Reason">
+                  <option value="">Select reason</option>
+                  ${availableReasons.map(function (reason) {
+                    return '<option value="' + escapeHtml(reason) + '"' + (entry.reason === reason ? " selected" : "") + ">" + escapeHtml(reason === "Loss" ? "Loss/Missing" : reason) + "</option>";
+                  }).join("")}
+                </select>
+              </label>
+              <label class="field quantity-field">
+                <span>${isStockTarget ? (entry.reason === "Counting Error" ? "Corrected Stock" : "Target Stock") : "Qty"}</span>
+                <input data-reason-field="quantity" data-reason-index="${index}" type="number" min="${isStockTarget ? "0" : "0.001"}" max="999999999.999" step="0.001" value="${escapeHtml(entry.quantity)}" aria-label="${isStockTarget ? (entry.reason === "Counting Error" ? "Corrected Stock" : "Target Stock") : "Qty"}">
+              </label>
+              ${stockBatches}
+              <span class="reason-quantity-error" data-reason-quantity-error="${index}" role="alert" aria-live="polite" hidden></span>
+              <label class="field remarks-field">
+                <span>Remarks (Optional)</span>
+                <textarea data-reason-field="remarks" data-reason-index="${index}" aria-label="Remarks (Optional)">${escapeHtml(entry.remarks)}</textarea>
+              </label>
+              <button class="secondary-button reason-remove-button" type="button" data-remove-reason="${index}">Remove</button>
+            </div>
+          `;
+        }).join("");
+        updateReasonQuantityErrors();
+        updateReasonExpirationVisibility();
+      }
+
+      function localDateToday() {
+        const now = new Date();
+        return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+
+      function requiresExpirationForReasons(item, reasons) {
+        return (reasons || []).some(function (entry) { return incomingStockQuantity(item, entry) > 0; });
+      }
+
+      function incomingStockQuantity(item, entry) {
+        if (!item || !entry) return 0;
+        const quantity = Number(entry.quantity);
+        if (!Number.isFinite(quantity) || quantity < 0) return 0;
+        if (entry.reason === "Found Stock") return quantity;
+        if (entry.reason === "Counting Error" || entry.reason === "Manual Correction") {
+          return Math.max(0, quantity - Number(item.liveStock ?? item.expectedStock ?? 0));
+        }
+        return 0;
+      }
+
+      function ensureReasonStockBatches(item, entry, useLegacyExpiration) {
+        if (!entry || !["Found Stock", "Counting Error", "Manual Correction"].includes(entry.reason)) return;
+        if (!Array.isArray(entry.stockBatches)) entry.stockBatches = [];
+        if (entry.stockBatches.length) return;
+        const quantity = incomingStockQuantity(item, entry);
+        entry.stockBatches.push({
+          quantity: quantity > 0 ? String(quantity) : "",
+          expirationDate: useLegacyExpiration && item ? item.expirationDate || "" : "",
+          noExpiryDate: useLegacyExpiration && item ? item.noExpiryDate === true : false
+        });
+      }
+
+      function syncSingleReasonBatch(item, entry) {
+        ensureReasonStockBatches(item, entry, false);
+        if (!entry.stockBatches || entry.stockBatches.length !== 1) return;
+        const quantity = incomingStockQuantity(item, entry);
+        entry.stockBatches[0].quantity = quantity > 0 ? String(quantity) : "";
+      }
+
+      function updateReasonExpirationVisibility() {
+        const item = countItems[reasonItemIndex];
+        reasonEntryList.querySelectorAll("[data-reason-batches]").forEach(function (batchFields) {
+          const index = Number(batchFields.dataset.index);
+          const needsBatches = incomingStockQuantity(item, reasonDraft[index]) > 0;
+          batchFields.hidden = !needsBatches;
+          const row = batchFields.closest(".reason-entry");
+          if (row) row.classList.toggle("has-expiration", needsBatches);
+        });
+      }
+
+      function stockBatchError(item, entry) {
+        const requiredQuantity = incomingStockQuantity(item, entry);
+        if (requiredQuantity <= 0) return "";
+        const batches = Array.isArray(entry.stockBatches) ? entry.stockBatches : [];
+        if (!batches.length) return "Add at least one stock batch for " + item.name + ".";
+        let total = 0;
+        for (const batch of batches) {
+          const quantity = Number(batch.quantity);
+          if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 999999999.999 ||
+              Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 0.000001) {
+            return "Enter a valid added quantity for each batch of " + item.name + ".";
+          }
+          if (batch.expirationDate && batch.noExpiryDate) return "Choose an expiration date or No expiry for each batch of " + item.name + ", not both.";
+          if (!batch.expirationDate && !batch.noExpiryDate) return "Enter an expiration date or select No expiry for each batch of " + item.name + ".";
+          if (batch.expirationDate && batch.expirationDate < localDateToday()) return "Expiration date cannot be in the past for " + item.name + ".";
+          total += quantity;
+        }
+        if (Math.abs(total - requiredQuantity) > 0.000001) {
+          return "Added batch quantities must total " + formatNumber(requiredQuantity) + " for " + item.name + ".";
+        }
+        return "";
+      }
+
+      function getReasonQuantityError(item, entry) {
+        if (!item || !entry || !["Loss", "Loss/Missing", "Damage", "Expired"].includes(entry.reason)) return "";
+        const quantity = String(entry.quantity ?? "").trim();
+        if (!quantity || !Number.isFinite(Number(quantity)) || Number(quantity) <= Number(item.liveStock ?? item.expectedStock ?? 0)) return "";
+        if (entry.reason === "Damage") return "Damaged quantity cannot exceed the available stock.";
+        if (entry.reason === "Expired") return "Expired quantity cannot exceed the available stock.";
+        return "Quantity cannot exceed the available stock.";
+      }
+
+      function updateReasonQuantityErrors(item) {
+        const currentItem = item || countItems[reasonItemIndex];
+        let firstError = "";
+        reasonEntryList.querySelectorAll("[data-reason-quantity-error]").forEach(function (message) {
+          const entry = reasonDraft[Number(message.dataset.reasonQuantityError)];
+          const error = getReasonQuantityError(currentItem, entry);
+          message.textContent = error;
+          message.hidden = !error;
+          if (!firstError && error) firstError = error;
+        });
+        return firstError;
+      }
+
+      function updateReasonDraftField(event) {
+        const field = event.target.closest("[data-reason-field]");
+        if (!field) return;
+        const entry = reasonDraft[Number(field.dataset.reasonIndex)];
+        if (!entry) return;
+        if (field.dataset.reasonField === "reason" && entry.reason !== field.value) {
+          entry.stockBatches = [];
+        }
+        entry[field.dataset.reasonField] = field.value;
+        syncSingleReasonBatch(countItems[reasonItemIndex], entry);
+        updateReasonExpirationVisibility();
+        const batchQuantityInput = reasonEntryList.querySelector('[data-stock-batch-field="quantity"][data-index="' + field.dataset.reasonIndex + '"]');
+        if (batchQuantityInput && entry.stockBatches && entry.stockBatches.length === 1) {
+          batchQuantityInput.value = entry.stockBatches[0].quantity;
+        }
+        updateReasonProjection();
+      }
+
+      function calculateProjectedStock(currentStock, reasons) {
+        const entries = reasons.filter(function (entry) { return entry.reason; });
+        for (const entry of entries) {
+          if (String(entry.quantity ?? "").trim() === "") throw new Error("Enter a quantity for each selected reason.");
+        }
+        if (entries.filter(function (entry) { return entry.reason === "Counting Error"; }).length > 1) {
+          throw new Error("Only one Counting Error actual-count target is allowed.");
+        }
+        const manualTarget = entries.reduce(function (total, entry) {
+          return total + (entry.reason === "Manual Correction" ? Number(entry.quantity || 0) : 0);
+        }, 0);
+        if (entries.some(function (entry) { return entry.reason === "Manual Correction"; })) {
+          if (!Number.isFinite(manualTarget) || manualTarget > 999999999.999) {
+            throw new Error("Reason quantities produce an invalid projected stock level.");
+          }
+          return manualTarget;
+        }
+        const quantityError = entries.map(function (entry) {
+          return getReasonQuantityError({ expectedStock: currentStock }, entry);
+        }).find(Boolean);
+        if (quantityError) throw new Error(quantityError);
+        const hasCountingError = entries.some(function (entry) { return entry.reason === "Counting Error"; });
+        const correctedStock = entries.reduce(function (total, entry) {
+          return total + (entry.reason === "Counting Error" ? Number(entry.quantity || 0) : 0);
+        }, 0);
+        if (hasCountingError && (!Number.isFinite(correctedStock) || correctedStock > 999999999.999)) {
+          throw new Error("Reason quantities produce an invalid projected stock level.");
+        }
+        const availableStock = hasCountingError ? correctedStock : Number(currentStock || 0);
+        const deductions = entries.reduce(function (total, entry) {
+          return total + (["Loss", "Loss/Missing", "Damage", "Expired"].includes(entry.reason) ? Number(entry.quantity || 0) : 0);
+        }, 0);
+        const additions = entries.reduce(function (total, entry) {
+          return total + (entry.reason === "Found Stock" ? Number(entry.quantity || 0) : 0);
+        }, 0);
+        if (deductions > availableStock + additions) {
+          const deduction = entries.find(function (entry) {
+            return ["Loss", "Loss/Missing", "Damage", "Expired"].includes(entry.reason);
+          });
+          const reason = deduction && (deduction.reason === "Loss" || deduction.reason === "Loss/Missing")
+            ? "Loss/Missing"
+            : (deduction && deduction.reason) || "Adjustment";
+          const deductionCount = entries.filter(function (entry) {
+            return ["Loss", "Loss/Missing", "Damage", "Expired"].includes(entry.reason);
+          }).length;
+          const message = deductionCount > 1
+            ? "Combined Loss/Missing, Damage, and Expired quantities exceed available stock. Stock cannot be negative."
+            : reason + " quantity exceeds available stock. Stock cannot be negative.";
+          throw new Error(message);
+        }
+        const projected = Math.round((availableStock - deductions + additions) * 1000) / 1000;
+        if (!Number.isFinite(projected) || projected < 0 || projected > 999999999.999) {
+          throw new Error("Reason quantities produce an invalid projected stock level.");
+        }
+        return projected;
+      }
+
+      function updateReasonProjection() {
+        const item = countItems[reasonItemIndex];
+        if (!item) return;
+        const hasReasonData = reasonDraft.some(function (entry) { return entry.reason; });
+        const stockBaselineLabel = reasonItemSummary.querySelector("[data-modal-stock-baseline-label]");
+        const stockResultLabel = reasonItemSummary.querySelector("[data-modal-stock-result-label]");
+        if (stockBaselineLabel) stockBaselineLabel.textContent = hasReasonData ? "Preview Stock" : "Current Stock";
+        if (stockResultLabel) stockResultLabel.textContent = hasReasonData ? "Current Stock" : "Adjustment Stock";
+        const projectedValue = reasonItemSummary.querySelector("[data-modal-projected-stock]");
+        const differenceValue = reasonItemSummary.querySelector("[data-modal-difference]");
+        const adjustmentValue = reasonItemSummary.querySelector("[data-modal-adjustment-value]");
+        const adjustmentStatus = reasonItemSummary.querySelector("[data-modal-adjustment-status]");
+        if (!projectedValue || !differenceValue || !adjustmentValue || !adjustmentStatus) return;
+        if (updateReasonQuantityErrors(item)) {
+          projectedValue.textContent = "—";
+          differenceValue.textContent = "—";
+          adjustmentValue.textContent = "—";
+          adjustmentStatus.textContent = "Pending";
+          reasonValidation.textContent = "";
+          return;
+        }
+        if (!reasonDraft.some(function (entry) { return entry.reason; })) {
+          projectedValue.textContent = "—";
+          differenceValue.textContent = "—";
+          adjustmentValue.textContent = "—";
+          adjustmentStatus.textContent = "Pending";
+          reasonValidation.textContent = "";
+          return;
+        }
+        try {
+          const projected = calculateProjectedStock(item.liveStock ?? item.expectedStock ?? 0, reasonDraft);
+          projectedValue.textContent = formatNumber(projected);
+          differenceValue.textContent = formatStockChange(projected - Number(item.liveStock ?? item.expectedStock ?? 0));
+          adjustmentValue.textContent = formatMoney((projected - Number(item.liveStock ?? item.expectedStock ?? 0)) * Number(item.unitCost || 0));
+          adjustmentStatus.textContent = "Pending application";
+          reasonValidation.textContent = "";
+        } catch (error) {
+          projectedValue.textContent = "—";
+          differenceValue.textContent = "—";
+          adjustmentValue.textContent = "—";
+          adjustmentStatus.textContent = "Pending";
+          reasonValidation.textContent = error.message || "These reasons produce an invalid projected stock level.";
+        }
+      }
+
+      async function saveReasonAssignment() {
+        const item = countItems[reasonItemIndex];
+        if (!item) return;
+        if (updateReasonQuantityErrors(item)) {
+          reasonValidation.textContent = "";
+          return;
+        }
+        const reasons = [];
+        const hasManualCorrection = reasonDraft.some(function (entry) {
+          return entry.reason === "Manual Correction";
+        });
+        if (hasManualCorrection && reasonDraft.some(function (entry) {
+          return entry.reason && entry.reason !== "Manual Correction";
+        })) {
+          return showReasonValidation("Manual Correction sets target stock and cannot be combined with other reasons.");
+        }
+        for (let index = 0; index < reasonDraft.length; index += 1) {
+          const entry = reasonDraft[index];
+          const quantity = String(entry.quantity ?? "").trim() === "" ? NaN : Number(entry.quantity);
+          if (!INVENTORY_COUNT_REASONS.includes(entry.reason)) {
+            return showReasonValidation("Select a reason for each reason entry.");
+          }
+          const isStockTarget = entry.reason === "Manual Correction" || entry.reason === "Counting Error";
+          if (!Number.isFinite(quantity) || quantity < 0 || (!isStockTarget && quantity === 0) || quantity > 999999999.999 ||
+              Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 0.000001) {
+            return showReasonValidation(isStockTarget
+              ? "Enter a stock target of zero or more with up to three decimal places."
+              : "Enter a reason quantity greater than zero with up to three decimal places.");
+          }
+          ensureReasonStockBatches(item, entry, false);
+          const batchError = stockBatchError(item, entry);
+          if (batchError) return showReasonValidation(batchError);
+          reasons.push({
+            reason: entry.reason,
+            quantity: quantity,
+            adjustmentDirection: entry.adjustmentDirection || "decrease",
+            remarks: entry.remarks.trim(),
+            stockBatches: (entry.stockBatches || []).map(function (batch) {
+              return {
+                quantity: Number(batch.quantity),
+                expirationDate: batch.expirationDate || null,
+                noExpiryDate: batch.noExpiryDate === true
+              };
+            })
+          });
+        }
+
+        let projected;
+        try {
+          projected = calculateProjectedStock(item.liveStock ?? item.expectedStock ?? 0, reasons);
+        } catch (error) {
+          return showReasonValidation(error.message || "These reasons produce an invalid projected stock level.");
+        }
+        reasons.forEach(function (entry) {
+          if (entry.reason === "Counting Error" || entry.reason === "Manual Correction") {
+            const targetStock = entry.reason === "Manual Correction"
+              ? reasons.reduce(function (total, reason) {
+                  return total + (reason.reason === "Manual Correction" ? Number(reason.quantity || 0) : 0);
+                }, 0)
+              : Number(entry.quantity || 0);
+            entry.adjustmentDirection = targetStock >= Number(item.liveStock ?? item.expectedStock ?? 0) ? "increase" : "decrease";
+          } else {
+            entry.adjustmentDirection = entry.reason === "Found Stock" ? "increase" : "decrease";
+          }
+        });
+        const firstStockBatch = reasons.reduce(function (found, entry) {
+          return found || (entry.stockBatches && entry.stockBatches[0]) || null;
+        }, null);
+        const updatedItem = Object.assign({}, item, {
+          counted: projected,
+          isCounted: true,
+          expirationDate: firstStockBatch ? firstStockBatch.expirationDate : null,
+          noExpiryDate: Boolean(firstStockBatch && firstStockBatch.noExpiryDate),
+          reason: reasons.length ? reasons[0].reason : "",
+          reasons: reasons
+        });
+        const updatedItems = countItems.map(function (countItem, index) {
+          return index === reasonItemIndex ? updatedItem : countItem;
+        });
+
+        setSaving(true);
+        reasonsModal.querySelectorAll("button, input, select, textarea").forEach(function (control) {
+          control.disabled = true;
+        });
+        try {
+          const result = await window.SakamotoApi.updateInventoryCount(count.number, {
+            storeId: count.storeId,
+            type: count.type,
+            notes: count.notes || "",
+            items: updatedItems
+          });
+          count = result.inventoryCount;
+          countItems = count.items.map(function (item) {
+            return markUnplanned(normalizeCountItem(item));
+          });
+          renderTable();
+          closeReasonsModal();
+          setMessage("Reasons saved.");
+        } catch (error) {
+          showReasonValidation(error.message || "Unable to save this count and its reasons.");
+        } finally {
+          setSaving(false);
+          if (reasonsModal.classList.contains("open")) {
+            reasonsModal.querySelectorAll("button, input, select, textarea").forEach(function (control) {
+              control.disabled = false;
+            });
+          }
+        }
+      }
+
+      function showReasonValidation(message) {
+        reasonValidation.textContent = message;
+      }
+
+      function renderTable() {
+        const hasReasonData = countItems.some(function (item) {
+          return Array.isArray(item.reasons) && item.reasons.length > 0;
+        });
+        const stockBaselineLabel = page.querySelector("[data-stock-baseline-label]");
+        const stockResultLabel = page.querySelector("[data-stock-result-label]");
+        if (stockBaselineLabel) stockBaselineLabel.textContent = hasReasonData ? "Preview Stock" : "Current Stock";
+        if (stockResultLabel) stockResultLabel.textContent = hasReasonData ? "Current Stock" : "Adjustment Stock";
+        if (!countItems.length) {
+          countBody.innerHTML = '<tr class="empty-row"><td colspan="7">No items added to this count yet.</td></tr>';
+          return;
+        }
+
+        countBody.innerHTML = countItems.map(function (item, index) {
+          const difference = differenceFor(item);
+          const costDifference = difference * Number(item.unitCost || 0);
+          const isCalculated = Array.isArray(item.reasons) && item.reasons.length > 0;
+          const differenceClass = !isCalculated ? "" : difference < 0 ? "difference-negative" : difference > 0 ? "difference-positive" : "";
+
+          return `
+            <tr data-index="${index}">
+              <td>
+                <div class="item-name">
+                  <div class="item-name-line">
+                    <strong>${escapeHtml(item.name)}</strong>
+                    ${item.isUnplanned ? '<span class="planned-warning" tabindex="0" aria-label="This item was not part of your planned count" data-tooltip="This item was not part of your planned count">!</span>' : ''}
+                  </div>
+                  <span>${escapeHtml(item.sku ? "Barcode " + item.sku : "No barcode")}</span>
+                </div>
+              </td>
+              <td>${formatNumber(item.liveStock ?? item.expectedStock ?? 0)}</td>
+              <td data-projected-stock="${index}">${isCalculated ? formatNumber(item.counted) : "—"}</td>
+              <td class="${differenceClass}" data-difference="${index}">${isCalculated ? formatStockChange(difference) : "—"}</td>
+              <td class="${differenceClass}" data-cost-difference="${index}">${isCalculated ? formatMoney(costDifference) : "—"}</td>
+              <td data-reason="${index}">${reasonHtml(item, index)}</td>
+              <td>${removeItemButtonHtml(item, index)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        countBody.querySelectorAll(".manage-reasons-button").forEach(function (button) {
+          button.disabled = count && count.status === "Completed";
+          button.addEventListener("click", function () {
+            openReasonsModal(Number(button.dataset.index));
+          });
+        });
+      }
+
+      function removeItemButtonHtml(item, index) {
+        const disabled = !count || count.status !== "In Progress" || isSaving;
+        return '<button class="secondary-button remove-count-item-button" type="button" data-index="' + index +
+          '" aria-label="Remove ' + escapeHtml(item.name) + ' from this count"' +
+          (disabled ? " disabled" : "") + '>Remove Item</button>';
+      }
+
+      function reasonHtml(item, index) {
+        const reasons = Array.isArray(item.reasons) ? item.reasons : [];
+        if (!reasons.length) {
+          return '<div class="reasons-cell"><button class="reason-count-button manage-reasons-button" type="button" data-index="' + index + '">Add Reasons</button></div>';
+        }
+        const reasonCount = reasons.length + (reasons.length === 1 ? " reason" : " reasons");
+        return '<div class="reasons-cell"><span class="reason-count">' + reasonCount + '</span><span aria-hidden="true">·</span>' +
+          '<button class="reason-count-button manage-reasons-button" type="button" data-index="' + index + '">Edit</button></div>';
+      }
+
+      function openRemoveItemModal(index, trigger) {
+        if (!count || count.status !== "In Progress" || isSaving || !countItems[index]) return;
+        removeItemIndex = index;
+        removeItemTrigger = trigger;
+        removeModal.querySelector("[data-remove-item-name]").textContent = countItems[index].name;
+        removeModal.classList.add("open");
+        removeModal.hidden = false;
+        removeModal.setAttribute("aria-hidden", "false");
+        cancelRemoveButton.focus();
+      }
+
+      function closeRemoveItemModal(restoreFocus) {
+        removeModal.classList.remove("open");
+        removeModal.hidden = true;
+        removeModal.setAttribute("aria-hidden", "true");
+        const trigger = removeItemTrigger;
+        removeItemIndex = -1;
+        removeItemTrigger = null;
+        if (restoreFocus !== false && trigger && trigger.isConnected) trigger.focus();
+      }
+
+      async function removeSelectedItem() {
+        if (!count || count.status !== "In Progress" || isSaving || removeItemIndex < 0 || !countItems[removeItemIndex]) {
+          closeRemoveItemModal();
+          return;
+        }
+        const removedIndex = removeItemIndex;
+        const item = countItems[removedIndex];
+        const countItemId = Number(item.countItemId || 0);
+        if (!countItemId) {
+          countItems.splice(removedIndex, 1);
+          closeRemoveItemModal(false);
+          renderTable();
+          const nextButton = countBody.querySelector('.remove-count-item-button[data-index="' + Math.min(removedIndex, countItems.length - 1) + '"]');
+          (nextButton || page.querySelector(".add-item-button")).focus();
+          return;
+        }
+
+        countItemsRevision += 1;
+        setSaving(true);
+        confirmRemoveButton.disabled = true;
+        cancelRemoveButton.disabled = true;
+        try {
+          const result = await window.SakamotoApi.removeInventoryCountItem(count.number, countItemId);
+          count = result.inventoryCount;
+          countItems = (count.items || []).map(function (countItem) {
+            return markUnplanned(normalizeCountItem(countItem));
+          });
+          notifyInventoryUpdated();
+          closeRemoveItemModal(false);
+          renderTable();
+          const nextButton = countBody.querySelector('.remove-count-item-button[data-index="' + Math.min(removedIndex, countItems.length - 1) + '"]');
+          (nextButton || page.querySelector(".add-item-button")).focus();
+        } catch (error) {
+          closeRemoveItemModal();
+          setMessage(error.message || "Unable to remove this item from the inventory count.", true);
+        } finally {
+          confirmRemoveButton.disabled = false;
+          cancelRemoveButton.disabled = false;
+          setSaving(false);
+          renderTable();
+        }
+      }
+
+      function openSaveModal() {
+        if (isSaving || !count || count.status !== "In Progress") return;
+        saveModal.classList.add("open");
+        saveModal.hidden = false;
+        saveModal.setAttribute("aria-hidden", "false");
+        cancelSaveButton.focus();
+      }
+
+      function closeSaveModal() {
+        saveModal.classList.remove("open");
+        saveModal.hidden = true;
+        saveModal.setAttribute("aria-hidden", "true");
+        page.querySelector(".save-button").focus();
+      }
+
+      async function saveProgress() {
+        if (isSaving || !count || count.status !== "In Progress") return;
+        const payload = buildPayload(false);
+        if (!payload) return;
+        setSaving(true);
+        try {
+          const result = await window.SakamotoApi.updateInventoryCount(count.number, payload);
+          count = result.inventoryCount;
+          countItems = count.items.map(function (item) {
+            return markUnplanned(normalizeCountItem(item));
+          });
+          renderTable();
+          window.location.href = "inventory-count-details.html?count=" + encodeURIComponent(result.inventoryCount.number);
+        } catch (error) {
+          setMessage(error.message || "Unable to save counting progress.", true);
+        } finally {
+          setSaving(false);
+          refreshLiveInventory();
+        }
+      }
+
+      function requestCompletion() {
+        if (isSaving || !count || count.status !== "In Progress") return;
+        const validationIssues = completionValidationIssues();
+        if (validationIssues.length) {
+          openCompletionValidationModal(validationIssues);
+          return;
+        }
+        if (!buildPayload(true)) return;
+        completionSummary.innerHTML = completionSummaryHtml();
+        completeModal.classList.add("open");
+        completeModal.hidden = false;
+        completeModal.setAttribute("aria-hidden", "false");
+        cancelCompleteButton.focus();
+      }
+
+      function completionValidationIssues() {
+        if (!countItems.length) {
+          return [{ itemName: "Inventory count", fields: ["At least one item must be added"] }];
+        }
+        return countItems.reduce(function (issues, item) {
+          const fields = [];
+          if (!item.isCounted) fields.push("Adjustment Stock quantity");
+          if (discrepancyReasonError([item])) fields.push("Reason Details");
+          if (fields.length) issues.push({ itemName: item.name || "Unnamed item", fields: fields });
+          return issues;
+        }, []);
+      }
+
+      function openCompletionValidationModal(issues) {
+        completionValidationList.innerHTML = issues.map(function (issue) {
+          return "<li><strong>" + escapeHtml(issue.itemName) + "</strong>: " +
+            escapeHtml(issue.fields.join(", ")) + "</li>";
+        }).join("");
+        completionValidationModal.classList.add("open");
+        completionValidationModal.hidden = false;
+        completionValidationModal.setAttribute("aria-hidden", "false");
+        backToCountButton.focus();
+      }
+
+      function closeCompletionValidationModal() {
+        completionValidationModal.classList.remove("open");
+        completionValidationModal.hidden = true;
+        completionValidationModal.setAttribute("aria-hidden", "true");
+        page.querySelector(".complete-button").focus();
+      }
+
+      function closeCompleteModal() {
+        completeModal.classList.remove("open");
+        completeModal.hidden = true;
+        completeModal.setAttribute("aria-hidden", "true");
+        page.querySelector(".complete-button").focus();
+      }
+
+      async function completeCount() {
+        if (isSaving || !count || count.status !== "In Progress") return;
+        const payload = buildPayload(true);
+        if (!payload) return;
+        setSaving(true);
+        try {
+          const saved = await window.SakamotoApi.updateInventoryCount(count.number, payload);
+          count = saved.inventoryCount;
+          countItems = count.items.map(function (item) {
+            return markUnplanned(normalizeCountItem(item));
+          });
+          const result = await window.SakamotoApi.completeInventoryCount(count.number, payload);
+          clearUnplannedProductIds();
+          notifyInventoryUpdated();
+          window.location.href = "inventory-count-details.html?count=" + encodeURIComponent(result.inventoryCount.number);
+        } catch (error) {
+          setMessage(error.message || "Unable to complete inventory count.", true);
+        } finally {
+          setSaving(false);
+          refreshLiveInventory();
+        }
+      }
+
+      function buildPayload(requireReasons) {
+        if (!count) return null;
+        if (requireReasons && !countItems.length) return setMessage("Add at least one item before completing this count.", true), null;
+        if (requireReasons) {
+          const reasonError = discrepancyReasonError();
+          if (reasonError) return setMessage(reasonError, true), null;
+        }
+        return {
+          storeId: count.storeId,
+          type: count.type,
+          notes: count.notes || "",
+          items: countItems
+        };
+      }
+
+      function setCompletedState(isCompleted) {
+        page.querySelector(".save-button").disabled = isCompleted;
+        page.querySelector(".complete-button").disabled = isCompleted;
+        itemSearch.disabled = isCompleted;
+        page.querySelector(".add-item-button").disabled = isCompleted;
+        page.querySelectorAll(".remove-count-item-button").forEach(function (control) {
+          control.disabled = isCompleted || isSaving;
+        });
+        if (isCompleted) {
+         page.querySelectorAll(".manage-reasons-button").forEach(function (control) {
+           control.disabled = true;
+          });
+        }
+      }
+
+      function setSaving(saving) {
+        isSaving = saving;
+        page.querySelector(".save-button").disabled = saving;
+        page.querySelector(".complete-button").disabled = saving;
+        const completed = !count || count.status !== "In Progress";
+        [itemSearch, page.querySelector(".add-item-button")].forEach(function (control) {
+          control.disabled = saving || completed;
+        });
+        page.querySelectorAll(".manage-reasons-button").forEach(function (control) {
+          control.disabled = saving || completed;
+        });
+        page.querySelectorAll(".remove-count-item-button").forEach(function (control) {
+          control.disabled = saving || completed;
+        });
+      }
+
+      function availableProductsForBranch() {
+        const storeId = Number(count && count.storeId || 0);
+        return products.reduce(function (items, product) {
+          const variants = Array.isArray(product.variants) ? product.variants : [];
+          if (product.hasVariants && variants.length) {
+            variants.forEach(function (variant) {
+              const branchStock = branchStockFor(variant, storeId);
+              if (!branchStock || countableStockForBranch(branchStock) <= 0) return;
+              const barcode = variant.barcode || variant.variantBarcode || variant.variant_barcode ||
+                product.barcode || product.productCode || product.product_code || "";
+              items.push(Object.assign({}, product, {
+                productId: product.id,
+                variantId: variant.id,
+                variantName: variant.name || variant.variantName || "",
+                name: product.name + " - " + (variant.name || variant.variantName || ""),
+                sku: barcode,
+                barcode: barcode,
+                variantBarcode: barcode,
+                expectedStock: countableStockForBranch(branchStock),
+                liveStock: countableStockForBranch(branchStock)
+              }));
+            });
+          } else if (storeId && hasBranchInventory(product, storeId) && stockForBranch(product, storeId) > 0) {
+            items.push(Object.assign({}, product, {
+              productId: product.id,
+              variantId: null,
+              expectedStock: stockForBranch(product, storeId),
+              liveStock: stockForBranch(product, storeId)
+            }));
+          }
+          return items;
+        }, []);
+      }
+
+      function branchStockFor(product, storeId) {
+        const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+        return stocks.find(function (entry) {
+          return Number(entry.storeId || entry.store_id) === Number(storeId || 0);
+        }) || null;
+      }
+
+      function countableStockForBranch(stock) {
+        if (!stock) return 0;
+        return Number(stock.sellableStock ?? stock.sellable_stock ?? stock.inStock ?? stock.in_stock ?? 0);
+      }
+
+      function liveStockForCountItem(item) {
+        const product = products.find(function (entry) {
+          return String(entry.id) === String(item.productId || item.id);
+        });
+        if (!product) return null;
+        const variants = Array.isArray(product.variants) ? product.variants : [];
+        let variant = item.variantId
+          ? variants.find(function (entry) { return String(entry.id) === String(item.variantId); })
+          : null;
+        if (!variant && product.hasVariants) {
+          variant = variants.find(function (entry) {
+            return item.name === product.name + " - " + (entry.name || entry.variantName || "");
+          });
+        }
+        if (variant) {
+          const branchStock = branchStockFor(variant, count && count.storeId);
+          return branchStock ? countableStockForBranch(branchStock) : null;
+        }
+        if (product.hasVariants) return null;
+        return hasBranchInventory(product, count && count.storeId)
+          ? stockForBranch(product, count && count.storeId)
+          : null;
+      }
+
+      function updateCountItemsFromInventory() {
+        countItems.forEach(function (item) {
+          const currentStock = liveStockForCountItem(item);
+          if (currentStock === null) return;
+          item.liveStock = currentStock;
+          const product = products.find(function (entry) {
+            return String(entry.id) === String(item.productId || item.id);
+          });
+          if (product) item.unitCost = unitCostForBranch(product, count && count.storeId);
+          if (Array.isArray(item.reasons) && item.reasons.length) {
+            item.counted = calculateProjectedStock(item.liveStock, item.reasons);
+            item.isCounted = true;
+          }
+        });
+        renderTable();
+      }
+
+      function hasBranchInventory(product, storeId) {
+        const id = Number(storeId || 0);
+        const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+        return Boolean(id) && stocks.some(function (entry) {
+          return Number(entry.storeId || entry.store_id) === id;
+        });
+      }
+
+      function normalizeProduct(product) {
+        const expected = stockForBranch(product, count && count.storeId);
+        return {
+          productId: product.id,
+          variantId: product.variantId || null,
+          name: product.name,
+          sku: product.sku || product.barcode || "",
+          category: product.category || "",
+          expectedStock: expected,
+          liveStock: expected,
+          counted: expected,
+          isCounted: false,
+          reason: "",
+          reasons: [],
+          expirationDate: null,
+          noExpiryDate: false,
+          unitCost: unitCostForBranch(product, count && count.storeId)
+        };
+      }
+
+      function normalizeCountItem(item) {
+        return {
+          countItemId: Number(item.countItemId || item.count_item_id || 0) || null,
+          productId: item.productId || item.id,
+          variantId: item.variantId || item.variant_id || null,
+          name: item.name || "",
+          sku: item.sku || "",
+          category: item.category || "",
+          expectedStock: Number(item.expectedStock || 0),
+          liveStock: Number(item.liveStock ?? item.validated_stock ?? item.expectedStock ?? 0),
+          counted: Number(item.counted ?? item.counted_stock ?? 0),
+          isCounted: item.isCounted === true || item.is_counted === true || item.isCounted === 1 || item.is_counted === 1 || (Array.isArray(item.reasons) && item.reasons.length > 0),
+          expirationDate: item.expirationDate || item.expiration_date || null,
+          noExpiryDate: item.noExpiryDate === true || item.noExpiryDate === 1 || item.no_expiry === true || item.no_expiry === 1,
+          reason: item.reason || "",
+          reasons: Array.isArray(item.reasons) ? item.reasons.map(function (entry) {
+            return {
+              reason: entry.reason || "",
+              quantity: Number(entry.quantity || 0),
+              adjustmentDirection: entry.adjustmentDirection || entry.adjustment_direction || "decrease",
+              remarks: entry.remarks || ""
+            };
+          }) : [],
+          unitCost: Number(item.unitCost || 0)
+        };
+      }
+
+      function matchesSearch(item, query) {
+        const name = normalizeSearch(item.name);
+        const barcode = normalizeSearch(item.barcode || item.sku);
+        const productCode = normalizeSearch(item.productCode || item.product_code);
+        return Boolean(query) && (name === query || barcode === query || productCode === query);
+      }
+
+      function normalizeSearch(value) {
+        return String(value || "").trim().toLowerCase();
+      }
+
+      function stockForBranch(product, storeId) {
+        return countableStockForBranch(branchStockFor(product, storeId));
+      }
+
+      function unitCostForBranch(product, storeId) {
+        const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+        const stock = stocks.find(function (entry) {
+          return String(entry.storeId || entry.store_id) === String(storeId || "");
+        });
+        return positiveCost(stock && (stock.defaultPurchaseCost ?? stock.default_purchase_cost)) ??
+          positiveCost(stock && (stock.effectiveCost ?? stock.effective_cost)) ??
+          positiveCost(stock && (stock.latestInventoryCost ?? stock.latest_inventory_cost)) ??
+          positiveCost(product.defaultPurchaseCost ?? product.default_purchase_cost) ??
+          positiveCost(product.effectiveCost ?? product.effective_cost) ??
+          positiveCost(product.cost) ??
+          0;
+      }
+
+      function positiveCost(value) {
+        const number = Number(value);
+        return Number.isFinite(number) && number > 0 ? number : null;
+      }
+
+      function markUnplanned(item) {
+        item.isUnplanned = unplannedProductIds.has(String(item.productId));
+        return item;
+      }
+
+      function loadUnplannedProductIds() {
+        try {
+          return new Set(JSON.parse(window.sessionStorage.getItem(unplannedStorageKey)) || []);
+        } catch (error) {
+          return new Set();
+        }
+      }
+
+      function saveUnplannedProductIds() {
+        try {
+          window.sessionStorage.setItem(unplannedStorageKey, JSON.stringify(Array.from(unplannedProductIds)));
+        } catch (error) {}
+      }
+
+      function clearUnplannedProductIds() {
+        try {
+          window.sessionStorage.removeItem(unplannedStorageKey);
+        } catch (error) {}
+      }
+
+      function discrepancyReasonError(items) {
+        items = items || countItems;
+        for (const item of items) {
+          const difference = differenceFor(item);
+          const reasons = Array.isArray(item.reasons) ? item.reasons : [];
+          if (difference !== 0 && !reasons.length) {
+            return "Add at least one reason for " + item.name + " before completing this count.";
+          }
+          let hasManualCorrection = false;
+          let hasOtherReason = false;
+          for (const entry of reasons) {
+            if (!INVENTORY_COUNT_REASONS.includes(entry.reason)) return "Select a valid reason for " + item.name + ".";
+            if (!Number.isFinite(Number(entry.quantity)) || Number(entry.quantity) < 0 || Number(entry.quantity) > 999999999.999 ||
+                (!["Manual Correction", "Counting Error"].includes(entry.reason) && Number(entry.quantity) === 0)) {
+              return "Enter a valid reason quantity for " + item.name + ".";
+            }
+            if (Math.abs(Number(entry.quantity) * 1000 - Math.round(Number(entry.quantity) * 1000)) > 0.000001) {
+              return "Enter a reason quantity with no more than three decimal places for " + item.name + ".";
+            }
+            hasManualCorrection = hasManualCorrection || entry.reason === "Manual Correction";
+            hasOtherReason = hasOtherReason || entry.reason !== "Manual Correction";
+          }
+          if (hasManualCorrection && hasOtherReason) {
+            return "Manual Correction cannot be combined with other reasons for " + item.name + ".";
+          }
+          if (reasons.length) {
+            try { calculateProjectedStock(item.liveStock ?? item.expectedStock ?? 0, reasons); }
+            catch (error) { return (error.message || "Invalid stock adjustment") + " for " + item.name + "."; }
+          }
+        }
+        return "";
+      }
+
+      function completionSummaryHtml() {
+        const hasReasonData = countItems.some(function (item) {
+          return Array.isArray(item.reasons) && item.reasons.length > 0;
+        });
+        const rows = countItems.map(function (item) {
+          const difference = differenceFor(item);
+          const changeClass = difference > 0 ? "positive" : difference < 0 ? "negative" : "unchanged";
+          return '<div class="stock-change-row" role="row">' +
+            '<div class="stock-change-item" role="cell">' + escapeHtml(item.name) + '</div>' +
+            '<div class="stock-change-value" role="cell">' + formatNumber(item.liveStock ?? item.expectedStock ?? 0) + '</div>' +
+            '<div class="stock-change-value" role="cell">' + formatNumber(item.counted) + '</div>' +
+            '<div class="stock-change-value ' + changeClass + '" role="cell">' + formatStockChange(difference) + '</div>' +
+            '</div>';
+        }).join("");
+        return '<h3>Stock Changes Summary</h3>' +
+          '<div class="stock-change-table" role="table" aria-label="Stock changes summary">' +
+            '<div class="stock-change-header" role="row">' +
+              '<span role="columnheader">Item</span>' +
+              '<span role="columnheader">' + (hasReasonData ? "Preview Stock" : "Current Stock") + '</span>' +
+              '<span role="columnheader">' + (hasReasonData ? "Current Stock" : "Adjustment Stock") + '</span>' +
+              '<span role="columnheader">Stock Change</span>' +
+            '</div>' +
+            '<div class="stock-change-list" role="rowgroup" tabindex="0" aria-label="Stock changes list">' +
+              rows +
+            '</div>' +
+          '</div>';
+      }
+
+      function notifyInventoryUpdated() {
+        try {
+          window.localStorage.setItem("sakamotoInventoryUpdatedAt", String(Date.now()));
+          window.dispatchEvent(new CustomEvent("sakamoto:inventory-updated"));
+        } catch (error) {}
+      }
+
+      function differenceFor(item) {
+        return item.isCounted ? Number(item.counted || 0) - Number(item.liveStock ?? item.expectedStock ?? 0) : 0;
+      }
+
+      function setMessage(message, isError) {
+        messageLine.textContent = message;
+        messageLine.classList.toggle("error", Boolean(isError));
+      }
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString("en-US");
+      }
+
+      function formatStockChange(value) {
+        const number = Number(value || 0);
+        return (number > 0 ? "+" : "") + formatNumber(number);
+      }
+
+      function formatMoney(value) {
+        const number = Number(value || 0);
+        const prefix = number < 0 ? "-PHP " : "PHP ";
+        return prefix + Math.abs(number).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+    });
+  </script>
+</body>
+</html>

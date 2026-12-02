@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Rewards</title>
+  <style>
+    :root {
+      --bg: #FFF1F3;
+      --panel: #ffffff;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --soft-border: #F1F5F9;
+      --primary: #E11D48;
+      --primary-dark: #BE123C;
+      --success: #16A34A;
+      --danger: #BE123C;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 28px rgba(16, 24, 40, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .customer-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 22px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-direction: row;
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: contain;
+      box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+      flex: 0 0 auto;
+    }
+
+    .brand strong {
+      display: block;
+      color: var(--text);
+      font-size: clamp(1.2rem, 3vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand strong .brand-accent {
+      display: inline;
+      color: var(--primary);
+      font-size: inherit;
+      font-weight: inherit;
+      margin-top: 0;
+    }
+
+    .brand span span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .profile-menu {
+      position: relative;
+      margin-left: auto;
+      flex: 0 0 auto;
+    }
+
+    .profile-button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .profile-button:hover,
+    .profile-button:focus-visible {
+      border-color: var(--primary);
+      background: #FFF1F3;
+      box-shadow: 0 8px 18px rgba(16, 24, 40, 0.1);
+      outline: none;
+    }
+
+    .profile-button:active {
+      transform: scale(0.97);
+    }
+
+    .profile-button svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 20;
+      width: min(280px, calc(100vw - 28px));
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 18px 42px rgba(16, 24, 40, 0.16);
+      overflow: hidden;
+    }
+
+    .profile-dropdown[hidden] {
+      display: none;
+    }
+
+    .profile-summary {
+      display: grid;
+      gap: 4px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--soft-border);
+    }
+
+    .profile-summary strong,
+    .profile-summary span {
+      overflow-wrap: anywhere;
+    }
+
+    .profile-summary span {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+
+    .profile-menu-item {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0 16px;
+      text-align: left;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 750;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .profile-menu-item:hover,
+    .profile-menu-item:focus-visible {
+      background: #FFF1F3;
+      outline: none;
+    }
+
+    .profile-menu-item:active {
+      background: #F1F5F9;
+    }
+
+    .profile-menu-item.logout {
+      color: var(--danger);
+    }
+
+    .content {
+      width: min(860px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-auto-rows: max-content;
+      align-content: start;
+      gap: 18px;
+      padding: 24px;
+    }
+
+    .panel {
+      min-width: 0;
+      align-self: start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .qr-panel {
+      height: auto;
+      min-height: 0;
+    }
+
+    .section-header {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--soft-border);
+    }
+
+    .section-header h1,
+    .section-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .qr-header {
+      align-items: center;
+    }
+
+    .qr-points-line {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: auto;
+      padding: 6px 9px 6px 11px;
+      border: 1px solid rgba(225, 29, 72, 0.18);
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.08);
+      color: var(--success);
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .qr-points-line:hover,
+    .qr-points-line:focus-visible {
+      border-color: rgba(225, 29, 72, 0.32);
+      background: rgba(225, 29, 72, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 8px 18px rgba(22, 121, 76, 0.12);
+      outline: none;
+    }
+
+    .qr-points-line:active {
+      transform: scale(0.97);
+    }
+
+    .qr-points-line strong {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      order: 1;
+      white-space: nowrap;
+      font-size: 1.02rem;
+      line-height: 1;
+    }
+
+    .qr-points-line small {
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .qr-points-arrow {
+      width: 14px;
+      height: 14px;
+      color: var(--success);
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      order: 2;
+    }
+
+    .qr-section {
+      display: grid;
+      height: auto;
+      min-height: 0;
+      align-content: start;
+      gap: 12px;
+      padding: 16px 18px 18px;
+      justify-items: center;
+    }
+
+    .qr-code {
+      width: min(100%, 260px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 14px;
+    }
+
+    .qr-code svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .qr-details {
+      display: grid;
+      gap: 4px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .qr-details strong {
+      color: var(--text);
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    .qr-helper {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+
+    .reward-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      height: auto;
+      min-height: 0;
+      align-content: start;
+      padding: 16px 18px 18px;
+    }
+
+    .rewards-panel {
+      height: auto;
+      min-height: 0;
+    }
+
+    .reward-row {
+      position: relative;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      align-content: start;
+      justify-items: center;
+      gap: 10px;
+      min-height: 246px;
+      padding: 14px 10px 12px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 8px 22px rgba(16, 24, 40, 0.12);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .reward-row.is-unlocked {
+      border-color: rgba(32, 36, 42, 0.18);
+      box-shadow: 0 10px 26px rgba(16, 24, 40, 0.16);
+    }
+
+    .reward-row.is-locked {
+      background: #FFF1F3;
+      color: var(--muted);
+    }
+
+    .reward-row.is-redeemed {
+      background: #FFF1F3;
+    }
+
+    .reward-main {
+      min-width: 0;
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .reward-visual {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 124px;
+      display: grid;
+      place-items: center;
+    }
+
+    .reward-thumb {
+      width: 100%;
+      max-width: 150px;
+      height: 120px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      object-fit: contain;
+    }
+
+    .reward-thumb-placeholder {
+      width: 90px;
+      height: 90px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: #FFF1F3;
+    }
+
+    .reward-main strong,
+    .reward-main span {
+      overflow-wrap: anywhere;
+    }
+
+    .reward-main strong {
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+
+    .reward-main span {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .reward-points {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 24px;
+      max-width: 100%;
+      padding: 2px 10px;
+      border: 2px solid #16A34A;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #16A34A;
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .reward-row.is-unlocked .reward-points {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .reward-icon {
+      width: 13px;
+      height: 13px;
+      flex: 0 0 auto;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .reward-status {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .redeem-button {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 750;
+      line-height: 1.1;
+      padding: 0 10px;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .redeem-button:hover {
+      background: var(--primary-dark);
+    }
+
+    .redeem-button:disabled {
+      border-color: var(--border);
+      background: #F1F5F9;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .reward-row {
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .reward-row:hover,
+    .reward-row:focus-visible {
+      border-color: rgba(32, 36, 42, 0.28);
+      box-shadow: 0 14px 30px rgba(16, 24, 40, 0.18);
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    body.reward-detail-open {
+      overflow: hidden;
+    }
+
+    .reward-detail-view {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #ffffff;
+      color: var(--text);
+      overflow-y: auto;
+    }
+
+    .reward-detail-view[hidden] {
+      display: none;
+    }
+
+    .reward-detail-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: #ffffff;
+    }
+
+    .reward-detail-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      padding: 10px 18px;
+      background: #ffffff;
+    }
+
+    .reward-detail-back {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .reward-detail-back:hover,
+    .reward-detail-back:focus-visible {
+      background: #F1F5F9;
+      outline: none;
+    }
+
+    .reward-detail-back svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .reward-detail-body {
+      width: min(560px, 100%);
+      display: grid;
+      align-content: start;
+      justify-self: center;
+      gap: 24px;
+      padding: 4px 22px 28px;
+    }
+
+    .reward-detail-hero {
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+    }
+
+    .reward-detail-image-wrap {
+      width: min(100%, 340px);
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .reward-detail-image {
+      width: 100%;
+      max-width: 300px;
+      height: 230px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .reward-detail-image-placeholder {
+      width: 180px;
+      height: 180px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: #FFF1F3;
+    }
+
+    .reward-detail-title {
+      margin: 0;
+      color: var(--text);
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.15;
+      text-align: left;
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+.detail-points-pill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  border: 1px solid #E5E7EB;
+  border-radius: 999px;
+  background: #FFF1F3;
+  color: #6B7280;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 10px;
+}
+
+    .detail-points-pill.is-unlocked {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .reward-progress {
+      display: grid;
+      gap: 9px;
+    }
+
+    .reward-progress[hidden] {
+      display: none !important;
+    }
+
+    .reward-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 760;
+    }
+
+    .reward-progress-row strong {
+      color: var(--text);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .reward-progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      overflow: hidden;
+    }
+
+    .reward-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #E11D48 0%, #BE123C 100%);
+      transition: width 220ms ease;
+    }
+
+    .reward-progress-percent {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 850;
+      text-align: right;
+    }
+
+    .reward-progress-message {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 760;
+      line-height: 1.4;
+    }
+
+    .reward-detail-section {
+      display: grid;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .reward-detail-section h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 1.18rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .reward-detail-description {
+      margin: 0;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.45;
+    }
+
+    .reward-rules-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .reward-rules-list li {
+      display: flex;
+      gap: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .reward-rules-list li::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      flex: 0 0 auto;
+    }
+
+    .claim-steps-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .claim-steps-list li {
+      font-weight: 500;
+    }
+
+    .reward-terms {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .reward-terms summary {
+      min-height: 50px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 850;
+      list-style: none;
+    }
+
+    .reward-terms summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .reward-terms summary::after {
+      content: ">";
+      color: var(--muted);
+      font-size: 1.3rem;
+      line-height: 1;
+      transform: rotate(90deg);
+      transition: transform 160ms ease;
+    }
+
+    .reward-terms[open] summary::after {
+      transform: rotate(-90deg);
+    }
+
+    .reward-terms p {
+      margin: 0;
+      border-top: 1px solid var(--soft-border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 650;
+      line-height: 1.45;
+      padding: 12px 14px 14px;
+    }
+
+    .reward-detail-action {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      padding: 14px 22px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--soft-border);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+    }
+
+    .detail-redeem-button {
+      width: min(560px, 100%);
+      min-height: 54px;
+      border: 1px solid var(--primary);
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0 18px;
+    }
+
+    .detail-redeem-button:disabled {
+      border-color: #d8dde3;
+      background: #F1F5F9;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    @media (min-width: 740px) {
+      .reward-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 980px) {
+      .reward-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .message,
+    .empty-state {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .empty-state {
+      padding: 16px 18px;
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    .message.success {
+      color: var(--success);
+    }
+
+    .message:empty {
+      display: none;
+    }
+
+    body.customer-profile-modal-open {
+      overflow: hidden;
+    }
+
+    .edit-profile-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.58);
+      overflow-y: auto;
+    }
+
+    .edit-profile-modal[hidden] {
+      display: none !important;
+    }
+
+    .edit-profile-shell {
+      width: min(100%, 430px);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(151, 162, 181, 0.34);
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(12, 18, 28, 0.32), 0 2px 10px rgba(12, 18, 28, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .edit-profile-modal .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 28px 18px;
+      text-align: center;
+    }
+
+    .edit-profile-modal .brand-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid rgba(229, 233, 240, 0.9);
+      box-shadow: 0 6px 16px rgba(16, 24, 40, 0.1);
+      flex: 0 0 auto;
+    }
+
+    .edit-profile-modal .login-header strong {
+      display: block;
+      font-size: 0.93rem;
+      line-height: 1.2;
+    }
+
+    .edit-profile-modal .login-header span span {
+      display: block;
+      margin-top: 4px;
+      color: #566274;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .edit-profile-modal .form-panel {
+      padding: 30px 30px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-profile-modal .login-card {
+      width: min(100%, 420px);
+    }
+
+    .edit-profile-modal .field-group {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    .edit-profile-modal label {
+      color: #182230;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .edit-profile-modal input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #d8dee8;
+      background: rgba(255, 255, 255, 0.92);
+      color: #182230;
+      padding: 0 15px;
+      font-size: 0.92rem;
+      outline: none;
+      border-radius: 9px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .edit-profile-modal input::placeholder {
+      color: #9ca3af;
+    }
+
+    .edit-profile-modal input:focus {
+      border-color: #1f2329;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(32, 36, 42, 0.1);
+    }
+
+    .edit-profile-modal .password-control {
+      position: relative;
+    }
+
+    .edit-profile-modal .password-control input {
+      padding-right: 48px;
+    }
+
+    .edit-profile-modal .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #566274;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition: color 160ms ease, background 160ms ease, opacity 160ms ease;
+    }
+
+    .edit-profile-modal .password-toggle:hover,
+    .edit-profile-modal .password-toggle:focus-visible {
+      color: #1f2329;
+      background: rgba(32, 36, 42, 0.08);
+      outline: none;
+    }
+
+    .edit-profile-modal .password-toggle svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      transition: transform 160ms ease, opacity 160ms ease;
+    }
+
+    .edit-profile-modal .login-button {
+      width: 100%;
+      height: 50px;
+      border: 0;
+      border-radius: 9px;
+      background: #1f2329;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      box-shadow: 0 12px 24px rgba(16, 24, 40, 0.16);
+    }
+
+    .edit-profile-modal .login-button:hover {
+      background: #0f1115;
+      transform: translateY(-1px);
+      box-shadow: 0 15px 28px rgba(16, 24, 40, 0.22);
+    }
+
+    .edit-profile-modal .login-button:disabled,
+    .edit-profile-modal .secondary-auth-button:disabled {
+      cursor: wait;
+      opacity: 0.78;
+      transform: none;
+    }
+
+    .edit-profile-modal .secondary-auth-button {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #d8dee8;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #1f2329;
+      font-size: 0.84rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .edit-profile-modal .secondary-auth-button:hover,
+    .edit-profile-modal .secondary-auth-button:focus-visible {
+      border-color: #1f2329;
+      background: #ffffff;
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .edit-profile-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .edit-password-panel {
+      display: grid;
+      gap: 0;
+      margin-top: 3px;
+    }
+
+    .edit-password-panel[hidden] {
+      display: none !important;
+    }
+
+    .edit-profile-modal .login-message {
+      min-height: 20px;
+      margin: 14px 0 0;
+      color: #b42318;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: pre-line;
+    }
+
+    .edit-profile-modal .login-message.success {
+      color: #166534;
+    }
+
+    .edit-profile-modal .login-message:empty {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .qr-code {
+        width: min(100%, 260px);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar,
+      .content {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .brand {
+        gap: 8px;
+      }
+
+      .brand img {
+        width: 32px;
+        height: 32px;
+      }
+
+      .brand strong {
+        font-size: 1.05rem;
+      }
+
+      .content {
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      .reward-list {
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .reward-row {
+        min-height: 228px;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      .reward-main strong {
+        font-size: 0.84rem;
+      }
+
+      .reward-thumb {
+        height: 108px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .reward-detail-body {
+        gap: 20px;
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .reward-detail-title {
+        font-size: 1.75rem;
+      }
+
+      .reward-detail-image-wrap {
+        min-height: 210px;
+      }
+
+      .reward-detail-image {
+        height: 205px;
+      }
+
+      .topbar {
+        align-items: center;
+      }
+
+      .profile-button {
+        width: 42px;
+        height: 42px;
+      }
+    }
+
+    .reward-qr-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      padding: 20px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .reward-qr-dialog {
+      position: relative;
+      box-sizing: border-box;
+      width: min(380px, 100%);
+      max-width: calc(100vw - 40px);
+      max-height: calc(100dvh - 40px);
+      overflow: auto;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 24px;
+      text-align: center;
+      overscroll-behavior: contain;
+    }
+
+    .reward-qr-dialog > div,
+    .reward-qr-dialog svg,
+    .reward-qr-dialog img,
+    .reward-qr-dialog canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .reward-qr-countdown {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .reward-qr-countdown strong {
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 850;
+      line-height: 1.15;
+    }
+
+    .reward-qr-countdown.is-expiring strong {
+      color: var(--danger);
+    }
+
+    @media (min-width: 761px) and (max-width: 1280px) {
+      .reward-qr-modal {
+        padding: 16px;
+        overflow: hidden;
+      }
+
+      .reward-qr-dialog {
+        display: flex;
+        flex-direction: column;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100dvh - 32px);
+        min-width: 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="customer-page">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../../assets/images/cropped_circle_image.png" alt="Sakamoto logo">
+        <span>
+          <strong><span class="brand-accent">Sakamoto</span> Rewards</strong>
+        </span>
+      </div>
+      <div class="profile-menu" data-profile-menu>
+        <button class="profile-button" type="button" data-profile-toggle aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-dropdown">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0" stroke-width="2" stroke-linecap="round"></path>
+            <path d="M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+        <div class="profile-dropdown" id="profile-dropdown" data-profile-dropdown hidden>
+          <div class="profile-summary">
+            <strong data-profile-name>Customer</strong>
+            <span data-profile-email></span>
+          </div>
+          <a class="profile-menu-item" href="my-e-receipts.html" data-my-e-receipts>My E-Receipts</a>
+          <button class="profile-menu-item" type="button" data-edit-profile>Edit Profile</button>
+          <button class="profile-menu-item logout" type="button" data-logout>Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="content" aria-label="Customer rewards dashboard">
+      <section class="panel qr-panel" aria-labelledby="customer-qr-title">
+        <div class="section-header qr-header">
+          <h2 id="customer-qr-title">Customer QR Code</h2>
+          <a class="qr-points-line" href="my-points.html" aria-label="View my points">
+            <strong><span data-points>0</span> <small>pts</small></strong>
+            <svg class="qr-points-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </a>
+        </div>
+        <div class="qr-section">
+          <div class="qr-code" data-qr-code aria-label="Customer QR code"></div>
+          <div class="qr-details">
+            <span>Customer ID</span>
+            <strong data-customer-id>Loading...</strong>
+            <span class="qr-helper">Scan code to collect points</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel rewards-panel" aria-labelledby="rewards-title">
+        <div class="section-header">
+          <h2 id="rewards-title">Redeemable Rewards</h2>
+        </div>
+        <p class="message" data-message></p>
+        <div class="reward-list" data-rewards>
+          <p class="empty-state">Loading rewards...</p>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <section class="edit-profile-modal" data-edit-profile-modal hidden aria-labelledby="edit-profile-title">
+    <div class="edit-profile-shell" role="dialog" aria-modal="true">
+      <header class="login-header">
+        <img class="brand-logo" src="../../assets/images/cropped_circle_image.png" alt="Sakamoto Convenience Store logo">
+        <span>
+          <strong>Sakamoto Convenience Store</strong>
+          <span id="edit-profile-title">Edit Profile</span>
+        </span>
+      </header>
+      <section class="form-panel">
+        <form class="login-card" data-edit-profile-form>
+          <div class="field-group">
+            <label for="edit-first-name">First Name</label>
+            <input id="edit-first-name" name="firstName" type="text" placeholder="Enter your first name" autocomplete="given-name" required>
+          </div>
+
+          <div class="field-group">
+            <label for="edit-last-name">Last Name</label>
+            <input id="edit-last-name" name="lastName" type="text" placeholder="Enter your last name" autocomplete="family-name" required>
+          </div>
+
+          <div class="field-group">
+            <label for="edit-email">Email Address</label>
+            <input id="edit-email" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required>
+          </div>
+
+          <div class="field-group">
+            <label for="edit-mobile">Mobile Number</label>
+            <input id="edit-mobile" name="mobile" type="tel" inputmode="tel" placeholder="Enter your mobile number" autocomplete="tel" pattern="(09\d{9}|\+639\d{9})" required>
+          </div>
+
+          <button class="secondary-auth-button" type="button" data-change-password-toggle>Change Password</button>
+
+          <div class="edit-password-panel" data-password-panel hidden>
+            <div class="field-group" data-current-password-field>
+              <label for="edit-current-password">Current Password</label>
+              <div class="password-control">
+                <input id="edit-current-password" name="currentPassword" type="password" placeholder="Enter your current password" autocomplete="current-password">
+                <button class="password-toggle" type="button" aria-label="Show Password" aria-pressed="false" data-password-toggle data-target="edit-current-password"></button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="edit-new-password">New Password</label>
+              <div class="password-control">
+                <input id="edit-new-password" name="newPassword" type="password" placeholder="Enter a new password" autocomplete="new-password" minlength="8">
+                <button class="password-toggle" type="button" aria-label="Show Password" aria-pressed="false" data-password-toggle data-target="edit-new-password"></button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="edit-confirm-password">Confirm New Password</label>
+              <div class="password-control">
+                <input id="edit-confirm-password" name="confirmPassword" type="password" placeholder="Confirm your new password" autocomplete="new-password" minlength="8">
+                <button class="password-toggle" type="button" aria-label="Show Password" aria-pressed="false" data-password-toggle data-target="edit-confirm-password"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="edit-profile-actions">
+            <button class="login-button" type="submit" data-save-profile>Save Changes</button>
+            <button class="secondary-auth-button" type="button" data-cancel-edit-profile>Cancel</button>
+          </div>
+          <p class="login-message" role="alert" data-edit-profile-message></p>
+        </form>
+      </section>
+    </div>
+  </section>
+
+  <section class="reward-detail-view" data-reward-detail hidden aria-labelledby="reward-detail-title">
+    <div class="reward-detail-shell">
+      <div class="reward-detail-topbar">
+        <button class="reward-detail-back" type="button" data-close-reward-detail aria-label="Back to rewards dashboard">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="reward-detail-body">
+        <section class="reward-detail-hero">
+          <div class="reward-detail-image-wrap">
+            <img class="reward-detail-image" data-detail-image alt="" hidden>
+            <span class="reward-detail-image-placeholder" data-detail-image-placeholder aria-hidden="true"></span>
+          </div>
+          <h1 class="reward-detail-title" id="reward-detail-title" data-detail-name>Reward</h1>
+          <strong class="detail-points-pill" data-detail-points></strong>
+          <div class="detail-status-badge" data-detail-status></div>
+        </section>
+
+        <section class="reward-progress" aria-label="Reward progress" data-detail-progress-section>
+          <div class="reward-progress-row">
+            <span>Current Points: <strong data-detail-current-points>0</strong></span>
+            <span>Required Points: <strong data-detail-required-points>0</strong></span>
+          </div>
+          <div class="reward-progress-track" role="progressbar" aria-label="Reward unlock progress" aria-valuemin="0" aria-valuemax="100" data-detail-progress-track>
+            <div class="reward-progress-bar" data-detail-progress-bar></div>
+          </div>
+          <span class="reward-progress-percent" data-detail-progress-percent>0%</span>
+          <p class="reward-progress-message" data-detail-progress-message></p>
+        </section>
+
+        <section class="reward-detail-section" data-detail-claim-view hidden>
+          <div style="padding:16px;border:1px solid #E5E7EB;border-radius:8px;background:#FFF1F3;display:grid;gap:8px;">
+            <strong data-detail-claim-title style="font-size:1rem;"></strong>
+            <p data-detail-claim-message style="margin:0;color:#6B7280;font-weight:600;"></p>
+            <p data-detail-claimed-date style="margin:0;color:#6B7280;font-size:0.85rem;" hidden></p>
+            <button type="button" class="detail-redeem-button" data-detail-scan hidden>Scan Now</button>
+          </div>
+        </section>
+
+        <section class="reward-detail-section" aria-labelledby="reward-description-title">
+          <h2 id="reward-description-title">Reward Description</h2>
+          <p class="reward-detail-description" data-detail-description></p>
+        </section>
+
+        <section class="reward-detail-section" aria-labelledby="reward-how-title">
+          <h2 id="reward-how-title">How to Claim This Reward</h2>
+          <ol class="claim-steps-list">
+            <li>Redeem using your loyalty points.</li>
+            <li>Receive a reward QR code.</li>
+            <li>Present the QR code to the cashier.</li>
+            <li>The cashier validates the QR code.</li>
+            <li>Receive your reward item.</li>
+          </ol>
+        </section>
+
+        <section class="reward-detail-section" aria-labelledby="reward-conditions-title">
+          <h2 id="reward-conditions-title">Rules & Conditions</h2>
+          <ul class="reward-rules-list">
+            <li>Customer must have enough loyalty points.</li>
+            <li>Points used for redemption cannot be refunded.</li>
+            <li>Rewards cannot be exchanged for cash.</li>
+            <li>QR redemption codes can only be used once.</li>
+            <li>Reward redemption is subject to item availability.</li>
+          </ul>
+        </section>
+
+      </div>
+      <div class="reward-detail-action">
+        <button class="detail-redeem-button" type="button" data-detail-redeem>Redeem Reward</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="../../assets/js/password-toggle.js"></script>
+  <script>
+    const apiBase = resolveApiBase();
+    const page = document;
+    const message = page.querySelector("[data-message]");
+    const rewardsTarget = page.querySelector("[data-rewards]");
+    const rewardDetail = page.querySelector("[data-reward-detail]");
+    const detailRedeemButton = page.querySelector("[data-detail-redeem]");
+    const profileMenu = page.querySelector("[data-profile-menu]");
+    const profileToggle = page.querySelector("[data-profile-toggle]");
+    const profileDropdown = page.querySelector("[data-profile-dropdown]");
+    const editProfileModal = page.querySelector("[data-edit-profile-modal]");
+    const editProfileForm = page.querySelector("[data-edit-profile-form]");
+    const editProfileMessage = page.querySelector("[data-edit-profile-message]");
+    const passwordPanel = page.querySelector("[data-password-panel]");
+    const changePasswordToggle = page.querySelector("[data-change-password-toggle]");
+    const currentPasswordField = page.querySelector("[data-current-password-field]");
+    let dashboardData = null;
+    let rewardQrCountdownTimer = null;
+    let rewardQrStatusTimer = null;
+    let editProfileSnapshot = null;
+    let passwordChangeOpen = false;
+    let editProfileHasPassword = true;
+
+    profileToggle.addEventListener("click", function () {
+      setProfileMenu(profileDropdown.hidden);
+    });
+
+    page.querySelector("[data-edit-profile]").addEventListener("click", function () {
+      setProfileMenu(false);
+      openEditProfileModal().catch(function (error) {
+        setMessage(error.message, "error");
+      });
+    });
+
+    page.querySelector("[data-cancel-edit-profile]").addEventListener("click", closeEditProfileModal);
+
+    changePasswordToggle.addEventListener("click", function () {
+      setPasswordChangeOpen(!passwordChangeOpen);
+    });
+
+    editProfileModal.addEventListener("click", function (event) {
+      if (event.target === editProfileModal) closeEditProfileModal();
+    });
+
+    editProfileForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      await saveEditProfile();
+    });
+
+    page.querySelector("[data-logout]").addEventListener("click", async function () {
+      await logout();
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!profileMenu.contains(event.target)) setProfileMenu(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        setProfileMenu(false);
+        closeRewardDetail();
+        closeEditProfileModal();
+      }
+    });
+
+    rewardsTarget.addEventListener("click", function (event) {
+      const card = event.target.closest("[data-reward-id]");
+      if (!card) return;
+      const reward = findRewardById(card.dataset.rewardId);
+      if (reward) openRewardDetail(reward);
+    });
+
+    page.querySelectorAll("[data-close-reward-detail]").forEach(function (button) {
+      button.addEventListener("click", closeRewardDetail);
+    });
+
+    detailRedeemButton.addEventListener("click", async function () {
+      if (detailRedeemButton.disabled) return;
+      const rewardId = window.location.hash.startsWith("#reward=")
+        ? decodeURIComponent(window.location.hash.replace("#reward=", ""))
+        : null;
+      if (!rewardId) return;
+      try {
+        detailRedeemButton.disabled = true;
+        detailRedeemButton.textContent = "Processing...";
+        const response = await requestJson("/api/customer/rewards/" + encodeURIComponent(rewardId) + "/redeem", {
+          method: "POST"
+        });
+        await loadDashboard();
+        openRedemptionModal(response);
+        closeRewardDetail();
+        clearMessage();
+      } catch (error) {
+        setMessage(error.message, "error");
+      } finally {
+        detailRedeemButton.disabled = false;
+      }
+    });
+
+    window.addEventListener("focus", loadDashboard);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) loadDashboard();
+    });
+    window.setInterval(function () {
+      if (!document.hidden) loadDashboard();
+    }, 15000);
+
+    loadDashboard().then(function () {
+      restoreRewardFromHash();
+    });
+
+    window.addEventListener("hashchange", function () {
+      restoreRewardFromHash();
+    });
+
+    async function loadDashboard() {
+      try {
+        dashboardData = await requestJson("/api/customer/dashboard");
+        renderDashboard(dashboardData);
+        return dashboardData;
+      } catch (error) {
+        if (/authentication|required|unauthorized/i.test(error.message)) {
+          clearSession();
+          window.location.href = "../auth/customer-login.html";
+          return;
+        }
+        setMessage(error.message, "error");
+        return null;
+      }
+    }
+
+    function renderDashboard(data) {
+      const customer = data.customer || {};
+      const loyalty = data.loyalty || {};
+      const points = Number(loyalty.pointsBalance || loyalty.points_balance || 0);
+      page.querySelector("[data-profile-name]").textContent = customer.fullName || customer.full_name || "Customer";
+      page.querySelector("[data-profile-email]").textContent = customer.email || "";
+      page.querySelector("[data-customer-id]").textContent = loyalty.customerId || loyalty.customer_id || customer.customerId || customer.customer_id || "";
+      page.querySelector("[data-points]").textContent = formatNumber(points);
+      renderQr(loyalty.qrSvg || loyalty.qr_svg || "");
+      renderRewards(data.rewards || [], points);
+    }
+
+    async function openEditProfileModal() {
+      const customer = await currentCustomerProfile();
+      editProfileHasPassword = customer.hasPassword === true || customer.has_password === true;
+      currentPasswordField.hidden = !editProfileHasPassword;
+      const names = splitCustomerName(customer.fullName || customer.full_name || "");
+      editProfileSnapshot = {
+        firstName: names.firstName,
+        lastName: names.lastName,
+        email: customer.email || "",
+        mobile: customer.mobile || customer.phone || customer.contactNumber || customer.contact_number || ""
+      };
+      editProfileForm.elements.firstName.value = editProfileSnapshot.firstName;
+      editProfileForm.elements.lastName.value = editProfileSnapshot.lastName;
+      editProfileForm.elements.email.value = editProfileSnapshot.email;
+      editProfileForm.elements.mobile.value = editProfileSnapshot.mobile;
+      editProfileMessage.classList.remove("success");
+      editProfileMessage.textContent = "";
+      setPasswordChangeOpen(false);
+      editProfileModal.hidden = false;
+      document.body.classList.add("customer-profile-modal-open");
+      if (window.SakamotoPasswordToggle) window.SakamotoPasswordToggle.init(editProfileModal);
+      editProfileForm.elements.firstName.focus();
+    }
+
+    function closeEditProfileModal() {
+      if (!editProfileModal || editProfileModal.hidden) return;
+      editProfileModal.hidden = true;
+      document.body.classList.remove("customer-profile-modal-open");
+      editProfileMessage.classList.remove("success");
+      editProfileMessage.textContent = "";
+      setPasswordChangeOpen(false);
+    }
+
+    async function currentCustomerProfile() {
+      const fallback = dashboardData && dashboardData.customer || {};
+      const result = await requestJson("/api/customer/profile");
+      const user = result.user || {};
+      if (typeof user.hasPassword !== "boolean" && typeof user.has_password !== "boolean") {
+        throw new Error("Could not verify your password status. Please refresh the page and try again.");
+      }
+      return Object.assign({}, fallback, {
+        id: user.id || fallback.id,
+        hasPassword: user.hasPassword === true || user.has_password === true,
+        has_password: user.hasPassword === true || user.has_password === true,
+        fullName: user.fullName || user.full_name || fallback.fullName || fallback.full_name,
+        full_name: user.full_name || user.fullName || fallback.full_name || fallback.fullName,
+        email: user.email || fallback.email,
+        mobile: user.phone || user.contactNumber || user.contact_number || fallback.mobile || fallback.phone,
+        phone: user.phone || fallback.phone
+      });
+    }
+
+    function setPasswordChangeOpen(open) {
+      passwordChangeOpen = Boolean(open);
+      passwordPanel.hidden = !passwordChangeOpen;
+      changePasswordToggle.textContent = passwordChangeOpen ? "Cancel Password Change" : "Change Password";
+      ["currentPassword", "newPassword", "confirmPassword"].forEach(function (name) {
+        const input = editProfileForm.elements[name];
+        input.required = passwordChangeOpen && (name !== "currentPassword" || editProfileHasPassword);
+        if (!passwordChangeOpen) input.value = "";
+      });
+    }
+
+    async function saveEditProfile() {
+      const payload = editProfilePayload();
+      const validationError = validateEditProfile(payload);
+      editProfileMessage.classList.remove("success");
+      editProfileMessage.textContent = "";
+      if (validationError) {
+        editProfileMessage.textContent = validationError;
+        return;
+      }
+
+      const button = page.querySelector("[data-save-profile]");
+      setEditProfileLoading(button, "Saving...");
+      try {
+        const result = await requestJson("/api/customer/profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            fullName: payload.firstName + " " + payload.lastName,
+            email: payload.email,
+            phone: payload.mobile,
+            currentPassword: passwordChangeOpen ? payload.currentPassword : "",
+            newPassword: passwordChangeOpen ? payload.newPassword : "",
+            confirmPassword: passwordChangeOpen ? payload.confirmPassword : ""
+          })
+        });
+        updateStoredCustomerUser(result.user);
+        await loadDashboard();
+        editProfileSnapshot = {
+          firstName: payload.firstName,
+          lastName: payload.lastName,
+          email: payload.email,
+          mobile: payload.mobile
+        };
+        setPasswordChangeOpen(false);
+        editProfileMessage.classList.add("success");
+        editProfileMessage.textContent = result.message || "Profile updated successfully.";
+      } catch (error) {
+        editProfileMessage.textContent = error.message;
+      } finally {
+        clearEditProfileLoading(button, "Save Changes");
+      }
+    }
+
+    function sanitizePhone(value) {
+      var result = String(value).replace(/[^\d+]/g, "");
+      var hasLeadingPlus = result.charAt(0) === "+";
+      result = result.replace(/\+/g, "");
+      return hasLeadingPlus ? "+" + result : result;
+    }
+
+    document.querySelector("#edit-mobile").addEventListener("input", function () {
+      document.querySelector("#edit-mobile").value = sanitizePhone(document.querySelector("#edit-mobile").value);
+    });
+
+    function editProfilePayload() {
+      return {
+        firstName: editProfileForm.elements.firstName.value.trim().replace(/\s+/g, " "),
+        lastName: editProfileForm.elements.lastName.value.trim().replace(/\s+/g, " "),
+        email: editProfileForm.elements.email.value.trim().toLowerCase(),
+        mobile: editProfileForm.elements.mobile.value.trim(),
+        currentPassword: editProfileForm.elements.currentPassword.value,
+        newPassword: editProfileForm.elements.newPassword.value,
+        confirmPassword: editProfileForm.elements.confirmPassword.value
+      };
+    }
+
+    function validateEditProfile(payload) {
+      if (!payload.firstName) return "First name is required.";
+      if (!payload.lastName) return "Last name is required.";
+      if (!payload.email) return "Email address is required.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return "Enter a valid email address.";
+      if (!payload.mobile) return "Mobile number is required.";
+      if (!/^(09\d{9}|\+639\d{9})$/.test(payload.mobile)) return "Enter a valid Philippine mobile number (e.g. 09171234567 or +639171234567).";
+      if (passwordChangeOpen) {
+        if (editProfileHasPassword && !payload.currentPassword) return "Current password is required to change password.";
+        if (payload.newPassword.length < 8) return "New password must be at least 8 characters.";
+        if (payload.newPassword !== payload.confirmPassword) return "New password and confirmation do not match.";
+        if (editProfileHasPassword && payload.newPassword === payload.currentPassword) return "New password must be different from the current password.";
+      }
+      return "";
+    }
+
+    function splitCustomerName(fullName) {
+      const parts = String(fullName || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return { firstName: "", lastName: "" };
+      if (parts.length === 1) return { firstName: parts[0], lastName: "" };
+      return {
+        firstName: parts.slice(0, -1).join(" "),
+        lastName: parts.slice(-1).join("")
+      };
+    }
+
+    function updateStoredCustomerUser(user) {
+      if (!user) return;
+      try {
+        const current = JSON.parse(window.localStorage.getItem("sakamotoUser") || window.sessionStorage.getItem("sakamotoUser") || "{}");
+        const value = JSON.stringify(Object.assign({}, current || {}, user));
+        if (window.localStorage.getItem("sakamotoAuthToken")) window.localStorage.setItem("sakamotoUser", value);
+        if (window.sessionStorage.getItem("sakamotoAuthToken")) window.sessionStorage.setItem("sakamotoUser", value);
+      } catch (error) {}
+    }
+
+    function setEditProfileLoading(button, label) {
+      button.disabled = true;
+      button.dataset.previousLabel = button.textContent;
+      button.textContent = label;
+    }
+
+    function clearEditProfileLoading(button, fallbackLabel) {
+      button.disabled = false;
+      button.textContent = fallbackLabel || button.dataset.previousLabel || button.textContent;
+      delete button.dataset.previousLabel;
+    }
+
+    function renderQr(svg) {
+      const target = page.querySelector("[data-qr-code]");
+      if (!svg || !/^<svg[\s>]/i.test(String(svg).trim())) {
+        target.textContent = "QR code unavailable";
+        return;
+      }
+      target.innerHTML = svg;
+    }
+
+    function renderRewards(rewards, points) {
+      if (!rewards.length) {
+        rewardsTarget.innerHTML = '<p class="empty-state">No redeemable rewards are available.</p>';
+        return;
+      }
+      rewardsTarget.innerHTML = rewards.map(function (reward) {
+        const requiredPoints = Number(reward.requiredPoints || reward.required_points || 0);
+        const rewardId = String(reward.id);
+        const claim = activeClaimForReward(reward, rewardId);
+
+        const claimStatus = claim ? normalizedRewardClaimStatus(claim.status) : "";
+        const isPending = Boolean(claim && claimStatus === "pending_claim");
+
+        const canRedeem = points >= requiredPoints && !isPending;
+        const state = canRedeem ? "unlocked" : "locked";
+
+        const imageUrl = reward.imageUrl || reward.image_url || "";
+        const rewardName = reward.name || reward.rewardName || reward.reward_name || "Reward";
+        const description = reward.description || reward.rewardDescription || reward.reward_description || "";
+        const pointsNeeded = Math.max(0, requiredPoints - Number(points || 0));
+
+        const detailText = isPending
+          ? "Pending cashier validation"
+          : (canRedeem ? description : "Need " + formatNumber(pointsNeeded) + " more pts");
+
+        return [
+          '<button class="reward-row is-' + state + '" type="button" data-reward-id="' + escapeHtml(reward.id) + '" aria-label="View details for ' + escapeHtml(rewardName) + '">',
+          '<div class="reward-visual">',
+          imageUrl ? '<img class="reward-thumb" src="' + escapeHtml(displayImageUrl(imageUrl)) + '" alt="">' : '<span class="reward-thumb reward-thumb-placeholder" aria-hidden="true"></span>',
+          "</div>",
+          '<strong class="reward-points">' + rewardStateIcon(state) + formatNumber(requiredPoints) + " pts</strong>",
+          '<div class="reward-main">',
+          '<strong>' + escapeHtml(rewardName) + "</strong>",
+          detailText ? '<span>' + escapeHtml(detailText) + "</span>" : "",
+          "</div>",
+          "</button>"
+        ].join("");
+      }).join("");
+    }
+
+    function latestRewardClaimForCurrentCustomer(rewardId, claims) {
+      if (!Array.isArray(claims)) return null;
+      const targetRewardId = numericId(rewardId);
+      const currentAccountId = numericId(dashboardData && dashboardData.loyalty && dashboardData.loyalty.id);
+      const currentUserId = numericId(dashboardData && dashboardData.customer && dashboardData.customer.id);
+      if (!targetRewardId || (!currentAccountId && !currentUserId)) return null;
+
+      const matches = claims.filter(function (claim) {
+        return isActiveRewardClaim(claim) &&
+          claimBelongsToCurrentCustomer(claim, currentAccountId, currentUserId) &&
+          claimBelongsToReward(claim, targetRewardId);
+      });
+      if (!matches.length) return null;
+      matches.sort(function (a, b) {
+        return rewardClaimSortValue(b) - rewardClaimSortValue(a);
+      });
+      return matches[0];
+    }
+
+    function activeClaimForReward(reward, rewardId) {
+      const embeddedClaim = reward && (reward.activeClaim || reward.active_claim);
+      const scopedEmbeddedClaim = embeddedClaim ? latestRewardClaimForCurrentCustomer(rewardId, [embeddedClaim]) : null;
+      return scopedEmbeddedClaim || null;
+    }
+
+    function claimBelongsToCurrentCustomer(claim, currentAccountId, currentUserId) {
+      if (!claim) return false;
+      const claimAccountId = numericId(claim.customerAccountId ?? claim.customer_account_id);
+      const claimUserId = numericId(claim.customerUserId ?? claim.customer_user_id ?? claim.userId ?? claim.user_id);
+      const accountMatches = currentAccountId && claimAccountId && claimAccountId === currentAccountId;
+      const userMatches = currentUserId && claimUserId && claimUserId === currentUserId;
+      return Boolean(accountMatches || userMatches);
+    }
+
+    function claimBelongsToReward(claim, targetRewardId) {
+      if (!claim || !targetRewardId) return false;
+      const claimRewardId = numericId(claim.redeemItemId ?? claim.redeem_item_id ?? claim.rewardId ?? claim.reward_id);
+      return Boolean(claimRewardId && claimRewardId === targetRewardId);
+    }
+
+    function isActiveRewardClaim(claim) {
+      return Boolean(claim && isPendingRewardClaimStatus(claim.status));
+    }
+
+    function isPendingRewardClaimStatus(status) {
+      return normalizedRewardClaimStatus(status) === "pending_claim";
+    }
+
+    function rewardClaimSortValue(claim) {
+      const timestamp = Date.parse(claim && (claim.createdAt || claim.created_at || claim.redemptionDate || claim.redemption_date || claim.updatedAt || claim.updated_at) || "");
+      if (Number.isFinite(timestamp)) return timestamp;
+      return numericId(claim && claim.id);
+    }
+
+    function normalizedRewardClaimStatus(status) {
+      return String(status || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+    }
+
+    function numericId(value) {
+      const number = Number(value);
+      return Number.isInteger(number) && number > 0 ? number : 0;
+    }
+
+    function rewardStateIcon(state) {
+      if (state === "locked") {
+        return '<svg class="reward-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
+      }
+      return '<svg class="reward-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>';
+    }
+
+    function openRewardDetail(reward) {
+      const currentPoints = dashboardPoints();
+      const requiredPoints = Number(reward.requiredPoints || reward.required_points || reward.pointsUsed || reward.points_used || 0);
+      const rewardId = String(reward.id);
+      const claim = activeClaimForReward(reward, rewardId);
+
+      const claimStatus = claim ? normalizedRewardClaimStatus(claim.status) : "";
+      const isPending = isActiveRewardClaim(claim);
+      logRewardDetailState({
+        rewardId,
+        customerId: dashboardData && dashboardData.loyalty && dashboardData.loyalty.id,
+        pendingRedemptionFound: isPending,
+        redemptionStatus: claimStatus || "none",
+        claim
+      });
+
+      const canRedeem = currentPoints >= requiredPoints && !isPending;
+      const progress = requiredPoints > 0 ? Math.min(100, Math.round((currentPoints / requiredPoints) * 100)) : 100;
+      const rewardName = reward.name || reward.rewardName || reward.reward_name || "Reward";
+      const imageUrl = reward.imageUrl || reward.image_url || "";
+      const description = reward.description || reward.rewardDescription || reward.reward_description || defaultRewardDescription(rewardName, requiredPoints);
+
+      rewardDetail.querySelector("[data-detail-name]").textContent = rewardName;
+      rewardDetail.querySelector("[data-detail-description]").textContent = description;
+      renderDetailImage(imageUrl);
+
+      const statusBadge = rewardDetail.querySelector("[data-detail-status]");
+      const progressSection = rewardDetail.querySelector("[data-detail-progress-section]");
+      const claimView = rewardDetail.querySelector("[data-detail-claim-view]");
+      const claimTitle = rewardDetail.querySelector("[data-detail-claim-title]");
+      const claimMessage = rewardDetail.querySelector("[data-detail-claim-message]");
+      const claimedDate = rewardDetail.querySelector("[data-detail-claimed-date]");
+      const scanButton = rewardDetail.querySelector("[data-detail-scan]");
+
+      const pointsPill = rewardDetail.querySelector("[data-detail-points]");
+      pointsPill.className = "detail-points-pill" + (canRedeem ? " is-unlocked" : "");
+      pointsPill.innerHTML = rewardStateIcon(canRedeem ? "unlocked" : "locked") + formatNumber(requiredPoints) + " pts";
+
+      // Reset all state first to prevent leakage from previous reward.
+      claimView.hidden = true;
+      claimView.style.display = "none";
+      scanButton.hidden = true;
+      scanButton.style.display = "none";
+      claimedDate.hidden = true;
+      claimedDate.textContent = "";
+      statusBadge.textContent = "";
+      statusBadge.style.display = "none";
+      progressSection.hidden = true;
+      detailRedeemButton.style.display = "none";
+      detailRedeemButton.disabled = true;
+      detailRedeemButton.textContent = "Redeem Reward";
+      scanButton.onclick = null;
+
+      if (isPending) {
+        progressSection.hidden = true;
+        detailRedeemButton.style.display = "none";
+        detailRedeemButton.disabled = true;
+        claimView.hidden = false;
+        claimView.style.display = "";
+
+        statusBadge.textContent = "Pending Cashier Validation";
+        statusBadge.style.display = "inline-flex";
+        claimTitle.textContent = "🟡 Pending Cashier Validation";
+        claimMessage.textContent = "You have already redeemed this reward. Present your QR code to the cashier to claim your reward item.";
+
+        scanButton.hidden = false;
+        scanButton.style.display = "flex";
+        scanButton.onclick = function () {
+          if (claim && claim.qrSvg && claim.redemptionCode) {
+            openRedemptionModal({
+              redemptionQrSvg: claim.qrSvg,
+              redemptionCode: claim.redemptionCode,
+              rewardId: claim.rewardId || claim.reward_id || claim.redeemItemId || claim.redeem_item_id,
+              rewardClaim: claim,
+              expiresAt: claim.expiresAt || claim.expires_at
+            });
+          }
+        };
+
+      } else {
+        rewardDetail.querySelector("[data-detail-current-points]").textContent = formatNumber(currentPoints);
+        rewardDetail.querySelector("[data-detail-required-points]").textContent = formatNumber(requiredPoints);
+        rewardDetail.querySelector("[data-detail-progress-track]").setAttribute("aria-valuenow", String(progress));
+        rewardDetail.querySelector("[data-detail-progress-bar]").style.width = progress + "%";
+        rewardDetail.querySelector("[data-detail-progress-percent]").textContent = progress + "%";
+        rewardDetail.querySelector("[data-detail-progress-message]").textContent = canRedeem
+          ? "You have enough points to redeem this reward."
+          : formatNumber(Math.max(0, requiredPoints - currentPoints)) + " more points needed to unlock this reward.";
+
+        progressSection.hidden = false;
+        claimView.hidden = true;
+        claimView.style.display = "none";
+        scanButton.hidden = true;
+        scanButton.style.display = "none";
+        scanButton.onclick = null;
+        claimedDate.hidden = true;
+        detailRedeemButton.style.display = "flex";
+        statusBadge.textContent = "";
+        statusBadge.style.display = "none";
+        detailRedeemButton.disabled = !canRedeem;
+        detailRedeemButton.textContent = canRedeem ? "Redeem Reward" : "Not Enough Points";
+      }
+      rewardDetail.hidden = false;
+      document.body.classList.add("reward-detail-open");
+      rewardDetail.scrollTop = 0;
+      rewardDetail.querySelector("[data-close-reward-detail]").focus();
+
+      if (reward && reward.id) {
+        window.location.hash = "reward=" + encodeURIComponent(reward.id);
+      }
+    }
+
+    function logRewardDetailState(details) {
+      if (!window.console || !window.console.info) return;
+      window.console.info("[Reward Detail State]", {
+        currentRewardId: details.rewardId,
+        currentCustomerId: details.customerId,
+        pendingRedemptionFound: Boolean(details.pendingRedemptionFound),
+        redemptionStatus: details.redemptionStatus,
+        matchedRedemption: details.claim ? {
+          id: details.claim.id,
+          customerId: details.claim.customerAccountId || details.claim.customer_account_id,
+          rewardId: details.claim.rewardId || details.claim.reward_id || details.claim.redeemItemId || details.claim.redeem_item_id,
+          status: details.claim.status,
+          redemptionCode: details.claim.redemptionCode || details.claim.redemption_code
+        } : null
+      });
+    }
+
+    function closeRewardDetail() {
+      if (!rewardDetail || rewardDetail.hidden) return;
+      rewardDetail.hidden = true;
+      document.body.classList.remove("reward-detail-open");
+
+      if (window.location.hash.startsWith("#reward=")) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    function renderDetailImage(imageUrl) {
+      const image = rewardDetail.querySelector("[data-detail-image]");
+      const placeholder = rewardDetail.querySelector("[data-detail-image-placeholder]");
+      const url = displayImageUrl(imageUrl);
+      if (!url) {
+        image.hidden = true;
+        image.removeAttribute("src");
+        placeholder.hidden = false;
+        return;
+      }
+      image.src = url;
+      image.hidden = false;
+      placeholder.hidden = true;
+    }
+
+    function restoreRewardFromHash() {
+      if (!window.location.hash.startsWith("#reward=")) return;
+      const id = decodeURIComponent(window.location.hash.replace("#reward=", ""));
+      const reward = findRewardById(id);
+      if (reward) openRewardDetail(reward);
+    }
+
+    function findRewardById(id) {
+      const rewards = dashboardData && Array.isArray(dashboardData.rewards) ? dashboardData.rewards : [];
+      return rewards.find(function (reward) {
+        return String(reward.id) === String(id);
+      }) || null;
+    }
+
+    function dashboardPoints() {
+      const loyalty = dashboardData && dashboardData.loyalty || {};
+      return Number(loyalty.pointsBalance ?? loyalty.points_balance ?? 0) || 0;
+    }
+
+    function defaultRewardDescription(name, points) {
+      return "Enjoy " + name + " when you redeem " + formatNumber(points) + " loyalty points.";
+    }
+
+    async function requestJson(path, options) {
+      const requestOptions = options || {};
+      let response;
+      try {
+        response = await fetch(apiBase + path, Object.assign({}, requestOptions, {
+          credentials: requestCredentials(),
+          headers: Object.assign({ "Content-Type": "application/json" }, authHeaders(), requestOptions.headers || {})
+        }));
+      } catch (error) {
+        throw new Error("Cannot connect to the POS server.");
+      }
+      const data = await response.json().catch(function () {
+        return {};
+      });
+      if (!response.ok) throw new Error(data.message || "Request failed.");
+      return data;
+    }
+
+    function authHeaders() {
+      try {
+        const token = window.localStorage.getItem("sakamotoAuthToken") || window.sessionStorage.getItem("sakamotoAuthToken");
+        return token ? { Authorization: "Bearer " + token } : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function clearSession() {
+      try {
+        window.localStorage.removeItem("sakamotoAuthToken");
+        window.localStorage.removeItem("sakamotoUser");
+        window.sessionStorage.removeItem("sakamotoAuthToken");
+        window.sessionStorage.removeItem("sakamotoUser");
+      } catch (error) {}
+    }
+
+    async function logout() {
+      try {
+        await fetch(apiBase + "/api/auth/logout", { method: "POST", credentials: requestCredentials(), headers: authHeaders() });
+      } catch (error) {}
+      clearSession();
+      window.location.href = "../auth/customer-login.html";
+    }
+
+    function setProfileMenu(open) {
+      profileDropdown.hidden = !open;
+      profileToggle.setAttribute("aria-expanded", String(Boolean(open)));
+    }
+
+    function setMessage(text, type) {
+      message.className = "message" + (type ? " " + type : "");
+      message.textContent = text || "";
+    }
+
+    function clearMessage() {
+      setMessage("", "");
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat("en-US").format(Number(value || 0));
+    }
+
+    function requestCredentials() {
+      return apiBase ? "omit" : "include";
+    }
+
+    function displayImageUrl(value) {
+      const url = String(value || "").trim();
+      if (!url || /^data:/i.test(url) || /^[a-z][a-z0-9+.-]*:/i.test(url)) return url;
+      return apiBase && url.charAt(0) === "/" ? apiBase + url : url;
+    }
+
+    function resolveApiBase() {
+      if (window.location.protocol === "file:") return "";
+      const hostname = String(window.location.hostname || "");
+      const port = String(window.location.port || "");
+      const apachePort = !port || port === "80" || port === "8080";
+      if (apachePort && /\/capstone\//i.test(window.location.pathname)) {
+        const host = backendHost(hostname);
+        return host ? window.location.protocol + "//" + host + ":3000" : "";
+      }
+      return "";
+    }
+
+    function backendHost(hostname) {
+      return hostname.includes(":") && hostname.charAt(0) !== "[" ? "[" + hostname + "]" : hostname;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char];
+      });
+    }
+    function openRedemptionModal(data) {
+      if (!data || !data.redemptionQrSvg) {
+        setMessage("QR generation failed.", "error");
+        return;
+      }
+      const existing = document.getElementById("reward-qr-modal");
+      if (existing) closeRewardQrModal(existing);
+
+      const modal = document.createElement("div");
+      modal.id = "reward-qr-modal";
+      modal.className = "reward-qr-modal";
+      const suppliedClaim = data.rewardClaim || data.reward_claim || {};
+      const suppliedCode = data.redemptionCode || data.redemption_code || suppliedClaim.redemptionCode || suppliedClaim.redemption_code || "";
+      const fallbackClaim = suppliedCode ? findRewardClaimByRedemptionCode(suppliedCode) : null;
+      const rewardClaim = Object.assign({}, fallbackClaim || {}, suppliedClaim || {});
+      const rewardId = data.rewardId || data.reward_id || rewardClaim.rewardId || rewardClaim.reward_id || rewardClaim.redeemItemId || rewardClaim.redeem_item_id || "";
+      const redemptionCode = suppliedCode || rewardClaim.redemptionCode || rewardClaim.redemption_code || "";
+      const expiresAt = data.expiresAt || data.expires_at || rewardClaim.expiresAt || rewardClaim.expires_at || "";
+      const serverTime = data.serverTime || data.server_time || "";
+      modal.innerHTML = [
+        '<div class="reward-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="reward-qr-title">',
+        '<button type="button" aria-label="Close" style="position:absolute;top:10px;right:12px;border:0;background:none;font-size:20px;cursor:pointer;" data-close-modal>&times;</button>',
+        '<h2 id="reward-qr-title" style="margin-top:0;">Reward QR Code</h2>',
+        '<div style="margin:16px 0;">' + data.redemptionQrSvg + "</div>",
+        '<p style="margin:8px 0 0;font-weight:600;">Show this QR to the cashier</p>',
+        '<p style="font-size:12px;color:#6B7280;margin-top:4px;">Code: ' + escapeHtml(redemptionCode) + "</p>",
+        '<div class="reward-qr-countdown" data-reward-qr-countdown data-reward-id="' + escapeHtml(rewardId) + '" data-redemption-code="' + escapeHtml(redemptionCode) + '" data-expires-at="' + escapeHtml(expiresAt) + '" data-server-time="' + escapeHtml(serverTime) + '"><span>Expires in</span><strong data-reward-qr-time>--:--</strong></div>',
+        "</div>"
+      ].join("");
+
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal || event.target.hasAttribute("data-close-modal")) {
+          closeRewardQrModal(modal);
+        }
+      });
+
+      document.body.appendChild(modal);
+      startRewardQrCountdown(modal, { expiresAt, serverTime, rewardId, redemptionCode });
+    }
+
+    function closeRewardQrModal(modal) {
+      stopRewardQrCountdown();
+      stopRewardQrStatusRefresh();
+      const target = modal || document.getElementById("reward-qr-modal");
+      if (target) target.remove();
+    }
+
+    function startRewardQrCountdown(modal, state) {
+      stopRewardQrCountdown();
+      stopRewardQrStatusRefresh();
+      const target = modal && modal.querySelector("[data-reward-qr-time]");
+      const countdown = modal && modal.querySelector("[data-reward-qr-countdown]");
+      const countdownState = {
+        expiresAt: state && state.expiresAt || "",
+        serverOffsetMs: serverOffsetFrom(state && state.serverTime)
+      };
+
+      function tick() {
+        const expiryTime = Date.parse(countdownState.expiresAt || "");
+        if (!Number.isFinite(expiryTime)) {
+          if (target) target.textContent = "--:--";
+          return;
+        }
+        const serverNow = Date.now() + countdownState.serverOffsetMs;
+        const remainingSeconds = Math.max(0, Math.ceil((expiryTime - serverNow) / 1000));
+        if (target) target.textContent = formatCountdown(remainingSeconds);
+        if (countdown) countdown.classList.toggle("is-expiring", remainingSeconds <= 5 * 60);
+        if (remainingSeconds > 0) return;
+
+        handleRewardQrExpired(modal);
+      }
+
+      async function refreshStatus() {
+        let status = null;
+        try {
+          status = await fetchRewardQrStatus(state && state.rewardId, state && state.redemptionCode);
+        } catch (error) {
+          const fallbackClaim = await refreshRewardQrClaimFromDashboard(state && state.redemptionCode, state && state.rewardId);
+          if (fallbackClaim) {
+            countdownState.expiresAt = fallbackClaim.expiresAt || fallbackClaim.expires_at || countdownState.expiresAt;
+            tick();
+          }
+          return;
+        }
+        if (!status || !modal.isConnected) return;
+        const claim = status.rewardClaim || status.reward_claim;
+        if (!claim) return;
+        countdownState.expiresAt = claim.expiresAt || claim.expires_at || countdownState.expiresAt;
+        countdownState.serverOffsetMs = serverOffsetFrom(status.serverTime || status.server_time);
+        if (countdown) {
+          countdown.dataset.expiresAt = countdownState.expiresAt || "";
+          countdown.dataset.serverTime = status.serverTime || status.server_time || "";
+        }
+        if (normalizedRewardClaimStatus(claim.status) !== "pending_claim") {
+          handleRewardQrInactive(modal, claim.status);
+        } else {
+          tick();
+        }
+      }
+
+      tick();
+      rewardQrCountdownTimer = window.setInterval(tick, 1000);
+      refreshStatus();
+      rewardQrStatusTimer = window.setInterval(refreshStatus, 15000);
+    }
+
+    async function fetchRewardQrStatus(rewardId, redemptionCode) {
+      const id = numericId(rewardId);
+      if (!id) return null;
+      const query = redemptionCode ? "?redemptionCode=" + encodeURIComponent(redemptionCode) : "";
+      return requestJson("/api/customer/rewards/" + encodeURIComponent(id) + "/status" + query);
+    }
+
+    async function handleRewardQrExpired(modal) {
+      closeRewardQrModal(modal);
+      await loadDashboard();
+      setMessage("This Reward QR Code has expired. Your reward points have been restored. Please generate a new QR Code to redeem this reward again.", "error");
+    }
+
+    async function handleRewardQrInactive(modal, status) {
+      closeRewardQrModal(modal);
+      await loadDashboard();
+      if (normalizedRewardClaimStatus(status) === "expired") {
+        setMessage("This Reward QR Code has expired. Your reward points have been restored. Please generate a new QR Code to redeem this reward again.", "error");
+      }
+    }
+
+    function serverOffsetFrom(serverTime) {
+      const parsed = Date.parse(serverTime || "");
+      return Number.isFinite(parsed) ? parsed - Date.now() : 0;
+    }
+
+    async function refreshRewardQrClaimFromDashboard(redemptionCode, rewardId) {
+      await loadDashboard();
+      return findRewardClaimByRedemptionCode(redemptionCode) || findRewardClaimByRewardId(rewardId);
+    }
+
+    function findRewardClaimByRedemptionCode(redemptionCode) {
+      const code = String(redemptionCode || "").trim();
+      if (!code) return null;
+      const claims = collectCurrentRewardClaims();
+      return claims.find(function (claim) {
+        return String(claim && (claim.redemptionCode || claim.redemption_code) || "").trim() === code;
+      }) || null;
+    }
+
+    function findRewardClaimByRewardId(rewardId) {
+      const id = numericId(rewardId);
+      if (!id) return null;
+      const claims = collectCurrentRewardClaims();
+      return claims.find(function (claim) {
+        const claimRewardId = numericId(claim && (claim.rewardId || claim.reward_id || claim.redeemItemId || claim.redeem_item_id));
+        return claimRewardId === id && isActiveRewardClaim(claim);
+      }) || null;
+    }
+
+    function collectCurrentRewardClaims() {
+      const claims = [];
+      const directClaims = dashboardData && (dashboardData.rewardClaims || dashboardData.reward_claims);
+      if (Array.isArray(directClaims)) claims.push.apply(claims, directClaims);
+      const rewards = dashboardData && Array.isArray(dashboardData.rewards) ? dashboardData.rewards : [];
+      rewards.forEach(function (reward) {
+        const claim = reward && (reward.activeClaim || reward.active_claim);
+        if (claim) claims.push(claim);
+      });
+      return claims;
+    }
+
+    function stopRewardQrCountdown() {
+      if (!rewardQrCountdownTimer) return;
+      window.clearInterval(rewardQrCountdownTimer);
+      rewardQrCountdownTimer = null;
+    }
+
+    function stopRewardQrStatusRefresh() {
+      if (!rewardQrStatusTimer) return;
+      window.clearInterval(rewardQrStatusTimer);
+      rewardQrStatusTimer = null;
+    }
+
+    function formatCountdown(totalSeconds) {
+      const minutes = Math.floor(Math.max(0, totalSeconds) / 60);
+      const seconds = Math.max(0, totalSeconds) % 60;
+      return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    }
+
+  </script>
+</body>
+</html>

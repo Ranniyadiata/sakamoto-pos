@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <meta http-equiv="Pragma" content="no-cache">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=shared-export-heading-1&theme=global-surface-color-fff1f3-2&report-heading-css-only=20261004-4&sidebar-label-color=20261007-3">
+  <style>
+    .report-page {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .report-page > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .report-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 7000;
+    }
+
+    .date-control,
+    .filter-control {
+      height: 42px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+      min-width: 0;
+    }
+
+    .date-control {
+      min-width: 290px;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .date-control span {
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .date-picker {
+      position: relative;
+    }
+
+    .date-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: min(620px, calc(100vw - 56px));
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 10px;
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.16);
+      display: none;
+      grid-template-columns: 190px minmax(0, 1fr);
+      z-index: 14001;
+      max-height: min(360px, calc(100vh - 150px));
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .date-picker.open .date-popover {
+      display: grid;
+    }
+
+    .quick-ranges {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border-right: 1px solid #edf0f3;
+      background: #fafbfc;
+    }
+
+    .quick-range {
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #444b55;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .quick-range:hover,
+    .quick-range.active {
+      background: #20242a;
+      color: #ffffff;
+    }
+
+    .manual-range {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .input-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .input-field label {
+      color: #444b55;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .input-field input,
+    .input-field select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      padding: 0 10px;
+      outline: none;
+    }
+
+    .input-field input:focus,
+    .input-field select:focus {
+      border-color: #20242a;
+      box-shadow: 0 0 0 3px rgba(32, 36, 42, 0.1);
+    }
+
+    .date-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .date-actions button {
+      height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      padding: 0 14px;
+    }
+
+    .date-actions .apply-date {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .date-control button,
+    .filter-control button {
+      border: 0;
+      background: transparent;
+      color: #717680;
+      cursor: pointer;
+      font: inherit;
+      padding: 0;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .filter-control svg,
+    .date-control svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: #717680;
+    }
+
+    .filter-select {
+      width: 100%;
+      min-width: 0;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .time-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .time-filter .filter-control {
+      box-shadow: none;
+      width: fit-content;
+      min-width: 108px;
+      max-width: min(420px, 100%);
+      transition: width 0.18s ease;
+    }
+
+    .custom-time-controls {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .custom-time-controls.visible {
+      display: flex;
+    }
+
+    .time-select {
+      height: 42px;
+      min-width: 92px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 9px;
+      outline: none;
+    }
+
+    .report-page .time-select {
+      border: 1px solid #d8dde3 !important;
+      border-radius: 8px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      box-shadow: none !important;
+    }
+
+    .report-page .time-select:hover {
+      border-color: #c9d0d8 !important;
+      background: #ffffff !important;
+    }
+
+    .report-page .time-select:focus {
+      border-color: #555555 !important;
+      outline: 2px solid #dddddd !important;
+      outline-offset: 2px !important;
+      background: #ffffff !important;
+    }
+
+    .chart-panel {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.06);
+      display: grid;
+      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .top-items {
+      border-right: 1px solid #dde1e6;
+      padding: 18px 18px 20px;
+      min-width: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+      color: #111827;
+    }
+
+    .top-items-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .top-items-header span {
+      color: #717680;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .item-button {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+    }
+
+    .item-button:hover,
+    .item-button.active {
+      background: #f4f5f7;
+    }
+
+    .item-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #7f96a3;
+    }
+
+    .item-name {
+      color: #111827;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-sales {
+      color: #111827;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .chart-area-card {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0;
+    }
+
+    .chart-head {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: nowrap;
+      margin-bottom: 0;
+      padding: 0 24px;
+    }
+
+    .chart-head h2 {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 0;
+      max-width: 120px;
+      margin-left: auto;
+      flex-wrap: nowrap;
+    }
+
+    .item-chart {
+      width: 100%;
+      min-width: 720px;
+      height: 300px;
+      display: block;
+    }
+
+    .chart-scroll {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 12px 24px 26px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+
+    .grid-line,
+    .axis-line {
+      stroke: #e3e7eb;
+      stroke-width: 1;
+    }
+
+    .axis-text {
+      fill: #4b5563;
+      font-size: 12px;
+    }
+
+    .chart-line {
+      fill: none;
+      stroke: #6f8795;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: d 180ms ease, opacity 160ms ease;
+    }
+
+    .chart-point {
+      fill: #ffffff;
+      stroke: #6f8795;
+      stroke-width: 3;
+      transition: cx 180ms ease, cy 180ms ease;
+    }
+
+    .export-panel {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.06);
+      position: relative;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .export-header {
+      min-height: 58px;
+      border-bottom: 1px solid #dde1e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+    }
+
+    .export-header h2 {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 0;
+      margin-left: auto;
+      flex-wrap: nowrap;
+    }
+
+    .export-select,
+    .fields-button {
+      height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 0 11px;
+      cursor: pointer;
+    }
+
+    .fields-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .fields-wrapper {
+      position: relative;
+    }
+
+    .fields-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 250px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.16);
+      padding: 14px;
+      display: none;
+      z-index: 15;
+    }
+
+    .fields-wrapper.open .fields-panel {
+      display: grid;
+      gap: 12px;
+    }
+
+    .fields-panel-title {
+      color: #717680;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .field-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #20242a;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field-option input {
+      width: 17px;
+      height: 17px;
+      accent-color: #20242a;
+      flex: 0 0 auto;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 520px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+
+    .sales-table {
+      width: 100%;
+      min-width: 1240px;
+      border-collapse: collapse;
+    }
+
+    .sales-table th,
+    .sales-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 16px 18px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .sales-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #ffffff;
+      color: #4b5563;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .sales-table td {
+      color: #111827;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .sales-table th:first-child,
+    .sales-table td:first-child {
+      text-align: left;
+    }
+
+    .sales-table .is-hidden {
+      display: none;
+    }
+
+    .table-footer {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      flex-wrap: wrap;
+    }
+
+    .pager,
+    .table-settings {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #20242a;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .pager button {
+      width: 38px;
+      height: 36px;
+      border: 1px solid #d8dde3;
+      background: #ffffff;
+      border-radius: 8px;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.1rem;
+    }
+
+    .small-input,
+    .rows-select {
+      height: 34px;
+      border: 1px solid #d8dde3;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      padding: 0 9px;
+    }
+
+    .small-input {
+      width: 46px;
+      text-align: center;
+    }
+
+    @media (max-width: 1180px) {
+      .chart-panel {
+        grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .chart-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .top-items {
+        border-right: 0;
+        border-bottom: 1px solid #dde1e6;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .report-toolbar {
+        align-items: stretch;
+      }
+
+      .date-control {
+        flex: 1 1 100%;
+      }
+
+      .filter-row {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, max-content));
+        justify-content: start;
+      }
+
+      .filter-control {
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .report-page {
+        gap: 14px;
+      }
+
+      .date-control {
+        height: auto;
+        min-height: 44px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .date-popover {
+        width: 100%;
+        grid-template-columns: 1fr;
+      }
+
+      .quick-ranges {
+        border-right: 0;
+        border-bottom: 1px solid #edf0f3;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .date-control span {
+        white-space: normal;
+        line-height: 1.35;
+      }
+
+      .filter-row,
+      .filter-control {
+        width: 100%;
+      }
+
+      .filter-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .filter-control {
+        justify-content: space-between;
+      }
+
+      .time-filter,
+      .custom-time-controls {
+        width: 100%;
+      }
+
+      .time-select {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .custom-time-controls {
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .custom-time-controls.visible {
+        display: grid;
+      }
+
+      .chart-area-card {
+        padding: 18px 24px 22px;
+      }
+
+      .chart-head {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        min-height: 0;
+        margin-bottom: 12px;
+        padding: 0;
+      }
+
+      .chart-head h2 {
+        font-size: 0.98rem;
+        line-height: 1.2;
+      }
+
+      .chart-controls {
+        width: auto;
+        max-width: 112px;
+      }
+
+      .chart-controls select {
+        font-size: 0.78rem;
+      }
+
+      .chart-scroll {
+        padding: 0;
+      }
+
+      .export-header {
+        align-items: center;
+        flex-direction: row;
+        gap: 8px;
+        min-height: 50px;
+        padding: 10px 14px;
+      }
+
+      .export-header h2 {
+        font-size: 0.98rem;
+        line-height: 1.2;
+      }
+
+      .export-actions {
+        gap: 8px;
+        width: auto;
+      }
+
+      .export-actions > * {
+        flex: 0 0 auto;
+      }
+
+      .export-select {
+        width: 92px;
+        min-width: 92px;
+        max-width: 92px;
+        height: 34px;
+        min-height: 34px;
+        font-size: 0.78rem;
+      }
+
+      .fields-wrapper {
+        width: auto;
+        max-width: 100%;
+      }
+
+      .fields-button {
+        width: auto;
+        min-width: 132px;
+        max-width: min(170px, calc(100vw - 28px));
+        height: 34px;
+        min-height: 34px;
+        padding-left: 11px;
+        padding-right: 11px;
+        justify-content: center;
+        font-size: 0.74rem;
+        white-space: nowrap;
+      }
+
+      .fields-panel {
+        left: auto;
+        right: 0;
+        width: min(280px, calc(100vw - 28px));
+        max-width: min(280px, calc(100vw - 28px));
+      }
+
+      .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .date-control,
+      .filter-control {
+        font-size: 0.84rem;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .manual-grid,
+      .quick-ranges {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-head {
+        gap: 8px;
+      }
+
+      .chart-head h2 {
+        font-size: 0.9rem;
+      }
+
+      .chart-controls {
+        max-width: 96px;
+      }
+
+      .chart-controls select {
+        font-size: 0.74rem;
+      }
+
+      .export-header {
+        gap: 7px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .export-header h2 {
+        font-size: 0.84rem;
+      }
+
+      .export-select {
+        width: 84px;
+        min-width: 84px;
+        max-width: 84px;
+      }
+
+      .fields-button {
+        min-width: 112px;
+        max-width: 112px;
+        height: 32px;
+        min-height: 32px;
+        padding-left: 7px;
+        padding-right: 7px;
+        font-size: 0.64rem;
+      }
+    }
+    /* Report filter sizing and custom period layout */
+    .report-page .time-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .report-page .time-filter .filter-control {
+      width: fit-content !important;
+      min-width: 108px !important;
+      max-width: min(100%, 420px) !important;
+      box-sizing: border-box !important;
+      background: #ffffff !important;
+      border: 1px solid #d8dde3 !important;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06) !important;
+    }
+
+    .report-page .filter-select {
+      width: fit-content !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      color: #20242a !important;
+      background-color: transparent !important;
+      white-space: nowrap !important;
+      text-overflow: clip !important;
+    }
+
+    .report-page .time-filter .filter-select {
+      width: fit-content !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .report-page .filter-control:has(#employee-filter) .system-select-option {
+      box-sizing: border-box !important;
+      padding: 10px 12px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    .report-page .filter-control:has(#employee-filter) .system-select-menu {
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      border: 1px solid #d1d5db !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .report-page .report-toolbar,
+    .owner-page .report-page .filter-row,
+    .owner-page .report-page .time-filter,
+    .owner-page .report-page .date-picker,
+    .owner-page .report-page .date-control,
+    .owner-page .report-page .filter-control {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .report-page .date-picker.open,
+    .owner-page .report-page .filter-control.system-select-open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .report-page .system-select-menu,
+    .owner-page .report-page .filter-control:has(#time-filter) .system-select-menu,
+    .owner-page .report-page .filter-control:has(#store-filter) .system-select-menu,
+    .owner-page .report-page .filter-control:has(#employee-filter) .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .owner-page .report-page .chart-panel,
+    .owner-page .report-page .export-panel,
+    .owner-page .report-page .table-wrap {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .report-page .custom-time-controls {
+      gap: 10px !important;
+      min-width: 0;
+    }
+
+    .report-page .time-select {
+      height: 42px !important;
+      min-width: 104px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 8px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06) !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+    }
+
+    @media (max-width: 760px) {
+      .report-page .time-filter,
+      .report-page .time-filter .filter-control,
+      .report-page .filter-select,
+      .report-page .custom-time-controls,
+      .report-page .time-select {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div data-owner-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script>
+    document.addEventListener("legacy-sales-by-item-disabled", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      page.innerHTML = `
+        <section class="report-page" aria-label="Sales by item report">
+          <div class="report-toolbar">
+            <div class="date-picker">
+              <button class="date-control" type="button" aria-label="Open date range picker" aria-expanded="false">
+                <span>
+                  <svg viewBox="0 0 24 24"><path d="M8 2v4"></path><path d="M16 2v4"></path><path d="M3 10h18"></path><path d="M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z"></path></svg>
+                  <span data-date-label></span>
+                </span>
+              </button>
+              <div class="date-popover" aria-label="Date range options">
+                <div class="quick-ranges">
+                  <button class="quick-range active" type="button" data-range="today">Today</button>
+                  <button class="quick-range" type="button" data-range="yesterday">Yesterday</button>
+                  <button class="quick-range" type="button" data-range="thisWeek">This Week</button>
+                  <button class="quick-range" type="button" data-range="lastWeek">Last Week</button>
+                  <button class="quick-range" type="button" data-range="thisMonth">This Month</button>
+                  <button class="quick-range" type="button" data-range="lastMonth">Last Month</button>
+                  <button class="quick-range" type="button" data-range="last7">Last 7 Days</button>
+                  <button class="quick-range" type="button" data-range="last30">Last 30 Days</button>
+                </div>
+                <div class="manual-range">
+                  <div class="manual-grid">
+                    <div class="input-field">
+                      <label for="start-date">Start date</label>
+                      <input id="start-date" type="date">
+                    </div>
+                    <div class="input-field">
+                      <label for="end-date">End date</label>
+                      <input id="end-date" type="date">
+                    </div>
+                  </div>
+                  <div class="date-actions">
+                    <button class="cancel-date" type="button">Cancel</button>
+                    <button class="apply-date" type="button">Apply</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-row" aria-label="Report filters">
+              <div class="time-filter">
+                <label class="filter-control" for="time-filter">
+                  <svg viewBox="0 0 24 24"><path d="M12 8v5l3 2"></path><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"></path></svg>
+                  <select class="filter-select" id="time-filter" aria-label="Time filter" data-menu-skip-selected="true">
+                    <option value="allDay">All Day</option>
+                    <option value="custom">Custom Period</option>
+                  </select>
+                </label>
+                <div class="custom-time-controls" aria-label="Custom time range">
+                  <select class="time-select" id="start-time" aria-label="Start time"></select>
+                  <select class="time-select" id="end-time" aria-label="End time"></select>
+                </div>
+              </div>
+              <label class="filter-control" for="store-filter">
+                <svg viewBox="0 0 24 24"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+                <select class="filter-select" id="store-filter" aria-label="Branch filter" data-menu-skip-selected="true">
+                  <option value="">All Branches</option>
+                </select>
+              </label>
+              <label class="filter-control" for="employee-filter">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
+                <select class="filter-select" id="employee-filter" aria-label="Cashier filter" data-menu-skip-selected="true">
+                  <option value="">All Cashiers</option>
+                  <option value="manager-main">Manager Main Branch</option>
+                  <option value="manager-second">Manager Second Branch</option>
+                  <option value="owner">Sakamoto Owner</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <section class="summary-panel chart-panel">
+            <aside class="top-items">
+              <div class="top-items-header">
+                <h2 class="section-title">Top 5 items</h2>
+                <span>Net sales</span>
+              </div>
+              <div class="empty-row"><strong>No items yet</strong></div>
+            </aside>
+
+            <div class="chart-area-card">
+              <div class="chart-head">
+                <h2 class="section-title">Sales by item chart</h2>
+                <div class="chart-controls">
+                  <select aria-label="Chart type">
+                    <option>Line</option>
+                    <option>Area</option>
+                    <option>Bar</option>
+                  </select>
+                </div>
+              </div>
+              <div class="chart-scroll">
+                <svg class="item-chart" viewBox="0 0 760 300" role="img" aria-label="Sales by item chart">
+                  <line class="grid-line" x1="70" y1="45" x2="735" y2="45"></line>
+                  <line class="grid-line" x1="70" y1="115" x2="735" y2="115"></line>
+                  <line class="grid-line" x1="70" y1="185" x2="735" y2="185"></line>
+                  <line class="axis-line" x1="70" y1="255" x2="735" y2="255"></line>
+                  <text class="axis-text" x="20" y="49">PHP 60</text>
+                  <text class="axis-text" x="20" y="119">PHP 40</text>
+                  <text class="axis-text" x="20" y="189">PHP 20</text>
+                  <text class="axis-text" x="26" y="259">PHP 0</text>
+                  <path class="chart-line" data-item-line d="M190 255 L430 255 L650 255"></path>
+                  <circle class="chart-point" data-item-point cx="190" cy="255" r="4"></circle>
+                  <circle class="chart-point" data-item-point cx="430" cy="255" r="4"></circle>
+                  <circle class="chart-point" data-item-point cx="650" cy="255" r="4"></circle>
+                  <text class="axis-text" x="172" y="282">May 11</text>
+                  <text class="axis-text" x="412" y="282">May 12</text>
+                  <text class="axis-text" x="632" y="282">May 13</text>
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          <section class="export-panel" aria-label="Exportable sales by item table">
+            <div class="export-header">
+              <h2 class="report-table-heading">Export</h2>
+              <div class="export-actions">
+                <select class="export-select" aria-label="Export report">
+                  <option value="">Export as</option>
+                  <option value="excel">Excel</option>
+                  <option value="pdf">PDF</option>
+                </select>
+                <div class="fields-wrapper">
+                  <button class="fields-button" type="button" aria-expanded="false">Displayed Fields</button>
+<div class="fields-panel" aria-label="Displayed fields">
+                      <div class="fields-panel-title">Displayed fields</div>
+                      <label class="field-option"><input type="checkbox" data-column="barcode" checked> Barcode</label>
+                      <label class="field-option"><input type="checkbox" data-column="category" checked> Category</label>
+                      <label class="field-option"><input type="checkbox" data-column="type" checked> Type</label>
+                      <label class="field-option"><input type="checkbox" data-column="items-sold" checked> Items Sold</label>
+                      <label class="field-option"><input type="checkbox" data-column="gross-sales" checked> Gross Sales</label>
+                      <label class="field-option"><input type="checkbox" data-column="items-refunded" checked> Items Refunded</label>
+                      <label class="field-option"><input type="checkbox" data-column="refunds" checked> Refunds</label>
+                      <label class="field-option"><input type="checkbox" data-column="discounts" checked> Discounts</label>
+                      <label class="field-option"><input type="checkbox" data-column="net-sales" checked> Net Sales</label>
+                      <label class="field-option"><input type="checkbox" data-column="cost-of-goods" checked> Cost of Goods</label>
+                      <label class="field-option"><input type="checkbox" data-column="gross-profit" checked> Gross Profit</label>
+                      <label class="field-option"><input type="checkbox" data-column="margin" checked> Margin</label>
+                      <label class="field-option"><input type="checkbox" data-column="taxes" checked> Taxes</label>
+                    </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+<table class="sales-table">
+                <thead>
+                  <tr>
+                    <th data-column="item">Item</th>
+                    <th data-column="barcode">Barcode</th>
+                    <th data-column="category">Category</th>
+                    <th data-column="type">Type</th>
+                    <th data-column="items-sold">Items Sold</th>
+                    <th data-column="gross-sales">Gross Sales</th>
+                    <th data-column="items-refunded">Items Refunded</th>
+                    <th data-column="refunds">Refunds</th>
+                    <th data-column="discounts">Discounts</th>
+                    <th data-column="net-sales">Net Sales</th>
+                    <th data-column="cost-of-goods">Cost of Goods</th>
+                    <th data-column="gross-profit">Gross Profit</th>
+                    <th data-column="margin">Margin</th>
+                    <th data-column="taxes">Taxes</th>
+                  </tr>
+                </thead>
+                <tbody><tr class="empty-row"><td colspan="99"><strong>No records yet</strong></td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" aria-label="Previous page">Previous</button>
+                <button type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input" type="text" value="1" aria-label="Current page">
+                <span>of 1</span>
+              </div>
+              <div class="table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option><option>100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+
+      const manilaTimeZone = "Asia/Manila";
+      const datePicker = page.querySelector(".date-picker");
+      const dateTrigger = page.querySelector(".date-control");
+      const dateLabel = page.querySelector("[data-date-label]");
+      const startDateInput = page.querySelector("#start-date");
+      const endDateInput = page.querySelector("#end-date");
+      const quickRangeButtons = page.querySelectorAll(".quick-range");
+      const timeFilter = page.querySelector("#time-filter");
+      const customTimeControls = page.querySelector(".custom-time-controls");
+      const startTimeSelect = page.querySelector("#start-time");
+      const endTimeSelect = page.querySelector("#end-time");
+      const itemButtons = page.querySelectorAll(".item-button");
+      const itemLine = page.querySelector("[data-item-line]");
+      const itemPoints = page.querySelectorAll("[data-item-point]");
+      const fieldsWrapper = page.querySelector(".fields-wrapper");
+      const fieldsButton = page.querySelector(".fields-button");
+      const fieldToggles = page.querySelectorAll(".field-option input");
+      const exportSelect = page.querySelector(".export-select");
+
+      const itemChartData = {
+        nature: [[190, 255], [430, 255], [650, 255]],
+        coffee: [[190, 255], [430, 255], [650, 255]],
+        noodles: [[190, 255], [430, 255], [650, 255]]
+      };
+
+      function toInputDate(date) {
+        return date.toISOString().slice(0, 10);
+      }
+
+      function addDays(date, amount) {
+        const next = new Date(date);
+        next.setUTCDate(next.getUTCDate() + amount);
+        return next;
+      }
+
+      function getManilaToday() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: manilaTimeZone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+
+        const year = Number(parts.find(function (part) { return part.type === "year"; }).value);
+        const month = Number(parts.find(function (part) { return part.type === "month"; }).value);
+        const day = Number(parts.find(function (part) { return part.type === "day"; }).value);
+        return new Date(Date.UTC(year, month - 1, day));
+      }
+
+      function formatDate(value) {
+        return new Date(value + "T00:00:00Z").toLocaleDateString("en-US", {
+          timeZone: manilaTimeZone,
+          month: "short",
+          day: "numeric",
+          year: "numeric"
+        });
+      }
+
+      function startOfWeek(date) {
+        const day = date.getUTCDay();
+        return addDays(date, day === 0 ? -6 : 1 - day);
+      }
+
+      function getDateRanges() {
+        const today = getManilaToday();
+        const yesterday = addDays(today, -1);
+        const thisWeekStart = startOfWeek(today);
+        const lastWeekStart = addDays(thisWeekStart, -7);
+        const thisMonthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+        const thisMonthEnd = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0));
+        const lastMonthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1));
+        const lastMonthEnd = addDays(thisMonthStart, -1);
+
+        return {
+          today: [toInputDate(today), toInputDate(today)],
+          yesterday: [toInputDate(yesterday), toInputDate(yesterday)],
+          thisWeek: [toInputDate(thisWeekStart), toInputDate(addDays(thisWeekStart, 6))],
+          lastWeek: [toInputDate(lastWeekStart), toInputDate(addDays(lastWeekStart, 6))],
+          thisMonth: [toInputDate(thisMonthStart), toInputDate(thisMonthEnd)],
+          lastMonth: [toInputDate(lastMonthStart), toInputDate(lastMonthEnd)],
+          last7: [toInputDate(addDays(today, -6)), toInputDate(today)],
+          last30: [toInputDate(addDays(today, -29)), toInputDate(today)]
+        };
+      }
+
+      function setRange(start, end, activeRange) {
+        startDateInput.value = start;
+        endDateInput.value = end;
+        dateLabel.textContent = formatDate(start) + " - " + formatDate(end);
+        quickRangeButtons.forEach(function (button) {
+          button.classList.toggle("active", button.dataset.range === activeRange);
+        });
+      }
+
+      function createTimeOptions() {
+        const labels = ["12 AM", "1 AM", "2 AM", "3 AM", "4 AM", "5 AM", "6 AM", "7 AM", "8 AM", "9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM", "4 PM", "5 PM", "6 PM", "7 PM", "8 PM", "9 PM", "10 PM", "11 PM"];
+        labels.forEach(function (label, index) {
+          startTimeSelect.add(new Option(label, String(index)));
+          endTimeSelect.add(new Option(label, String(index)));
+        });
+        startTimeSelect.value = "0";
+        endTimeSelect.value = "23";
+      }
+
+      function linePath(points) {
+        return points.map(function (point, index) {
+          return (index === 0 ? "M" : "L") + point[0] + " " + point[1];
+        }).join(" ");
+      }
+
+      function setItem(itemKey) {
+        const points = itemChartData[itemKey];
+        if (!points) return;
+        itemLine.setAttribute("d", linePath(points));
+        itemPoints.forEach(function (point, index) {
+          point.setAttribute("cx", points[index][0]);
+          point.setAttribute("cy", points[index][1]);
+        });
+      }
+
+      dateTrigger.addEventListener("click", function () {
+        const isOpen = datePicker.classList.toggle("open");
+        dateTrigger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      quickRangeButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const range = getDateRanges()[button.dataset.range];
+          if (range) setRange(range[0], range[1], button.dataset.range);
+        });
+      });
+
+      page.querySelector(".apply-date").addEventListener("click", function () {
+        dateLabel.textContent = formatDate(startDateInput.value) + " - " + formatDate(endDateInput.value);
+        quickRangeButtons.forEach(function (button) { button.classList.remove("active"); });
+        datePicker.classList.remove("open");
+        dateTrigger.setAttribute("aria-expanded", "false");
+      });
+
+      page.querySelector(".cancel-date").addEventListener("click", function () {
+        datePicker.classList.remove("open");
+        dateTrigger.setAttribute("aria-expanded", "false");
+      });
+
+      timeFilter.addEventListener("change", function () {
+        customTimeControls.classList.toggle("visible", timeFilter.value === "custom");
+      });
+
+      itemButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          itemButtons.forEach(function (item) { item.classList.remove("active"); });
+          button.classList.add("active");
+          setItem(button.dataset.item);
+        });
+      });
+
+      fieldsButton.addEventListener("click", function () {
+        const isOpen = fieldsWrapper.classList.toggle("open");
+        fieldsButton.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      fieldToggles.forEach(function (toggle) {
+        toggle.addEventListener("change", function () {
+          page.querySelectorAll('[data-column="' + toggle.dataset.column + '"]').forEach(function (cell) {
+            cell.classList.toggle("is-hidden", !toggle.checked);
+          });
+        });
+      });
+
+      function getVisibleTableData() {
+        const table = page.querySelector(".sales-table");
+        const headers = Array.from(table.querySelectorAll("thead th")).filter(function (cell) {
+          return !cell.classList.contains("is-hidden");
+        });
+        const visibleColumns = headers.map(function (cell) {
+          return cell.dataset.column;
+        });
+        const rows = Array.from(table.querySelectorAll("tbody tr")).map(function (row) {
+          return visibleColumns.map(function (column) {
+            return row.querySelector('[data-column="' + column + '"]').textContent.trim();
+          });
+        });
+
+        return {
+          headers: headers.map(function (cell) { return cell.textContent.trim(); }),
+          rows: rows
+        };
+      }
+
+      function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportExcel() {
+        const data = getVisibleTableData();
+        const headerCells = data.headers.map(function (header) {
+          return "<th>" + header + "</th>";
+        }).join("");
+        const bodyRows = data.rows.map(function (row) {
+          return "<tr>" + row.map(function (value) {
+            return "<td>" + value + "</td>";
+          }).join("") + "</tr>";
+        }).join("");
+        downloadFile("sales-by-item.xls", "<table><thead><tr>" + headerCells + "</tr></thead><tbody>" + bodyRows + "</tbody></table>", "application/vnd.ms-excel");
+      }
+
+      exportSelect.addEventListener("change", function () {
+        if (!exportSelect.value) return;
+        if (exportSelect.value === "excel") exportExcel();
+        if (exportSelect.value === "pdf") window.print();
+        exportSelect.value = "";
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!datePicker.contains(event.target)) {
+          datePicker.classList.remove("open");
+          dateTrigger.setAttribute("aria-expanded", "false");
+        }
+        if (!fieldsWrapper.contains(event.target)) {
+          fieldsWrapper.classList.remove("open");
+          fieldsButton.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      createTimeOptions();
+      const defaultRange = window.SakamotoReportDateRangePicker.getDefaultDateRange();
+      setRange(defaultRange[0], defaultRange[1], "");
+    });
+  </script>
+  <script src="../../../assets/js/api.js?v=sales-by-item-live-5&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../../assets/js/report-date-range-picker.js?v=shared-report-filters-1"></script>
+  <script src="../../../assets/js/report-export-modal.js?v=20261129-3"></script>
+  <script src="../../../assets/js/sales-by-item-report.js?v=owner-init-diagnostics-1&report-main-heading=20261004-2&date-range-default-1&heading-alignment=20261005-10&item-sales-heading=20261005-1&all-stores-ranking-contract=20261006-1&item-ranking-limit=20261006-9&filters-fresh-1&show-filter-chevron=20261007-1&chart-type-select-chevron-fix=20261016-5&item-performance-limit-style=20261016-1&mobile-open-menu=20261016-1&desktop-open-menu=20261016-1&chart-solid-green=20261007-1&top-count-regular=20261007-1&single-branch-filter=202607-6&mobile-chart-top-select-size=20261022-1&mobile-select-menu-compact=20261022-1&mobile-export-fields-trigger-size=20261022-1&mobile-export-left-spacing=20261022-1&displayed-fields-rounded=20261023-1&dropdown-match-summary=20261023-1&branch-filter-fix=20261125-1&pdf-direct-download=20261128-1&pdf-item-wrap=20261129-1&item-dedup=20261129-1&pdf-empty-modal=20261129-1&csv-removed=20261203-1"></script>
+  <script src="../../../assets/js/report-tablet-filter-layout.js?v=adaptive-filter-wrap-6"></script>
+</body>
+</html>

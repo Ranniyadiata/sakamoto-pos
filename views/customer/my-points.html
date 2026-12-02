@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Points | Sakamoto</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --text: #182230;
+      --muted: #667085;
+      --border: #d9dee5;
+      --soft-border: #edf0f3;
+      --primary: #20242a;
+      --primary-dark: #111317;
+      --success: #16794c;
+      --success-soft: #ecfdf3;
+      --success-border: #bbf7d0;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --danger-border: #fecaca;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 28px rgba(16, 24, 40, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .points-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .back-button:hover,
+    .back-button:focus-visible {
+      border-color: var(--primary);
+      background: #FFF1F3;
+      box-shadow: 0 8px 18px rgba(16, 24, 40, 0.1);
+      outline: none;
+    }
+
+    .back-button:active {
+      transform: scale(0.97);
+    }
+
+    .back-button svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+
+    .content {
+      width: min(860px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-auto-rows: max-content;
+      align-content: start;
+      gap: 18px;
+      padding: 24px;
+    }
+
+    .panel {
+      min-width: 0;
+      align-self: start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .summary-panel {
+      padding: 22px;
+    }
+
+    .points-total {
+      margin: 0;
+      color: var(--success);
+      font-size: clamp(2.6rem, 9vw, 4.6rem);
+      font-weight: 850;
+      letter-spacing: 0;
+      line-height: 1;
+    }
+
+    .points-description {
+      max-width: 620px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .points-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .points-stat {
+      display: grid;
+      gap: 4px;
+      padding: 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #FFF1F3;
+    }
+
+    .points-stat span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .points-stat strong {
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 850;
+    }
+
+    .section-header {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--soft-border);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .history-list {
+      display: grid;
+      height: auto;
+      min-height: 0;
+      align-content: start;
+    }
+
+    .transaction-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--soft-border);
+    }
+
+    .transaction-row:last-child {
+      border-bottom: 0;
+    }
+
+    .transaction-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 0 4px var(--success-soft);
+    }
+
+    .transaction-indicator.debit {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px var(--danger-soft);
+    }
+
+    .transaction-main {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .transaction-main strong,
+    .transaction-main span,
+    .transaction-main time {
+      overflow-wrap: anywhere;
+    }
+
+    .transaction-title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .transaction-type {
+      color: var(--text);
+      font-weight: 850;
+    }
+
+    .transaction-related,
+    .transaction-date {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+
+    .transaction-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 650;
+    }
+
+    .transaction-meta span {
+      min-width: 0;
+    }
+
+    .transaction-points {
+      justify-self: end;
+      border: 1px solid var(--success-border);
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 850;
+      padding: 6px 10px;
+      white-space: nowrap;
+    }
+
+    .transaction-points.debit {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .message,
+    .empty-state {
+      margin: 0;
+      padding: 16px 18px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    .message:empty {
+      display: none;
+    }
+
+    @media (max-width: 560px) {
+      .topbar,
+      .content {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .content {
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      .summary-panel {
+        padding: 18px;
+      }
+
+      .points-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .transaction-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .transaction-points {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="points-page">
+    <header class="topbar">
+      <a class="back-button" href="dashboard.html" aria-label="Back to Customer Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+      </a>
+      <h1>My Points</h1>
+    </header>
+
+    <section class="content" aria-label="My points">
+      <section class="panel summary-panel" aria-labelledby="points-summary-title">
+        <h2 id="points-summary-title" class="points-total" data-total-points>0 Points</h2>
+        <p class="points-description">
+          Earn points when purchases are completed with your customer QR code. Use your points to redeem available rewards from the Customer Dashboard.
+        </p>
+        <div class="points-stats" aria-label="Points totals">
+          <div class="points-stat">
+            <span>Total Earned Points</span>
+            <strong data-total-earned>0 Points</strong>
+          </div>
+          <div class="points-stat">
+            <span>Available Balance</span>
+            <strong data-current-balance>0 Points</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="points-history-title">
+        <div class="section-header">
+          <h2 id="points-history-title">Points History</h2>
+        </div>
+        <p class="message" data-message></p>
+        <div class="history-list" data-history>
+          <p class="empty-state">Loading points history...</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const apiBase = resolveApiBase();
+    const page = document;
+    const message = page.querySelector("[data-message]");
+    const historyTarget = page.querySelector("[data-history]");
+
+    window.addEventListener("focus", loadPoints);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) loadPoints();
+    });
+    window.setInterval(function () {
+      if (!document.hidden) loadPoints();
+    }, 15000);
+
+    loadPoints();
+
+    async function loadPoints() {
+      try {
+        const data = await requestJson("/api/customer/points");
+        renderPoints(data);
+        clearMessage();
+      } catch (error) {
+        if (/authentication|required|unauthorized/i.test(error.message)) {
+          clearSession();
+          window.location.href = "../auth/customer-login.html";
+          return;
+        }
+        setMessage(error.message, "error");
+        historyTarget.innerHTML = '<p class="empty-state">Unable to load points history.</p>';
+      }
+    }
+
+    function renderPoints(data) {
+      const loyalty = data.loyalty || {};
+      const totals = data.totals || {};
+      const points = Number(loyalty.pointsBalance || loyalty.points_balance || 0);
+      const totalEarned = Number(totals.totalEarned || totals.total_earned || 0);
+      page.querySelector("[data-total-points]").textContent = pointsLabel(points);
+      page.querySelector("[data-total-earned]").textContent = pointsLabel(totalEarned);
+      page.querySelector("[data-current-balance]").textContent = pointsLabel(points);
+      renderHistory(data.transactions || []);
+    }
+
+    function renderHistory(transactions) {
+      if (!transactions.length) {
+        historyTarget.innerHTML = '<p class="empty-state">No points history available.</p>';
+        return;
+      }
+
+      historyTarget.innerHTML = transactions.map(function (transaction) {
+        const type = transaction.transactionType || transaction.transaction_type || transaction.type || "Earned";
+        const delta = Number(transaction.pointsAmount ?? transaction.points_amount ?? transaction.pointsDelta ?? transaction.points_delta ?? 0);
+        const isDebit = (transaction.direction || "").toLowerCase() === "debit" || delta < 0 || /redeemed|expired/i.test(type);
+        const relatedName = transaction.relatedName || transaction.related_name || "Loyalty transaction";
+        const branchName = transaction.branchName || transaction.branch_name || transaction.storeName || transaction.store_name || "";
+        const relatedContext = branchName ? relatedName + " - " + branchName : relatedName;
+        const referenceId = transaction.referenceId || transaction.reference_id || "";
+        const refundReference = transaction.refundReference || transaction.refund_reference || "";
+        const description = transaction.description || transaction.refundReason || transaction.refund_reason || transaction.note || "";
+        const balanceAfter = Number(transaction.balanceAfter ?? transaction.balance_after ?? 0);
+        const createdAt = transaction.createdAt || transaction.created_at || "";
+        const meta = [
+          referenceId ? "Receipt: " + referenceId : "",
+          refundReference ? "Refund: " + refundReference : "",
+          description && description !== relatedName ? description : "",
+          "Balance: " + pointsLabel(balanceAfter)
+        ].filter(Boolean);
+        return [
+          '<article class="transaction-row">',
+          '<span class="transaction-indicator ' + (isDebit ? "debit" : "credit") + '" aria-hidden="true"></span>',
+          '<div class="transaction-main">',
+          '<div class="transaction-title">',
+          '<strong class="transaction-type">' + escapeHtml(type) + "</strong>",
+          '<span class="transaction-related">' + escapeHtml(relatedContext) + "</span>",
+          "</div>",
+          '<time class="transaction-date" datetime="' + escapeHtml(createdAt) + '">' + escapeHtml(formatDateTime(createdAt)) + "</time>",
+          meta.length ? '<div class="transaction-meta">' + meta.map(function (item) {
+            return "<span>" + escapeHtml(item) + "</span>";
+          }).join("") + "</div>" : "",
+          "</div>",
+          '<strong class="transaction-points ' + (isDebit ? "debit" : "credit") + '">' + escapeHtml(formatSignedPoints(delta)) + "</strong>",
+          "</article>"
+        ].join("");
+      }).join("");
+    }
+
+    async function requestJson(path, options) {
+      const requestOptions = options || {};
+      let response;
+      try {
+        response = await fetch(apiBase + path, Object.assign({}, requestOptions, {
+          credentials: requestCredentials(),
+          headers: Object.assign({ "Content-Type": "application/json" }, authHeaders(), requestOptions.headers || {})
+        }));
+      } catch (error) {
+        throw new Error("Cannot connect to the POS server.");
+      }
+      const data = await response.json().catch(function () {
+        return {};
+      });
+      if (!response.ok) throw new Error(data.message || "Request failed.");
+      return data;
+    }
+
+    function authHeaders() {
+      try {
+        const token = window.localStorage.getItem("sakamotoAuthToken") || window.sessionStorage.getItem("sakamotoAuthToken");
+        return token ? { Authorization: "Bearer " + token } : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function clearSession() {
+      try {
+        window.localStorage.removeItem("sakamotoAuthToken");
+        window.localStorage.removeItem("sakamotoUser");
+        window.sessionStorage.removeItem("sakamotoAuthToken");
+        window.sessionStorage.removeItem("sakamotoUser");
+      } catch (error) {}
+    }
+
+    function setMessage(text, type) {
+      message.className = "message" + (type ? " " + type : "");
+      message.textContent = text || "";
+    }
+
+    function clearMessage() {
+      setMessage("", "");
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat("en-US").format(Number(value || 0));
+    }
+
+    function pointsLabel(value) {
+      const points = Number(value || 0);
+      return formatNumber(points) + " " + (Math.abs(points) === 1 ? "Point" : "Points");
+    }
+
+    function requestCredentials() {
+      return apiBase ? "omit" : "include";
+    }
+
+    function resolveApiBase() {
+      if (window.location.protocol === "file:") return "";
+      const hostname = String(window.location.hostname || "");
+      const port = String(window.location.port || "");
+      const apachePort = !port || port === "80" || port === "8080";
+      if (apachePort && /\/capstone\//i.test(window.location.pathname)) {
+        const host = backendHost(hostname);
+        return host ? window.location.protocol + "//" + host + ":3000" : "";
+      }
+      return "";
+    }
+
+    function backendHost(hostname) {
+      return hostname.includes(":") && hostname.charAt(0) !== "[" ? "[" + hostname + "]" : hostname;
+    }
+
+    function formatSignedPoints(value) {
+      const number = Number(value || 0);
+      const prefix = number > 0 ? "+" : "";
+      return prefix + formatNumber(number) + " pts";
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "Date unavailable";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Date unavailable";
+      return new Intl.DateTimeFormat("en-PH", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(date);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char];
+      });
+    }
+  </script>
+</body>
+</html>

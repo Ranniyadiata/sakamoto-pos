@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto POS | Settings</title>
+  <link rel="stylesheet" href="assets/cashier.css?v=modal-guard-2&sidebar-label-color=20261007-3">
+</head>
+<body class="pos-terminal cashier-settings-page cashier-secondary-page">
+  <main class="cashier-settings-shell">
+    <section class="cashier-settings-content">
+      <a class="settings-page-back-link" href="dashboard.html">← Return to Cashier</a>
+      <div class="settings-profile-layout">
+        <aside class="settings-profile-card">
+          <img class="settings-profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='48' fill='%23f8fafc'/%3E%3Ctext x='48' y='57' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='30' font-weight='800' fill='%231f2933'%3EC%3C/text%3E%3C/svg%3E" alt="Cashier profile picture" data-settings-avatar>
+          <h1 data-profile-display-name>Cashier</h1>
+          <p>Role: Cashier</p>
+          <button class="settings-picture-button" type="button" data-change-picture>Change Photo</button>
+          <input type="file" accept="image/png,image/jpeg,image/webp" data-picture-input hidden>
+        </aside>
+
+        <form class="settings-form-card" data-settings-form>
+          <div class="settings-section">
+            <h2>Personal Information</h2>
+            <div class="settings-form-grid">
+              <label>
+                <span>Full Name</span>
+                <input type="text" data-profile-name autocomplete="name">
+              </label>
+              <label>
+                <span>Username</span>
+                <input type="text" data-profile-username autocomplete="username">
+              </label>
+              <label>
+                <span>Email Address</span>
+                <input type="email" data-current-email autocomplete="email">
+              </label>
+              <label>
+                <span>Contact Number</span>
+                <input type="tel" inputmode="tel" data-contact-number autocomplete="tel" pattern="(09\d{9}|\+639\d{9})">
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2>Change Password</h2>
+            <p class="settings-section-note">Leave password fields blank if you only want to update your profile details.</p>
+            <div class="settings-form-grid">
+              <label>
+                <span>Current Password</span>
+                <input type="password" autocomplete="current-password" data-current-password>
+              </label>
+              <label>
+                <span>New Password</span>
+                <input type="password" autocomplete="new-password" data-new-password>
+              </label>
+              <label>
+                <span>Confirm Password</span>
+                <input type="password" autocomplete="new-password" data-confirm-password>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2>Account Information</h2>
+            <div class="settings-info-list">
+              <div><span>Role</span><strong>Cashier</strong></div>
+              <div><span>Status</span><strong>Active</strong></div>
+              <div><span>Last Login</span><strong data-last-login>--</strong></div>
+            </div>
+          </div>
+
+          <div class="settings-form-actions">
+            <a class="settings-cancel-button" href="dashboard.html">Cancel</a>
+            <button class="primary-button settings-save-button" type="submit" data-save-settings>Save Changes</button>
+          </div>
+
+          <p class="settings-page-message" data-settings-message role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/js/api.js?v=shift-summary-page-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="assets/cashier-lock.js?v=cashier-lock-9"></script>
+  <script src="assets/cashier.js?v=cashier-logout-modal-1"></script>
+  <script>
+    const settingsAvatar = document.querySelector("[data-settings-avatar]");
+    const profileDisplayName = document.querySelector("[data-profile-display-name]");
+    const profileName = document.querySelector("[data-profile-name]");
+    const profileUsername = document.querySelector("[data-profile-username]");
+    const currentEmail = document.querySelector("[data-current-email]");
+    const contactNumber = document.querySelector("[data-contact-number]");
+    const lastLogin = document.querySelector("[data-last-login]");
+    const currentPassword = document.querySelector("[data-current-password]");
+    const newPassword = document.querySelector("[data-new-password]");
+    const confirmPassword = document.querySelector("[data-confirm-password]");
+    const pictureInput = document.querySelector("[data-picture-input]");
+    const settingsMessage = document.querySelector("[data-settings-message]");
+    let currentUser = readCurrentUser();
+
+    initializeSettings();
+    document.querySelector("[data-settings-form]").addEventListener("submit", saveSettings);
+    document.querySelector("[data-change-picture]").addEventListener("click", function () {
+      pictureInput.click();
+    });
+    pictureInput.addEventListener("change", updateProfilePicture);
+
+    function sanitizePhone(value) {
+      var result = String(value).replace(/[^\d+]/g, "");
+      var hasLeadingPlus = result.charAt(0) === "+";
+      result = result.replace(/\+/g, "");
+      return hasLeadingPlus ? "+" + result : result;
+    }
+
+    contactNumber.addEventListener("input", function () {
+      contactNumber.value = sanitizePhone(contactNumber.value);
+    });
+
+    function initializeSettings() {
+      const name = currentUser.fullName || currentUser.full_name || currentUser.name || "";
+      profileName.value = name;
+      profileUsername.value = currentUser.username || "";
+      currentEmail.value = currentUser.email || "";
+      contactNumber.value = currentUser.phone || currentUser.contactNumber || currentUser.contact_number || "";
+      lastLogin.textContent = currentUser.lastLogin || currentUser.last_login || new Date().toLocaleString("en-PH", {
+        month: "2-digit",
+        day: "2-digit",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+      initializeUserAvatar();
+    }
+
+    function saveSettings(event) {
+      if (event) event.preventDefault();
+      const payload = {
+        fullName: profileName.value.trim(),
+        username: profileUsername.value.trim(),
+        email: currentEmail.value.trim(),
+        phone: contactNumber.value.trim(),
+        currentPassword: currentPassword.value,
+        newPassword: newPassword.value,
+        confirmPassword: confirmPassword.value
+      };
+
+      if (!payload.fullName) {
+        showSettingsMessage("Full name is required.", true);
+        return;
+      }
+      if (!payload.username) {
+        showSettingsMessage("Username is required.", true);
+        return;
+      }
+      if (!payload.email || !payload.email.includes("@")) {
+        showSettingsMessage("Enter a valid email address.", true);
+        return;
+      }
+      if (payload.newPassword || payload.confirmPassword) {
+        if (!payload.currentPassword || !payload.newPassword || !payload.confirmPassword) {
+          showSettingsMessage("Fill Current Password, New Password, and Confirm Password, or clear all password fields.", true);
+          return;
+        }
+        if (payload.newPassword !== payload.confirmPassword) {
+          showSettingsMessage("New password and confirmation do not match.", true);
+          return;
+        }
+        if (payload.newPassword.length < 8) {
+          showSettingsMessage("New password must be at least 8 characters.", true);
+          return;
+        }
+      }
+
+      document.querySelector("[data-save-settings]").disabled = true;
+      updateProfile(payload).then(function (result) {
+        currentUser = Object.assign({}, currentUser, result.user || {}, {
+          fullName: payload.fullName,
+          full_name: payload.fullName,
+          username: payload.username,
+          email: payload.email,
+          phone: payload.phone,
+          contactNumber: payload.phone,
+          contact_number: payload.phone
+        });
+        currentPassword.value = "";
+        newPassword.value = "";
+        confirmPassword.value = "";
+        writeCurrentUser();
+        initializeSettings();
+        showSettingsMessage(result.message || "Settings updated.");
+      }).catch(function (error) {
+        showSettingsMessage(error.message || "Unable to save settings.", true);
+      }).finally(function () {
+        document.querySelector("[data-save-settings]").disabled = false;
+      });
+    }
+
+    async function updateProfile(payload) {
+      const response = await fetch("/api/shared/profile", {
+        method: "PUT",
+        headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(result.message || "Unable to save settings.");
+      return result;
+    }
+
+    function updateProfilePicture() {
+      const file = pictureInput.files && pictureInput.files[0];
+      pictureInput.value = "";
+      if (!file) return;
+      if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
+        showSettingsMessage("Upload a PNG, JPG, or WebP image.", true);
+        return;
+      }
+      if (file.size > 700000) {
+        showSettingsMessage("Profile picture is too large.", true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        fetch("/api/shared/profile/picture", {
+          method: "PUT",
+          headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+          body: JSON.stringify({ profileImageUrl: reader.result })
+        }).then(function (response) {
+          return response.json().then(function (result) {
+            if (!response.ok) throw new Error(result.message || "Unable to update profile picture.");
+            return result;
+          });
+        }).then(function (result) {
+          currentUser = Object.assign({}, currentUser, result.user || {}, {
+            profileImageUrl: result.profileImageUrl || reader.result,
+            profile_image_url: result.profile_image_url || result.profileImageUrl || reader.result
+          });
+          writeCurrentUser();
+          initializeUserAvatar();
+          showSettingsMessage(result.message || "Profile picture updated.");
+        }).catch(function (error) {
+          showSettingsMessage(error.message || "Unable to update profile picture.", true);
+        });
+      };
+      reader.onerror = function () {
+        showSettingsMessage("Unable to read profile picture.", true);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function initializeUserAvatar() {
+      const imageUrl = currentUser.profileImageUrl || currentUser.profile_image_url;
+      const name = currentUser.fullName || currentUser.full_name || currentUser.username || "Cashier";
+      const src = imageUrl || fallbackUserAvatar(name);
+      settingsAvatar.src = src;
+      settingsAvatar.alt = name + " profile picture";
+      settingsAvatar.title = name;
+      profileDisplayName.textContent = name || "Cashier";
+    }
+
+    function readCurrentUser() {
+      try {
+        return JSON.parse(window.localStorage.getItem("sakamotoUser") || window.sessionStorage.getItem("sakamotoUser") || "null") || {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function writeCurrentUser() {
+      try {
+        const value = JSON.stringify(currentUser);
+        if (window.localStorage.getItem("sakamotoUser")) window.localStorage.setItem("sakamotoUser", value);
+        else window.sessionStorage.setItem("sakamotoUser", value);
+        if (window.SakamotoCashierAccount) window.SakamotoCashierAccount.refresh();
+      } catch (error) {}
+    }
+
+    function authHeaders() {
+      try {
+        const token = window.localStorage.getItem("sakamotoAuthToken") || window.sessionStorage.getItem("sakamotoAuthToken");
+        return token ? { Authorization: "Bearer " + token } : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function showSettingsMessage(message, isError) {
+      settingsMessage.textContent = message;
+      settingsMessage.classList.toggle("is-error", Boolean(isError));
+      settingsMessage.hidden = false;
+      window.clearTimeout(showSettingsMessage.timer);
+      showSettingsMessage.timer = window.setTimeout(function () {
+        settingsMessage.hidden = true;
+      }, 2800);
+    }
+
+    function fallbackUserAvatar(name) {
+      const initials = String(name || "Cashier")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(function (part) { return part.charAt(0).toUpperCase(); })
+        .join("") || "C";
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">' +
+        '<rect width="96" height="96" rx="48" fill="#FFF1F3"/>' +
+        '<text x="48" y="57" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="800" fill="#1f2933">' + escapeHtml(initials) + '</text>' +
+      '</svg>';
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, function (char) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char];
+      });
+    }
+  </script>
+</body>
+</html>

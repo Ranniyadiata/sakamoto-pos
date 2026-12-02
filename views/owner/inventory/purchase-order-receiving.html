@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receive Purchase Order - Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .receiving-page {
+      display: grid;
+      gap: 16px;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 24px 0 !important;
+      box-sizing: border-box;
+      overflow: visible;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      color: #111827;
+    }
+
+    .owner-page.receiving-workflow-page .owner-notification-shell,
+    .owner-page.receiving-workflow-page .owner-user-card,
+    .manager-page.receiving-workflow-page .manager-notification-shell,
+    .manager-page.receiving-workflow-page .manager-user-card {
+      display: none !important;
+    }
+
+    .receiving-heading,
+    .receiving-content {
+      padding: 22px 24px;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .receiving-heading,
+    .receiving-content {
+      background: #fff;
+    }
+
+    .receiving-content {
+      overflow: visible;
+    }
+
+    .receiving-items-title {
+      margin: 0 0 16px;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .receiving-items-table-wrap {
+      width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+
+    .receiving-items-table-wrap::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .receiving-items-table {
+      width: 1700px !important;
+      min-width: 1700px !important;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .owner-page .receiving-items-table,
+    .manager-page .receiving-items-table {
+      width: 1700px !important;
+      min-width: 1700px !important;
+    }
+
+    .receiving-items-table th,
+    .receiving-items-table td {
+      padding: 14px 20px;
+      border-bottom: 1px solid #edf0f3;
+      color: #111827;
+      font-size: 0.9rem;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    .receiving-items-table td {
+      font-weight: 600;
+    }
+
+    .owner-page .receiving-items-table th,
+    .manager-page .receiving-items-table th {
+      white-space: nowrap !important;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+    }
+
+    .receiving-items-table th {
+      background: #fff1f3;
+      color: #4b5563;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .receiving-items-table th {
+      white-space: nowrap;
+    }
+
+    .receiving-items-table th:first-child,
+    .receiving-items-table td:first-child {
+      text-align: left;
+    }
+
+    .receiving-items-table .receiving-item-row td:nth-child(n+2) {
+      text-align: center;
+    }
+
+    .receiving-items-table .receiving-item-row td {
+      background: #fff;
+    }
+
+    .receiving-items-table .receiving-batches-row[hidden] {
+      display: none !important;
+    }
+
+    .receiving-item-name {
+      display: grid;
+      gap: 4px;
+    }
+
+    .receiving-item-name strong {
+      color: #111827;
+      font-weight: 500;
+    }
+
+    .receiving-item-name span {
+      color: #687280;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .receiving-item-action {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #fff;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .receiving-item-action:hover {
+      background: #f3f5f7;
+    }
+
+    .receiving-action-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .receiving-action-cell [data-item-draft-summary] {
+      min-width: 0;
+      color: #687280;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .receiving-action-cell .receiving-item-action {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .receiving-complete-label {
+      color: #687280;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .receiving-item-link-warning {
+      color: #9b1c1c;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .receiving-modal-overlay[hidden] {
+      display: none !important;
+    }
+
+    .receiving-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70040 !important;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.46);
+      backdrop-filter: blur(3px);
+    }
+
+    .receiving-modal-overlay.open {
+      display: flex;
+    }
+
+    .receiving-modal {
+      display: flex;
+      flex-direction: column;
+      width: min(980px, calc(100vw - 32px));
+      max-width: 100%;
+      max-height: calc(100dvh - 32px);
+      min-height: 0;
+      margin: auto;
+      overflow: hidden;
+      border: 1px solid #dde1e6;
+      border-radius: 4px;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    .receiving-modal-header,
+    .receiving-modal-footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+    }
+
+    .receiving-modal-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      flex: 0 0 auto;
+      background: #fff;
+    }
+
+    .receiving-modal-item-heading {
+      min-width: 0;
+    }
+
+    .receiving-modal-header h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .receiving-modal-item-heading p {
+      margin: 5px 0 0;
+      color: #687280;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .receiving-modal-item-stats {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 2px;
+      padding: 10px 0;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .receiving-modal-item-stat {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 0 10px;
+      border-left: 1px solid #e5e7eb;
+      text-align: center;
+    }
+
+    .receiving-modal-item-stat:first-child {
+      border-left: 0;
+    }
+
+    .receiving-modal-item-stat strong {
+      color: #111827;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .receiving-modal-item-note {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #687280;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .receiving-modal-body {
+      display: grid;
+      align-content: start;
+      gap: 6px;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 12px 16px;
+    }
+
+    .receiving-modal .batch-table {
+      min-width: 1000px;
+    }
+
+    .receiving-modal .batch-table [data-selling-price],
+    .receiving-modal .batch-table [data-batch-cost] {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .receipt-draft-note {
+      margin: 6px 0 0;
+      color: #687280;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .receiving-modal-footer {
+      justify-content: flex-end;
+      border-top: 1px solid #e5e7eb;
+      flex: 0 0 auto;
+      background: #fafafa;
+    }
+
+    .receiving-modal-footer [data-modal-message] {
+      flex: 1 1 auto;
+      color: #9b1c1c;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .receiving-modal .batch-table thead th {
+      background: #fff1f3 !important;
+      color: #4b5563 !important;
+      font-weight: 800;
+    }
+
+    .receiving-modal .receiving-item-footer {
+      padding: 12px 0 0;
+    }
+
+    .receiving-modal .receiving-button {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .receiving-modal .batch-remove-button {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #fff;
+      color: #20242a;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .receiving-modal .batch-remove-button:hover {
+      background: #f3f5f7;
+      font-weight: 800;
+    }
+
+    .receiving-modal .receiving-button:not(.primary):hover {
+      background: #f3f5f7;
+    }
+
+    body.receiving-modal-open {
+      overflow: hidden;
+    }
+
+    .receiving-items-table .receiving-batches-row > td {
+      padding: 0;
+      text-align: left;
+    }
+
+    .receiving-batches {
+      padding: 10px 0 0;
+    }
+
+    .receiving-heading {
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .receiving-heading h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .receiving-heading p,
+    .receiving-context {
+      margin: 6px 0 0;
+      color: #687280;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .receiving-order-identity {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-top: 16px;
+      color: #111827;
+    }
+
+    .receiving-order-identity strong,
+    .receiving-context-item strong {
+      font-weight: 800;
+    }
+
+    .receiving-context {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 20px;
+      color: #111827;
+    }
+
+    .receiving-context-item {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 16px;
+      border-left: 1px solid #dde1e6;
+    }
+
+    .receiving-context-item:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .receiving-context-item strong {
+      overflow-wrap: anywhere;
+    }
+
+    .receiving-item {
+      width: calc(100% + 48px);
+      margin: 0 -24px 18px;
+      overflow: hidden;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+    }
+
+    .receiving-item-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 18px;
+      background: #fff;
+    }
+
+    .receiving-item-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .receiving-item-header p {
+      margin: 4px 0 0;
+      color: #687280;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .receiving-item-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px 18px;
+      color: #4b5563;
+      font-size: 0.82rem;
+    }
+
+    .receiving-item-summary strong {
+      color: #111827;
+      font-weight: 800;
+    }
+
+    .batch-table-wrap {
+      overflow-x: auto;
+    }
+
+    .batch-table {
+      width: 100%;
+      min-width: 1100px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .batch-table th,
+    .batch-table td {
+      padding: 14px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 0.9rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .batch-table col:nth-child(1) { width: 15%; }
+    .batch-table col:nth-child(2) { width: 17%; }
+    .batch-table col:nth-child(3) { width: 18%; }
+    .batch-table col:nth-child(4) { width: 20%; }
+    .batch-table col:nth-child(5) { width: 19%; }
+    .batch-table col:nth-child(6) { width: 11%; }
+
+    .batch-table th:first-child {
+      white-space: nowrap;
+    }
+
+    .batch-table th {
+      overflow-wrap: anywhere;
+    }
+
+    .batch-table th {
+      color: #4b5563;
+      font-weight: 800;
+    }
+
+    .batch-table input,
+    .batch-table select {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 9px;
+      border: 1px solid #cfd5dc;
+      border-radius: 5px;
+      background: #fff;
+      color: #111827;
+      font: inherit;
+      font-weight: 600;
+      box-sizing: border-box;
+    }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-page .batch-table,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-page .batch-table {
+      width: 100% !important;
+      min-width: 1100px !important;
+      table-layout: fixed !important;
+    }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table {
+      width: 1100px !important;
+      min-width: 1100px !important;
+    }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(1),
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(1) { width: 11% !important; }
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(2),
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(2) { width: 15% !important; }
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(3),
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(3) { width: 14% !important; }
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(4),
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(4) { width: 16% !important; }
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(5),
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(5) { width: 17% !important; }
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(6),
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(6) { width: 16% !important; }
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(7),
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table col:nth-child(7) { width: 11% !important; }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table th,
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-modal .batch-table td,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table th,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-modal .batch-table td {
+      white-space: nowrap !important;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+    }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-page,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-page {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 24px 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-page .batch-table th,
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-page .batch-table td,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-page .batch-table th,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-page .batch-table td {
+      box-sizing: border-box !important;
+      white-space: normal !important;
+    }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-page .batch-table th:first-child,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-page .batch-table th:first-child {
+      white-space: nowrap !important;
+    }
+
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-page .batch-table input,
+    .owner-page.owner-page.owner-page.receiving-workflow-page .receiving-page .batch-table select,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-page .batch-table input,
+    .manager-page.manager-page.manager-page.receiving-workflow-page .receiving-page .batch-table select {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .batch-table input:focus,
+    .batch-table select:focus {
+      outline: 2px solid #8b1738;
+      outline-offset: 1px;
+    }
+
+    .receiving-item-footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding: 12px 16px;
+    }
+
+    .receiving-link-button,
+    .batch-remove-button {
+      border: 0;
+      background: transparent;
+      color: #8b1738;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .batch-remove-button {
+      color: #687280;
+    }
+
+    .batch-total {
+      margin-left: auto;
+      color: #4b5563;
+      font-size: 0.84rem;
+    }
+
+    .batch-total strong {
+      color: #111827;
+      font-weight: 800;
+    }
+
+    .receiving-over-limit {
+      border-color: #b42318;
+    }
+
+    .receiving-complete,
+    .receiving-empty {
+      padding: 18px;
+      color: #687280;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .receiving-message {
+      min-height: 20px;
+      margin-right: auto;
+      color: #9b1c1c;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .receiving-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 16px -24px -22px;
+      padding: 14px 20px;
+      border-top: 1px solid #edf0f3;
+      background: #fff;
+    }
+
+    .receiving-actions [data-receipt-item-count] {
+      margin-right: auto;
+      color: #687280;
+    }
+
+    .receiving-button {
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid #d5dbe2;
+      border-radius: 5px;
+      background: #fff;
+      color: #111827;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .receiving-button.primary {
+      border-color: #20252b;
+      background: #20252b;
+      color: #fff;
+    }
+
+    .receiving-actions .receiving-button.primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .receiving-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .receiving-page {
+        margin: 12px 0;
+      }
+
+      .receiving-heading,
+      .receiving-content,
+      .receiving-actions {
+        padding: 14px;
+      }
+
+      .receiving-actions .receiving-button.primary {
+        width: 100%;
+      }
+
+      .receiving-context {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 14px;
+      }
+
+      .receiving-context-item:nth-child(3) {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid #dde1e6;
+        padding-top: 14px;
+      }
+
+      .receiving-context-item:nth-child(4) {
+        border-top: 1px solid #dde1e6;
+        padding-top: 14px;
+      }
+
+      .receiving-items-table {
+        width: 1150px;
+        min-width: 1150px;
+        margin: 0;
+      }
+
+      .receiving-items-table th,
+      .receiving-items-table td {
+        padding: 10px 8px;
+        font-size: 0.82rem;
+      }
+
+      .receiving-item {
+        width: calc(100% + 28px);
+        margin-right: -14px;
+        margin-left: -14px;
+      }
+
+      .receiving-item-header {
+        flex-direction: column;
+      }
+
+      .receiving-item-summary {
+        justify-content: flex-start;
+      }
+
+      .batch-total {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .receiving-modal-overlay {
+        align-items: center;
+        padding: 12px;
+      }
+
+      .receiving-modal {
+        width: 100%;
+        max-width: 440px;
+        max-height: calc(100dvh - 24px);
+        border-radius: 4px;
+      }
+
+      .receiving-modal-header {
+        flex: 0 0 auto;
+        padding: 14px 16px;
+      }
+
+      .receiving-modal-item-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 10px;
+      }
+
+      .receiving-modal-item-stat:nth-child(3) {
+        border-left: 0;
+      }
+
+      .receiving-modal-body {
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .receiving-modal-footer {
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 12px;
+      }
+
+      .receiving-modal-footer [data-modal-message] {
+        flex-basis: 100%;
+      }
+
+      .receiving-modal-footer .receiving-button {
+        width: auto;
+      }
+    }
+
+  </style>
+</head>
+<body data-hide-user-profile="true">
+  <div data-owner-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=po-receiving-workspace-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js"></script>
+  <template id="receiving-page-template">
+    <main class="receiving-page" data-receiving-page>
+    <header class="receiving-heading">
+      <h1>Receive Purchase Order</h1>
+      <p>Record quantities by item condition. Expiry dates are optional for Salable and Damaged items; an expired item needs a past expiry date. Report quantities not delivered as Missing.</p>
+      <div class="receiving-order-identity">
+        <span>PO: <strong data-order-number>Loading...</strong></span>
+        <span>Status: <strong data-order-status>Loading...</strong></span>
+      </div>
+      <div class="receiving-context">
+        <div class="receiving-context-item"><span>Supplier</span><strong data-order-supplier>Loading...</strong></div>
+        <div class="receiving-context-item"><span>Destination</span><strong data-order-store>Loading...</strong></div>
+        <div class="receiving-context-item"><span>PO date</span><strong data-order-date>Loading...</strong></div>
+        <div class="receiving-context-item"><span>Expected delivery</span><strong data-expected-date>Loading...</strong></div>
+      </div>
+    </header>
+    <div class="receiving-content" data-receiving-content hidden>
+      <h2 class="receiving-items-title">Items</h2>
+      <div data-receiving-items></div>
+      <footer class="receiving-actions">
+        <div class="receiving-message" data-receiving-message role="status" aria-live="polite"></div>
+        <span class="receiving-message" data-receipt-item-count></span>
+        <button class="receiving-button primary" type="button" data-submit-receipt disabled>Save Receipt</button>
+      </footer>
+    </div>
+    <div class="receiving-content" data-receiving-loading>
+      <h2>Loading purchase order...</h2>
+      <p>Please wait while the order details are loaded.</p>
+    </div>
+    <div class="receiving-modal-overlay" data-receiving-modal aria-hidden="true" hidden>
+      <section class="receiving-modal" role="dialog" aria-modal="true" aria-labelledby="receiving-modal-title">
+        <header class="receiving-modal-header">
+          <div class="receiving-modal-item-heading">
+            <h2 id="receiving-modal-title" data-modal-item-name>Receive item</h2>
+            <p>Barcode: <span data-modal-item-barcode>-</span></p>
+          </div>
+          <div class="receiving-modal-item-stats">
+            <div class="receiving-modal-item-stat"><span>Ordered</span><strong data-modal-ordered>0</strong></div>
+            <div class="receiving-modal-item-stat"><span>Received</span><strong data-modal-received>0</strong></div>
+            <div class="receiving-modal-item-stat"><span>Remaining</span><strong data-modal-item-remaining>0</strong></div>
+            <div class="receiving-modal-item-stat"><span>PO Unit Cost</span><strong data-modal-po-cost>PHP 0.00</strong></div>
+          </div>
+          <p class="receiving-modal-item-note" data-modal-item-note hidden></p>
+        </header>
+        <div class="receiving-modal-body">
+          <div class="batch-table-wrap">
+            <table class="batch-table">
+              <colgroup><col><col><col><col><col><col><col></colgroup>
+              <thead><tr>
+                <th>Batch quantity</th>
+                <th>Item condition</th>
+                <th data-modal-expiry-label>Expiry date</th>
+                <th>Selling price (PHP)</th>
+                <th>Actual unit cost (PHP)</th>
+                <th>Difference vs. PO</th>
+                <th>Actions</th>
+              </tr></thead>
+              <tbody data-batch-rows></tbody>
+            </table>
+          </div>
+          <div class="receiving-item-footer">
+              <button class="receiving-link-button" type="button" data-mark-remaining>Fill remaining quantity</button>
+              <span class="batch-total">Receiving now: <strong data-receiving-total>0</strong> · Missing reported: <strong data-missing-total>0</strong> · Estimated refund value: <strong data-missing-value>PHP 0.00</strong> · Remaining after save: <strong data-modal-remaining>0</strong></span>
+            </div>
+            <p class="receipt-draft-note">Select item condition and quantity. Expiry dates are optional for Salable and Damaged items; Expired items require a past expiry date, while Missing items need no expiry date. Changes are saved when you click Save Receipt.</p>
+        </div>
+        <footer class="receiving-modal-footer">
+            <button class="receiving-button primary" type="button" data-add-batch>+ Add batch</button>
+          <div data-modal-message role="status" aria-live="polite"></div>
+          <button class="receiving-button" type="button" data-cancel-batch-edit>Cancel</button>
+          <button class="receiving-button primary" type="button" data-save-batch-draft>Save batches</button>
+        </footer>
+      </section>
+    </div>
+    </main>
+  </template>
+  <script src="../../../assets/js/purchase-order-receiving-page.js?v=receiving-selling-price-column-2"></script>
+</body>
+</html>

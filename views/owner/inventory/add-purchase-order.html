@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .po-form-page {
+      display: grid;
+      gap: 18px;
+      max-width: 1120px;
+      min-width: 0;
+    }
+
+    .page-toolbar,
+    .toolbar-actions,
+    .form-actions,
+    .section-header,
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .form-card {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #5f6874;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: 0;
+      padding: 0 12px;
+    }
+
+    .field textarea {
+      min-height: 88px;
+      padding: 10px 12px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #20242a;
+      box-shadow: 0 0 0 3px rgba(32, 36, 42, 0.08);
+    }
+
+    .custom-dropdown-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%235f6874' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+      background-position: right 10px center !important;
+      background-repeat: no-repeat !important;
+      background-size: 12px 12px !important;
+      padding-right: 30px !important;
+    }
+
+    .custom-dropdown-input[readonly] {
+      cursor: pointer;
+    }
+
+    .supplier-field {
+      position: relative;
+      z-index: 4;
+    }
+
+    .supplier-suggestions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 60;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 12px 26px rgba(17, 24, 39, 0.14);
+      padding: 4px 0;
+    }
+
+    .supplier-suggestions[hidden] {
+      display: none !important;
+    }
+
+    .supplier-suggestion,
+    .store-suggestion {
+      width: 100%;
+      min-height: 38px;
+      border: 0;
+      background: #ffffff;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      text-align: left;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .supplier-suggestion:hover,
+    .supplier-suggestion:focus,
+    .store-suggestion:hover,
+    .store-suggestion:focus,
+    .store-suggestion[aria-selected="true"] {
+      background: #f3f5f7;
+      outline: 0;
+    }
+
+    .store-source-select[hidden] {
+      display: none !important;
+    }
+
+    .item-search-cell,
+    .item-search-field {
+      position: relative;
+      overflow: visible;
+    }
+
+    .item-search-field {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .item-suggestions {
+      position: fixed;
+      z-index: 70;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 12px 26px rgba(17, 24, 39, 0.14);
+      padding: 4px 0;
+      text-align: left;
+    }
+
+    .item-suggestions[hidden] {
+      display: none !important;
+    }
+
+    .item-suggestion {
+      width: 100%;
+      min-height: 38px;
+      border: 0;
+      background: #ffffff;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      text-align: left;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .item-suggestion:hover,
+    .item-suggestion:focus {
+      background: #f3f5f7;
+      outline: 0;
+    }
+
+    .button-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-actions {
+      justify-content: flex-end;
+      width: 100%;
+      padding-top: 2px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 0 14px;
+    }
+
+    .primary-button {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .secondary-button:hover {
+      background: #f3f5f7;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    .table-wrap::-webkit-scrollbar {
+      height: 12px;
+    }
+
+    .table-wrap::-webkit-scrollbar-track {
+      background: #edf0f3;
+      border-radius: 999px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #aeb6bf;
+      border: 3px solid #edf0f3;
+      border-radius: 999px;
+    }
+
+    .items-table {
+      width: 100%;
+      min-width: 1040px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .items-table th,
+    .items-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 12px;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .items-table th {
+      color: #4b5563;
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .items-table td {
+      color: #111827;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .items-table th:nth-child(n+3),
+    .items-table td:nth-child(n+3) {
+      text-align: right;
+    }
+
+    .table-input {
+      width: 100%;
+      min-width: 90px;
+      height: 34px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      padding: 0 9px;
+      font: inherit;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .item-search {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .variant-select {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .amount-cell,
+    .total-amount {
+      font-weight: 900;
+    }
+
+    .received-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 9px;
+      background: #ecfdf3;
+      color: #16794c;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+
+    .item-status-text {
+      display: block;
+      margin-top: 4px;
+      color: #687280;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .cost-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .additional-costs {
+      display: none;
+      gap: 10px;
+      border-top: 1px solid #edf0f3;
+      padding-top: 14px;
+    }
+
+    .additional-costs.open {
+      display: grid;
+    }
+
+    .additional-cost-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(140px, 180px) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .additional-cost-row .table-input {
+      min-width: 0;
+    }
+
+    .cost-name-input {
+      text-align: left;
+    }
+
+    .total-row {
+      border-top: 1px solid #dde1e6;
+      padding-top: 16px;
+      justify-content: flex-end;
+    }
+
+    .total-label {
+      color: #5f6874;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    .total-amount {
+      min-width: 140px;
+      text-align: right;
+      color: #111827;
+      font-size: 1.15rem;
+    }
+
+    .form-message {
+      min-height: 38px;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      background: #f0fdf4;
+      color: #166534;
+      display: none;
+      align-items: center;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .form-message.open {
+      display: flex;
+    }
+
+    .form-message.error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    @media (max-width: 760px) {
+      .page-toolbar,
+      .toolbar-actions,
+      .form-actions,
+      .section-header,
+      .total-row {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .primary-button,
+      .secondary-button,
+      .button-row,
+      .form-actions {
+        width: 100%;
+      }
+
+      .additional-cost-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .owner-page .po-form-page,
+    .manager-page .po-form-page {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-top: 24px !important;
+      gap: 12px !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    .owner-page .page-toolbar,
+    .manager-page .page-toolbar,
+    .owner-page .toolbar-actions,
+    .manager-page .toolbar-actions,
+    .owner-page .form-actions,
+    .manager-page .form-actions,
+    .owner-page .section-header,
+    .manager-page .section-header,
+    .owner-page .total-row,
+    .manager-page .total-row {
+      gap: 8px !important;
+    }
+
+    .owner-page .page-title h1,
+    .manager-page .page-title h1 {
+      color: #222222 !important;
+      font-size: 1.15rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .form-card,
+    .manager-page .form-card {
+      border: 1px solid #cccccc !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+      padding: 14px !important;
+      gap: 12px !important;
+    }
+
+    .owner-page .section-header h2,
+    .manager-page .section-header h2 {
+      color: #222222 !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .form-grid,
+    .manager-page .form-grid {
+      gap: 10px !important;
+    }
+
+    .owner-page .field,
+    .manager-page .field {
+      gap: 5px !important;
+    }
+
+    .owner-page .supplier-field,
+    .manager-page .supplier-field {
+      position: relative !important;
+      z-index: 20 !important;
+      overflow: visible !important;
+    }
+
+    .owner-page .po-form-page .supplier-field {
+      z-index: 7100 !important;
+    }
+
+    .owner-page .field label,
+    .manager-page .field label {
+      color: #333333 !important;
+      font-size: 0.82rem !important;
+      font-weight: 600 !important;
+    }
+
+    .owner-page .field input,
+    .owner-page .field textarea,
+    .owner-page .field select,
+    .owner-page .table-input,
+    .manager-page .field input,
+    .manager-page .field textarea,
+    .manager-page .field select,
+    .manager-page .table-input {
+      min-height: 34px !important;
+      border: 1px solid #bbbbbb !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      padding: 6px 8px !important;
+      color: #222222 !important;
+      font-size: 0.9rem !important;
+      font-weight: 400 !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .supplier-suggestions,
+    .owner-page .item-suggestions,
+    .manager-page .supplier-suggestions {
+      border: 1px solid #bbbbbb !important;
+      border-radius: 2px !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16) !important;
+    }
+
+    .owner-page .supplier-suggestion,
+    .owner-page .store-suggestion,
+    .owner-page .item-suggestion,
+    .manager-page .supplier-suggestion {
+      min-height: 36px !important;
+      color: #222222 !important;
+      font-size: 0.9rem !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .field textarea,
+    .manager-page .field textarea {
+      min-height: 70px !important;
+    }
+
+    .owner-page .primary-button,
+    .owner-page .secondary-button,
+    .manager-page .primary-button,
+    .manager-page .secondary-button {
+      min-height: 34px !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+      padding: 0 12px !important;
+      font-size: 0.86rem !important;
+      font-weight: 600 !important;
+      transition: none !important;
+    }
+
+    .owner-page .primary-button,
+    .manager-page .primary-button {
+      background: #333333 !important;
+      border-color: #333333 !important;
+      color: #ffffff !important;
+    }
+
+    .owner-page .secondary-button,
+    .manager-page .secondary-button {
+      background: #f5f5f5 !important;
+      border: 1px solid #bbbbbb !important;
+      color: #222222 !important;
+    }
+
+    .owner-page .items-table,
+    .manager-page .items-table {
+      min-width: 1040px !important;
+      table-layout: fixed !important;
+    }
+
+    .owner-page .items-table th:nth-child(1),
+    .owner-page .items-table td:nth-child(1),
+    .manager-page .items-table th:nth-child(1),
+    .manager-page .items-table td:nth-child(1) {
+      width: 270px !important;
+    }
+
+    .owner-page .items-table th:nth-child(2),
+    .owner-page .items-table td:nth-child(2),
+    .manager-page .items-table th:nth-child(2),
+    .manager-page .items-table td:nth-child(2) {
+      width: 150px !important;
+    }
+
+    .owner-page .items-table th:nth-child(3),
+    .owner-page .items-table td:nth-child(3),
+    .manager-page .items-table th:nth-child(3),
+    .manager-page .items-table td:nth-child(3) {
+      width: 100px !important;
+    }
+
+    .owner-page .items-table th:nth-child(4),
+    .owner-page .items-table td:nth-child(4),
+    .manager-page .items-table th:nth-child(4),
+    .manager-page .items-table td:nth-child(4) {
+      width: 140px !important;
+    }
+
+    .owner-page .items-table th:nth-child(5),
+    .owner-page .items-table td:nth-child(5),
+    .manager-page .items-table th:nth-child(5),
+    .manager-page .items-table td:nth-child(5) {
+      width: 140px !important;
+    }
+
+    .owner-page .items-table th:nth-child(6),
+    .owner-page .items-table td:nth-child(6),
+    .manager-page .items-table th:nth-child(6),
+    .manager-page .items-table td:nth-child(6) {
+      width: 130px !important;
+    }
+
+    .owner-page .items-table th:nth-child(7),
+    .owner-page .items-table td:nth-child(7),
+    .manager-page .items-table th:nth-child(7),
+    .manager-page .items-table td:nth-child(7) {
+      width: 110px !important;
+    }
+
+    .owner-page .items-table th,
+    .owner-page .items-table td,
+    .manager-page .items-table th,
+    .manager-page .items-table td {
+      padding: 10px 12px !important;
+      border-bottom: 1px solid #dddddd !important;
+      color: #222222 !important;
+      font-size: 0.86rem !important;
+      font-weight: 400 !important;
+    }
+
+    .owner-page .items-table th,
+    .manager-page .items-table th {
+      background: #eeeeee !important;
+      font-weight: 700 !important;
+    }
+
+    .owner-page .items-table th:nth-child(n+2),
+    .manager-page .items-table th:nth-child(n+2) {
+      text-align: center !important;
+    }
+
+    .owner-page .items-table td.stock-cell,
+    .manager-page .items-table td.stock-cell {
+      text-align: center !important;
+    }
+
+    .owner-page .additional-costs,
+    .manager-page .additional-costs {
+      border-top: 1px solid #dddddd !important;
+      padding-top: 10px !important;
+    }
+
+    .owner-page .total-row,
+    .manager-page .total-row {
+      border-top: 1px solid #dddddd !important;
+      padding-top: 10px !important;
+    }
+
+    .owner-page .total-label,
+    .manager-page .total-label,
+    .owner-page .form-message,
+    .manager-page .form-message {
+      font-weight: 400 !important;
+    }
+
+    .owner-page .total-amount,
+    .manager-page .total-amount {
+      font-size: 1rem !important;
+      font-weight: 600 !important;
+    }
+
+    .owner-page .form-message,
+    .manager-page .form-message {
+      min-height: 34px !important;
+      border-radius: 2px !important;
+      padding: 8px 10px !important;
+      font-size: 0.84rem !important;
+    }
+
+    @media (max-width: 900px) {
+      .owner-page .po-form-page,
+      .manager-page .po-form-page {
+        max-width: 100% !important;
+      }
+    }
+
+    .owner-page .po-form-page .page-toolbar,
+    .manager-page .po-form-page .page-toolbar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 12px !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      width: 100% !important;
+      padding-bottom: 2px !important;
+    }
+
+    .owner-page .po-form-page .page-title,
+    .manager-page .po-form-page .page-title {
+      flex: 0 1 auto !important;
+      margin-right: auto !important;
+      min-width: 180px !important;
+    }
+
+    .owner-page .po-form-page .toolbar-actions,
+    .manager-page .po-form-page .toolbar-actions {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 10px !important;
+      flex: 0 0 auto !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      margin-left: auto !important;
+      width: auto !important;
+    }
+
+    .owner-page .po-form-page .form-actions,
+    .manager-page .po-form-page .form-actions {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 10px !important;
+      flex: 0 0 auto !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      margin-left: auto !important;
+      width: 100% !important;
+      padding-top: 2px !important;
+    }
+
+    @media (max-width: 640px) {
+      .owner-page .po-form-page,
+      .manager-page .po-form-page {
+        margin-top: 14px !important;
+      }
+
+      .owner-page,
+      .manager-page {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
+
+      .owner-page .page-toolbar,
+      .manager-page .page-toolbar,
+      .owner-page .toolbar-actions,
+      .manager-page .toolbar-actions,
+      .owner-page .form-actions,
+      .manager-page .form-actions,
+      .owner-page .section-header,
+      .manager-page .section-header,
+      .owner-page .total-row,
+      .manager-page .total-row {
+        align-items: stretch !important;
+        flex-direction: column !important;
+      }
+
+      .owner-page .primary-button,
+      .owner-page .secondary-button,
+      .manager-page .primary-button,
+      .manager-page .secondary-button {
+        width: 100% !important;
+        min-height: 38px !important;
+      }
+
+      .owner-page .po-form-page .page-toolbar,
+      .manager-page .po-form-page .page-toolbar,
+      .owner-page .po-form-page .toolbar-actions,
+      .manager-page .po-form-page .toolbar-actions,
+      .owner-page .po-form-page .form-actions,
+      .manager-page .po-form-page .form-actions {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        width: 100% !important;
+      }
+
+      .owner-page .form-card,
+      .manager-page .form-card {
+        padding: 10px !important;
+      }
+
+      .owner-page .table-wrap,
+      .manager-page .table-wrap {
+        overflow: visible !important;
+      }
+
+      .owner-page .items-table,
+      .owner-page .items-table thead,
+      .owner-page .items-table tbody,
+      .owner-page .items-table tr,
+      .owner-page .items-table td,
+      .manager-page .items-table,
+      .manager-page .items-table thead,
+      .manager-page .items-table tbody,
+      .manager-page .items-table tr,
+      .manager-page .items-table td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      .owner-page .items-table thead,
+      .manager-page .items-table thead {
+        display: none !important;
+      }
+
+      .owner-page .items-table tr,
+      .manager-page .items-table tr {
+        border-bottom: 1px solid #cccccc !important;
+        padding: 8px 0 !important;
+      }
+
+      .owner-page .items-table td,
+      .manager-page .items-table td {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        padding: 7px 10px !important;
+        white-space: normal !important;
+        text-align: right !important;
+      }
+
+      .owner-page .items-table td.item-search-cell,
+      .manager-page .items-table td.item-search-cell {
+        overflow: visible !important;
+      }
+
+      .owner-page .item-search-field,
+      .manager-page .item-search-field {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+      }
+
+      .owner-page .items-table td::before,
+      .manager-page .items-table td::before {
+        content: attr(data-label);
+        flex: 0 0 42%;
+        color: #555555;
+        font-weight: 600;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      let products = [];
+      let suppliers = [];
+      let stores = [];
+      let editingOrder = null;
+      let orderQuantitiesLocked = false;
+      const params = new URLSearchParams(window.location.search);
+      const editOrderId = params.get("id");
+      const isEditMode = Boolean(editOrderId);
+      const prefilledProductId = Number(params.get("productId") || 0);
+      const prefilledStoreId = Number(params.get("storeId") || 0);
+
+      page.innerHTML = `
+        <section class="po-form-page" aria-label="${isEditMode ? "Edit purchase order" : "Add purchase order"}">
+          <div class="page-toolbar">
+            <div class="page-title">
+              <h1>${isEditMode ? "Edit Purchase Order" : "Add Purchase Order"}</h1>
+            </div>
+          </div>
+
+          <section class="form-card" aria-label="Purchase order details">
+            <div class="form-grid">
+              <div class="field supplier-field">
+                <label for="supplier">Supplier</label>
+                <input id="supplier" class="custom-dropdown-input" type="text" autocomplete="off" placeholder="Search or type supplier name">
+                <div class="supplier-suggestions" data-supplier-suggestions hidden></div>
+              </div>
+              <div class="field supplier-field store-field">
+                <label for="destination-store-display">Destination Branch</label>
+                <div class="store-picker">
+                  <input id="destination-store-display" class="custom-dropdown-input" type="text" autocomplete="off" placeholder="Loading branches..." readonly aria-haspopup="listbox" aria-expanded="false" aria-controls="destination-store-options">
+                  <select id="destination-store" class="store-source-select" aria-hidden="true" tabindex="-1" hidden>
+                    <option value="">Loading branches...</option>
+                  </select>
+                </div>
+                <div id="destination-store-options" class="supplier-suggestions" data-store-suggestions role="listbox" hidden></div>
+              </div>
+              <div class="field">
+                <label for="po-date">Purchase Order Date</label>
+                <input id="po-date" type="date">
+              </div>
+              <div class="field">
+                <label for="delivery-date">Expected Delivery Date</label>
+                <input id="delivery-date" type="date">
+              </div>
+            </div>
+          </section>
+
+          <section class="form-card" aria-label="Purchase order items">
+            <div class="section-header">
+              <h2>Items</h2>
+              <div class="button-row">
+                <button class="secondary-button add-item-row-button" type="button">Add Item</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th>Search Item</th>
+                    <th>Variant</th>
+                    <th>In Stock</th>
+                    <th>Ordered Qty</th>
+                    <th>Unit Cost</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody data-item-rows></tbody>
+              </table>
+              <datalist id="item-options"></datalist>
+            </div>
+
+            <div class="cost-row">
+              <button class="secondary-button add-cost-button" type="button">
+                Add Additional Costs
+              </button>
+            </div>
+
+            <div class="additional-costs" data-additional-costs aria-label="Additional costs"></div>
+
+            <div class="total-row">
+              <span class="total-label">Total Amount</span>
+              <span class="total-amount">PHP 0.00</span>
+            </div>
+
+            <div class="form-message" data-po-message role="status" aria-live="polite"></div>
+          </section>
+
+          <div class="form-actions toolbar-actions">
+            <button class="secondary-button cancel-button" type="button">Cancel</button>
+            <button class="secondary-button save-draft-button" type="button"${isEditMode ? " hidden" : ""}>Save as Draft</button>
+            <button class="primary-button create-button" type="button">${isEditMode ? "Save Changes" : "Create"}</button>
+          </div>
+        </section>
+      `;
+
+      const totalAmount = page.querySelector(".total-amount");
+      const supplierSuggestions = page.querySelector("[data-supplier-suggestions]");
+      const storeSuggestions = page.querySelector("[data-store-suggestions]");
+      const storeInput = page.querySelector("#destination-store-display");
+      const itemOptions = page.querySelector("#item-options");
+      const storeSelect = page.querySelector("#destination-store");
+      const itemRows = page.querySelector("[data-item-rows]");
+      const additionalCosts = page.querySelector("[data-additional-costs]");
+      const messageBox = page.querySelector("[data-po-message]");
+      const supplierInput = page.querySelector("#supplier");
+      const orderDateInput = page.querySelector("#po-date");
+      const deliveryDateInput = page.querySelector("#delivery-date");
+      const saveDraftButton = page.querySelector(".save-draft-button");
+      const createButton = page.querySelector(".create-button");
+      const addItemButton = page.querySelector(".add-item-row-button");
+
+      function areOrderQuantitiesLocked(order) {
+        return Boolean(order && (order.supplierSentAt || order.supplier_sent_at ||
+          (order.items || []).some(function (item) {
+            return Number(item.receivedQuantity ?? item.received_quantity ?? 0) > 0;
+          })));
+      }
+
+      function formatPeso(value) {
+        return "PHP " + Number(value || 0).toFixed(2);
+      }
+
+      function updateAmount() {
+        let total = 0;
+        itemRows.querySelectorAll("tr").forEach(function (row) {
+          const quantity = Number(row.querySelector(".quantity-input").value || 0);
+          const cost = Number(row.querySelector(".cost-input").value || 0);
+          const amount = quantity * cost;
+          row.querySelector(".amount-cell").textContent = formatPeso(amount);
+          total += amount;
+        });
+        itemRows.addEventListener("change", function (event) {
+          const row = event.target.closest("tr");
+          if (row && event.target.classList.contains("variant-select")) {
+            row.dataset.variantId = event.target.value;
+            const product = products.find(function (item) { return String(item.id) === String(row.dataset.productId); });
+            if (product) {
+              const inStock = stockForBranch(product, storeSelect && storeSelect.value, row.dataset.variantId);
+              row.dataset.inStock = product.trackStock ? String(inStock) : "0";
+              row.querySelector(".stock-cell").textContent = product.trackStock ? String(inStock) : "-";
+            }
+          }
+        });
+        additionalCosts.querySelectorAll(".additional-cost-row").forEach(function (row) {
+          total += Number(row.querySelector(".cost-amount-input").value || 0);
+        });
+        totalAmount.textContent = formatPeso(total);
+      }
+
+      function populateReferenceData() {
+        renderSupplierSuggestions();
+
+        itemOptions.innerHTML = products.map(function (product) {
+          return '<option value="' + escapeHtml(product.name) + '"></option>';
+        }).join("");
+
+        if (!storeSelect) return;
+        if (!stores.length) {
+          storeSelect.innerHTML = '<option value="">No branches available</option>';
+          storeSelect.disabled = true;
+          updateStorePicker();
+          return;
+        }
+        const missingVariant = Array.from(itemRows.querySelectorAll("tr")).find(function (row) {
+          const product = products.find(function (item) { return String(item.id) === String(row.dataset.productId); });
+          return product && Array.isArray(product.variants) && product.variants.length &&
+            !row.dataset.variantId && !row.dataset.itemId;
+        });
+        if (missingVariant) {
+          showMessage("Select a variant for each item that has variants.", true);
+          return;
+        }
+
+        storeSelect.disabled = false;
+        storeSelect.innerHTML = stores.map(function (store) {
+          return '<option value="' + escapeHtml(store.id) + '">' + escapeHtml(store.name) + '</option>';
+        }).join("");
+        updateStorePicker();
+      }
+
+      async function loadReferenceData() {
+        try {
+          const results = await Promise.all([
+            window.SakamotoApi.getSuppliers(),
+            window.SakamotoApi.getProducts(),
+            window.SakamotoApi.getStores(),
+            isEditMode ? window.SakamotoApi.getPurchaseOrder(editOrderId) : Promise.resolve({ purchaseOrder: null })
+          ]);
+          suppliers = results[0].suppliers || [];
+          products = results[1].products || [];
+          stores = results[2].stores || [];
+          editingOrder = results[3].purchaseOrder || null;
+          populateReferenceData();
+          if (editingOrder) populateEditForm(editingOrder);
+          else prefillBranchProduct();
+        } catch (error) {
+          if (supplierSuggestions) supplierSuggestions.innerHTML = "";
+          itemOptions.innerHTML = "";
+          if (storeSelect) {
+            storeSelect.innerHTML = '<option value="">Branches unavailable</option>';
+            storeSelect.disabled = true;
+            updateStorePicker();
+          }
+        }
+      }
+
+      function matchingSuppliers(query) {
+        const normalizedQuery = String(query || "").trim().toLowerCase();
+        return suppliers.filter(function (supplier) {
+          const name = String(supplier.name || "").trim();
+          return name && (!normalizedQuery || name.toLowerCase().includes(normalizedQuery));
+        }).slice(0, 8);
+      }
+
+      function renderSupplierSuggestions() {
+        if (!supplierSuggestions) return;
+        const matches = matchingSuppliers(supplierInput.value);
+        supplierSuggestions.innerHTML = matches.map(function (supplier) {
+          return '<button class="supplier-suggestion" type="button" data-supplier-name="' + escapeHtml(supplier.name) + '">' + escapeHtml(supplier.name) + '</button>';
+        }).join("");
+        supplierSuggestions.hidden = !matches.length || document.activeElement !== supplierInput;
+        updateSuggestionsHeight(supplierInput, supplierSuggestions);
+      }
+
+      function updateSuggestionsHeight(input, suggestions) {
+        if (!input || !suggestions || suggestions.hidden) return;
+        const dropdownTop = input.getBoundingClientRect().bottom + 4;
+        const viewportSpace = window.innerHeight - dropdownTop - 8;
+        suggestions.style.maxHeight = Math.max(0, Math.min(220, viewportSpace)) + "px";
+      }
+
+      function showSupplierSuggestions() {
+        renderSupplierSuggestions();
+      }
+
+      function hideSupplierSuggestions() {
+        if (supplierSuggestions) supplierSuggestions.hidden = true;
+      }
+
+      function updateStorePicker() {
+        if (!storeSelect || !storeInput || !storeSuggestions) return;
+        const selectedOption = storeSelect.options[storeSelect.selectedIndex];
+        storeInput.value = selectedOption ? selectedOption.textContent.trim() : "";
+        storeInput.disabled = storeSelect.disabled;
+        storeSuggestions.innerHTML = Array.from(storeSelect.options).map(function (option) {
+          if (!option.value) return "";
+          const isSelected = option.value === storeSelect.value;
+          return '<button class="supplier-suggestion store-suggestion" type="button" role="option" aria-selected="' + isSelected + '" data-store-id="' + escapeHtml(option.value) + '">' + escapeHtml(option.textContent.trim()) + '</button>';
+        }).join("");
+        if (storeSelect.disabled || !storeSelect.options.length || !storeSelect.options[0].value) {
+          storeInput.placeholder = selectedOption ? selectedOption.textContent.trim() : "No branches available";
+        } else {
+          storeInput.placeholder = "Select destination branch";
+        }
+        if (storeInput.disabled) hideBranchSuggestions();
+      }
+
+      function showBranchSuggestions() {
+        if (!storeInput || storeInput.disabled || !storeSuggestions) return;
+        updateStorePicker();
+        storeSuggestions.hidden = false;
+        storeInput.setAttribute("aria-expanded", "true");
+        updateSuggestionsHeight(storeInput, storeSuggestions);
+      }
+
+      function hideBranchSuggestions() {
+        if (storeSuggestions) storeSuggestions.hidden = true;
+        if (storeInput) storeInput.setAttribute("aria-expanded", "false");
+      }
+
+      function matchingProducts(query) {
+        const normalizedQuery = String(query || "").trim().toLowerCase();
+        return products.filter(function (product) {
+          const name = String(product.name || "").trim();
+          return name && (!normalizedQuery || name.toLowerCase().includes(normalizedQuery));
+        });
+      }
+
+      function renderItemSuggestions(input) {
+        const row = input && input.closest("tr");
+        const suggestions = row && row.querySelector("[data-item-suggestions]");
+        if (!suggestions) return;
+        const matches = matchingProducts(input.value);
+        suggestions.innerHTML = matches.map(function (product) {
+          return '<button class="item-suggestion" type="button" data-product-name="' + escapeHtml(product.name) + '">' + escapeHtml(product.name) + '</button>';
+        }).join("");
+        suggestions.hidden = input.readOnly || !matches.length || document.activeElement !== input;
+        if (!suggestions.hidden) positionItemSuggestions(input, suggestions);
+      }
+
+      function positionItemSuggestions(input, suggestions) {
+        const rect = input.getBoundingClientRect();
+        const maxHeight = Math.max(140, Math.min(220, window.innerHeight - rect.bottom - 12));
+        suggestions.style.left = Math.round(rect.left) + "px";
+        suggestions.style.top = Math.round(rect.bottom + 4) + "px";
+        suggestions.style.width = Math.round(rect.width) + "px";
+        suggestions.style.right = "auto";
+        suggestions.style.maxHeight = Math.round(maxHeight) + "px";
+      }
+
+      function showItemSuggestions(input) {
+        hideItemSuggestions(input);
+        renderItemSuggestions(input);
+      }
+
+      function hideItemSuggestions(exceptInput) {
+        itemRows.querySelectorAll("[data-item-suggestions]").forEach(function (suggestions) {
+          if (exceptInput && suggestions.closest("tr") === exceptInput.closest("tr")) return;
+          suggestions.hidden = true;
+        });
+      }
+
+      async function refreshStockCells() {
+        try {
+          const result = await window.SakamotoApi.getProducts();
+          products = result.products || products;
+          itemRows.querySelectorAll("tr").forEach(function (row) {
+            const product = products.find(function (item) {
+              return String(item.id) === String(row.dataset.productId);
+            });
+            if (!product) return;
+            const inStock = stockForBranch(product, storeSelect && storeSelect.value, row.dataset.variantId);
+            row.dataset.inStock = product.trackStock ? String(inStock) : "0";
+            row.querySelector(".stock-cell").textContent = product.trackStock ? String(inStock) : "-";
+          });
+        } catch (error) {}
+      }
+
+      function updateSelectedItem(row) {
+        const itemInput = row.querySelector(".item-search");
+        const stockCell = row.querySelector(".stock-cell");
+        const costInput = row.querySelector(".cost-input");
+        const selectedName = itemInput.value.trim().toLowerCase();
+        const product = products.find(function (item) {
+          return String(item.name || "").toLowerCase() === selectedName;
+        });
+
+        if (!product) {
+          row.dataset.productId = "";
+          row.dataset.variantId = "";
+          row.dataset.inStock = "0";
+          row.querySelector(".variant-select").hidden = true;
+          stockCell.textContent = "-";
+          updateAmount();
+          return;
+        }
+
+        row.dataset.productId = product.id;
+        const variantSelect = row.querySelector(".variant-select");
+        const priorVariantId = row.dataset.variantId || "";
+        renderVariantOptions(row, product, priorVariantId);
+        const variantId = variantSelect.value;
+        row.dataset.variantId = variantId;
+        const inStock = stockForBranch(product, storeSelect && storeSelect.value, variantId);
+        row.dataset.inStock = product.trackStock ? String(inStock) : "0";
+        stockCell.textContent = product.trackStock ? String(inStock) : "-";
+        costInput.value = Number(product.effectiveCost ?? product.effective_cost ?? product.cost ?? product.defaultPurchaseCost ?? product.default_purchase_cost ?? 0).toFixed(2);
+        updateAmount();
+      }
+
+      function prefillBranchProduct() {
+        if (isEditMode || !prefilledProductId || !prefilledStoreId) return;
+        const product = products.find(function (item) {
+          return Number(item.id || item.productId || item.product_id) === prefilledProductId;
+        });
+        if (!product) {
+          showMessage("This item is not available in the purchase order item list.", true);
+          return;
+        }
+        const branch = stores.find(function (store) {
+          return Number(store.id || store.storeId || store.store_id) === prefilledStoreId;
+        });
+        if (!branch || !Array.from(storeSelect.options).some(function (option) {
+          return option.value === String(prefilledStoreId);
+        })) {
+          showMessage("The selected branch is not available for this account.", true);
+          return;
+        }
+
+        storeSelect.value = String(prefilledStoreId);
+        updateStorePicker();
+        itemRows.innerHTML = "";
+        const variants = Array.isArray(product.variants) ? product.variants : [];
+        const entries = variants.length ? variants : [null];
+        entries.forEach(function (variant) {
+          addItemRow({
+            productId: product.id || product.productId || product.product_id,
+            itemName: product.name,
+            variantId: variant && variant.id,
+            inStock: stockForBranch(product, prefilledStoreId, variant && variant.id),
+            quantity: 0,
+            purchaseCost: Number(product.effectiveCost ?? product.effective_cost ?? product.cost ?? product.defaultPurchaseCost ?? product.default_purchase_cost ?? 0)
+          });
+        });
+      }
+
+      function addItemRow(item) {
+        const receivedQuantity = Number(item?.receivedQuantity || 0);
+        const quantity = Number(item?.quantity || 0);
+        const purchaseCost = Number(item?.purchaseCost || 0);
+        const row = document.createElement("tr");
+        row.dataset.itemId = item?.id || "";
+        row.dataset.productId = item?.productId || "";
+        row.dataset.variantId = item?.variantId || "";
+        row.dataset.inStock = String(item?.inStock || 0);
+        row.dataset.receivedQuantity = String(receivedQuantity);
+        row.innerHTML = `
+          <td data-label="Search Item" class="item-search-cell">
+            <div class="item-search-field">
+              <input class="table-input item-search" type="text" placeholder="Search item" value="${escapeHtml(item?.itemName || "")}" ${receivedQuantity > 0 ? "readonly" : ""}>
+              <div class="item-suggestions" data-item-suggestions hidden></div>
+            </div>
+            ${receivedQuantity > 0 ? '<span class="item-status-text">Item already received; item name is locked.</span>' : ""}
+          </td>
+          <td data-label="Variant"><select class="table-input variant-select" aria-label="Product variant" hidden ${receivedQuantity > 0 || orderQuantitiesLocked ? "disabled" : ""}><option value="">Select variant</option></select></td>
+          <td data-label="In Stock" class="stock-cell">${item ? escapeHtml(item.inStock ?? "-") : "-"}</td>
+          <td data-label="Ordered Qty">
+            <input class="table-input quantity-input" type="number" min="${receivedQuantity}" step="1" value="${quantity}" ${orderQuantitiesLocked ? 'readonly aria-readonly="true" title="Ordered quantities are locked after supplier dispatch or receiving begins."' : ""}>
+            ${receivedQuantity > 0 ? '<span class="item-status-text">Minimum ' + receivedQuantity + ' already received</span>' : ""}
+          </td>
+          <td data-label="Unit Cost"><input class="table-input cost-input" type="number" min="0" step="0.01" value="${purchaseCost.toFixed(2)}"></td>
+          <td data-label="Amount" class="amount-cell">PHP 0.00</td>
+          <td data-label="Action"><button class="secondary-button remove-row-button" type="button" ${orderQuantitiesLocked || receivedQuantity > 0 ? "disabled" : ""}>Remove</button></td>
+        `;
+        itemRows.appendChild(row);
+        const selectedProduct = products.find(function (product) { return String(product.id) === String(row.dataset.productId); });
+        if (selectedProduct) renderVariantOptions(row, selectedProduct, row.dataset.variantId);
+        updateAmount();
+      }
+
+      function renderVariantOptions(row, product, selectedVariantId) {
+        const select = row.querySelector(".variant-select");
+        const variants = Array.isArray(product.variants) ? product.variants : [];
+        select.hidden = variants.length === 0;
+        select.innerHTML = variants.length
+          ? '<option value="">Select variant</option>' + variants.map(function (variant) {
+            return '<option value="' + escapeHtml(variant.id) + '">' + escapeHtml(variant.name) + '</option>';
+          }).join("")
+          : '<option value="">Select variant</option>';
+        select.value = variants.some(function (variant) { return String(variant.id) === String(selectedVariantId); })
+          ? String(selectedVariantId)
+          : "";
+      }
+
+      function stockForBranch(product, storeId, variantId) {
+        if (variantId) {
+          const variant = (product.variants || []).find(function (entry) {
+            return String(entry.id) === String(variantId);
+          });
+          const stocks = variant && variant.stocks || {};
+          return Number(stocks[String(storeId || "")] ?? stocks[Number(storeId || 0)] ?? 0);
+        }
+        const stocks = Array.isArray(product.storeStocks) ? product.storeStocks : [];
+        const stock = stocks.find(function (entry) {
+          return String(entry.storeId || entry.store_id) === String(storeId || "");
+        });
+        if (stock) return Number(stock.inStock ?? stock.in_stock ?? 0);
+        return 0;
+      }
+
+      function addAdditionalCostRow(cost) {
+        additionalCosts.classList.add("open");
+        const row = document.createElement("div");
+        row.className = "additional-cost-row";
+        row.innerHTML = `
+          <input class="table-input cost-name-input" type="text" placeholder="Cost name, e.g. Delivery fee" value="${escapeHtml(cost?.label || "")}">
+          <input class="table-input cost-amount-input" type="number" min="0" step="0.01" value="${Number(cost?.amount || 0).toFixed(2)}" aria-label="Additional cost amount">
+          <button class="secondary-button remove-cost-button" type="button">Remove</button>
+        `;
+        additionalCosts.appendChild(row);
+        if (!cost) row.querySelector(".cost-name-input").focus();
+        updateAmount();
+      }
+
+      function populateEditForm(order) {
+        orderQuantitiesLocked = areOrderQuantitiesLocked(order);
+        addItemButton.disabled = orderQuantitiesLocked;
+        supplierInput.value = order.supplierName || "";
+        orderDateInput.value = toInputDate(order.orderDate || order.createdAt);
+        deliveryDateInput.value = toInputDate(order.expectedDeliveryDate);
+        if (storeSelect && order.storeId) {
+          storeSelect.value = String(order.storeId);
+        }
+        updateStorePicker();
+        itemRows.innerHTML = "";
+        (order.items || []).forEach(function (item) {
+          addItemRow(item);
+        });
+        if (!itemRows.querySelector("tr")) addItemRow();
+        additionalCosts.innerHTML = "";
+        (order.additionalCosts || []).forEach(function (cost) {
+          addAdditionalCostRow(cost);
+        });
+        additionalCosts.classList.toggle("open", Boolean((order.additionalCosts || []).length));
+        updateAmount();
+        if (orderQuantitiesLocked) {
+          showMessage("Ordered quantities for all items are locked because this purchase order was sent to the supplier or receiving has started.", false);
+        }
+      }
+
+      function readPurchaseOrder(status) {
+        const selectedBranchId = Number(storeSelect?.value || 0);
+        const selectedBranch = stores.find(function (store) {
+          return Number(store.id) === selectedBranchId;
+        });
+        return {
+          supplierName: supplierInput.value.trim(),
+          storeId: selectedBranchId || null,
+          storeName: selectedBranch ? selectedBranch.name : (storeSelect?.options[storeSelect.selectedIndex || 0]?.textContent || ""),
+          orderDate: orderDateInput.value,
+          expectedDeliveryDate: deliveryDateInput.value,
+          notes: editingOrder ? editingOrder.notes || "" : "",
+          status: status,
+          items: Array.from(itemRows.querySelectorAll("tr")).map(function (row) {
+            const quantity = Number(row.querySelector(".quantity-input").value || 0);
+            const purchaseCost = Number(row.querySelector(".cost-input").value || 0);
+            return {
+              productId: row.dataset.productId || null,
+              variantId: row.dataset.variantId || null,
+              id: row.dataset.itemId || null,
+              itemName: row.querySelector(".item-search").value.trim(),
+              inStock: Number(row.dataset.inStock || 0),
+              incoming: 0,
+              quantity,
+              purchaseCost,
+              amount: quantity * purchaseCost
+            };
+          }).filter(function (item) {
+            return item.itemName && item.quantity > 0;
+          }),
+          additionalCosts: Array.from(additionalCosts.querySelectorAll(".additional-cost-row")).map(function (row) {
+            return {
+              label: row.querySelector(".cost-name-input").value.trim(),
+              amount: Number(row.querySelector(".cost-amount-input").value || 0)
+            };
+          }).filter(function (cost) {
+            return cost.label && cost.amount > 0;
+          })
+        };
+      }
+
+      async function savePurchaseOrder(status) {
+        const purchaseOrder = readPurchaseOrder(status);
+        if (!purchaseOrder.supplierName) {
+          showMessage("Supplier is required.", true);
+          return;
+        }
+        if (storeSelect && !storeSelect.disabled && !purchaseOrder.storeId) {
+          showMessage("Destination branch is required.", true);
+          return;
+        }
+        if (!purchaseOrder.items.length) {
+          showMessage("Add at least one item with quantity greater than 0.", true);
+          return;
+        }
+
+        saveDraftButton.disabled = true;
+        createButton.disabled = true;
+        const activeButton = status === "draft" ? saveDraftButton : createButton;
+        const originalText = activeButton.textContent;
+        activeButton.textContent = "Saving...";
+
+        try {
+          const result = isEditMode
+            ? await window.SakamotoApi.updatePurchaseOrder(editOrderId, purchaseOrder)
+            : await window.SakamotoApi.savePurchaseOrder(purchaseOrder);
+          showMessage(result.message || (isEditMode ? "Purchase order updated." : "Purchase order saved."));
+          window.setTimeout(function () {
+            window.location.href = "purchase-order-details.html?id=" + encodeURIComponent(result.id);
+          }, 700);
+        } catch (error) {
+          showMessage(error.message, true);
+        } finally {
+          saveDraftButton.disabled = false;
+          createButton.disabled = false;
+          activeButton.textContent = originalText;
+        }
+      }
+
+      function showMessage(message, isError) {
+        messageBox.textContent = message;
+        messageBox.classList.toggle("error", Boolean(isError));
+        messageBox.classList.add("open");
+      }
+
+      window.addEventListener("sakamoto:inventory-updated", refreshStockCells);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") refreshStockCells();
+      });
+
+      supplierInput.addEventListener("focus", showSupplierSuggestions);
+      supplierInput.addEventListener("input", showSupplierSuggestions);
+      supplierInput.addEventListener("click", showSupplierSuggestions);
+      supplierInput.addEventListener("blur", function () {
+        window.setTimeout(hideSupplierSuggestions, 120);
+      });
+      storeInput.addEventListener("focus", showBranchSuggestions);
+      storeInput.addEventListener("click", showBranchSuggestions);
+      if (supplierSuggestions) {
+        supplierSuggestions.addEventListener("mousedown", function (event) {
+          event.preventDefault();
+        });
+        supplierSuggestions.addEventListener("click", function (event) {
+          const option = event.target.closest(".supplier-suggestion");
+          if (!option) return;
+          supplierInput.value = option.dataset.supplierName || option.textContent.trim();
+          hideSupplierSuggestions();
+          supplierInput.focus();
+        });
+      }
+      if (storeSuggestions) {
+        storeSuggestions.addEventListener("mousedown", function (event) {
+          event.preventDefault();
+        });
+        storeSuggestions.addEventListener("click", function (event) {
+          const option = event.target.closest(".store-suggestion");
+          if (!option || !storeSelect) return;
+          storeSelect.value = option.dataset.storeId;
+          storeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          updateStorePicker();
+          hideBranchSuggestions();
+          storeInput.focus();
+        });
+      }
+      storeSelect.addEventListener("change", updateStorePicker);
+      document.addEventListener("click", function (event) {
+        if (event.target === supplierInput || (supplierSuggestions && supplierSuggestions.contains(event.target))) return;
+        hideSupplierSuggestions();
+        if (event.target === storeInput || (storeSuggestions && storeSuggestions.contains(event.target))) return;
+        hideBranchSuggestions();
+        if (!event.target.closest(".item-search-field")) hideItemSuggestions();
+      });
+      window.addEventListener("resize", function () {
+        updateSuggestionsHeight(supplierInput, supplierSuggestions);
+        updateSuggestionsHeight(storeInput, storeSuggestions);
+      });
+      window.addEventListener("scroll", function () {
+        updateSuggestionsHeight(supplierInput, supplierSuggestions);
+        updateSuggestionsHeight(storeInput, storeSuggestions);
+      }, true);
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+
+      itemRows.addEventListener("input", function (event) {
+        const row = event.target.closest("tr");
+        if (!row) return;
+        if (event.target.classList.contains("item-search")) {
+          updateSelectedItem(row);
+          showItemSuggestions(event.target);
+        }
+        if (event.target.classList.contains("quantity-input")) {
+          const receivedQuantity = Number(row.dataset.receivedQuantity || 0);
+          if (Number(event.target.value || 0) < receivedQuantity) {
+            event.target.value = String(receivedQuantity);
+          }
+        }
+        if (event.target.classList.contains("quantity-input") || event.target.classList.contains("cost-input")) updateAmount();
+      });
+      itemRows.addEventListener("focusin", function (event) {
+        if (event.target.classList.contains("item-search")) showItemSuggestions(event.target);
+      });
+      itemRows.addEventListener("mousedown", function (event) {
+        if (event.target.closest(".item-suggestion")) event.preventDefault();
+      });
+      itemRows.addEventListener("click", function (event) {
+        const option = event.target.closest(".item-suggestion");
+        if (option) {
+          const row = option.closest("tr");
+          const input = row && row.querySelector(".item-search");
+          if (!input) return;
+          input.value = option.dataset.productName || option.textContent.trim();
+          updateSelectedItem(row);
+          hideItemSuggestions();
+          input.focus();
+          return;
+        }
+        if (event.target.classList.contains("item-search")) {
+          showItemSuggestions(event.target);
+          return;
+        }
+        if (!event.target.classList.contains("remove-row-button")) return;
+        const row = event.target.closest("tr");
+        if (orderQuantitiesLocked) {
+          showMessage("Ordered quantities and item lines are locked because this purchase order was sent to the supplier or receiving has started.", true);
+          return;
+        }
+        if (Number(row.dataset.receivedQuantity || 0) > 0) {
+          showMessage("Received items cannot be removed.", true);
+          return;
+        }
+        if (itemRows.querySelectorAll("tr").length === 1) {
+          row.querySelectorAll("input").forEach(function (input) {
+            input.value = input.classList.contains("cost-input") ? "0.00" : input.classList.contains("quantity-input") ? "0" : "";
+          });
+          row.dataset.itemId = "";
+          row.dataset.productId = "";
+          row.dataset.receivedQuantity = "0";
+          row.querySelector(".stock-cell").textContent = "-";
+        } else {
+          row.remove();
+        }
+        updateAmount();
+      });
+      additionalCosts.addEventListener("input", function (event) {
+        if (event.target.classList.contains("cost-amount-input")) updateAmount();
+      });
+      additionalCosts.addEventListener("click", function (event) {
+        if (!event.target.classList.contains("remove-cost-button")) return;
+        event.target.closest(".additional-cost-row").remove();
+        if (!additionalCosts.querySelector(".additional-cost-row")) {
+          additionalCosts.classList.remove("open");
+        }
+        updateAmount();
+      });
+      page.querySelector(".add-item-row-button").addEventListener("click", addItemRow);
+      const itemsTableWrap = page.querySelector(".table-wrap");
+      if (itemsTableWrap) {
+        itemsTableWrap.addEventListener("scroll", function () {
+          hideItemSuggestions();
+        }, { passive: true });
+      }
+      window.addEventListener("scroll", function () {
+        hideItemSuggestions();
+      }, { passive: true });
+      window.addEventListener("resize", function () {
+        hideItemSuggestions();
+      });
+      page.querySelector(".add-cost-button").addEventListener("click", addAdditionalCostRow);
+      saveDraftButton.addEventListener("click", function () {
+        savePurchaseOrder("draft");
+      });
+      createButton.addEventListener("click", function () {
+        savePurchaseOrder("created");
+      });
+      page.querySelector(".cancel-button").addEventListener("click", function () {
+        window.location.href = isEditMode ? "purchase-order-details.html?id=" + encodeURIComponent(editOrderId) : "purchase-orders.html";
+      });
+      if (!isEditMode) {
+        orderDateInput.value = new Date().toISOString().slice(0, 10);
+        addItemRow();
+      }
+      loadReferenceData();
+
+      function toInputDate(value) {
+        if (!value) return "";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "";
+        return [
+          date.getFullYear(),
+          String(date.getMonth() + 1).padStart(2, "0"),
+          String(date.getDate()).padStart(2, "0")
+        ].join("-");
+      }
+    });
+  </script>
+</body>
+</html>

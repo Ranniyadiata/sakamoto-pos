@@ -1,0 +1,3 @@
+ALTER TABLE transfer_request_items
+  ADD COLUMN IF NOT EXISTS variant_id BIGINT UNSIGNED DEFAULT NULL AFTER product_id,
+  ADD COLUMN IF NOT EXISTS variant_name VARCHAR(180) DEFAULT NULL AFTER product_name;

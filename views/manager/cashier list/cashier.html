@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=employee-modal-controls-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .employees-page {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .page-toolbar,
+    .employee-top-filters,
+    .table-header,
+    .table-actions,
+    .table-footer,
+    .pager,
+    .rows-control,
+    .form-actions,
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-toolbar,
+    .table-header,
+    .table-footer,
+    .form-actions {
+      justify-content: space-between;
+    }
+
+    .form-actions {
+      justify-content: flex-end;
+    }
+
+    .employee-top-filters {
+      justify-content: flex-start;
+      overflow: visible;
+      position: relative;
+      z-index: 13000;
+    }
+
+    .employee-top-filters .filter-control {
+      flex: 0 0 auto;
+      min-width: 124px;
+      width: auto;
+    }
+
+    .page-title h1,
+    .table-header h2,
+    .modal-header h2 {
+      margin: 0;
+      color: #111827;
+      letter-spacing: 0;
+    }
+
+    .page-title h1 {
+      font-size: 1.22rem;
+      font-weight: 750;
+    }
+
+    .table-header h2,
+    .modal-header h2 {
+      font-size: 0.98rem;
+      font-weight: 750;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .text-button,
+    .filter-control,
+    .search-field,
+    .rows-select,
+    .pager button {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0 12px;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .text-button,
+    .rows-select,
+    .pager button {
+      cursor: pointer;
+    }
+
+.primary-button {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .manager-page .primary-button[data-add-cashier] {
+      font-weight: 400 !important;
+    }
+
+    .danger-button {
+      background: #b42318;
+      border-color: #b42318;
+      color: #ffffff;
+    }
+
+    .danger-button.hidden,
+    .employee-modal-backdrop.hidden {
+      display: none;
+    }
+
+    [data-resend-activation][hidden],
+    [data-single-branch-assignment][hidden],
+    [data-branch-search][hidden],
+    [data-branch-access-list][hidden] {
+      display: none !important;
+    }
+
+    .text-button {
+      min-height: 32px;
+      border: 0;
+      background: transparent;
+      color: #20242a;
+      padding: 0 4px;
+    }
+
+    .text-button.delete {
+      color: #b42318;
+    }
+
+    .table-actions .search-field {
+      flex: 0 1 280px;
+      width: 280px;
+    }
+
+    .manager-page .employees-page .table-panel > .table-header:first-child {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 16px !important;
+      background: #ffffff !important;
+    }
+
+    .manager-page .employees-page .table-panel > .table-header:first-child .table-actions {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      margin-left: auto !important;
+      width: auto !important;
+      background: #ffffff !important;
+    }
+
+    .manager-page .employees-page .selection-count {
+      display: none !important;
+    }
+
+    .manager-page .employees-page .table-panel > .table-header:first-child .primary-button,
+    .manager-page .employees-page .table-panel > .table-header:first-child .danger-button,
+    .manager-page .employees-page .table-panel > .table-header:first-child .search-field {
+      flex: 0 0 auto !important;
+      width: auto !important;
+    }
+
+    .manager-page .employees-page .table-panel > .table-header:first-child .search-field {
+      width: 280px !important;
+    }
+
+    .search-field,
+    .filter-control {
+      width: 100%;
+      justify-content: flex-start;
+      min-width: 0;
+    }
+
+    .search-field input,
+    .filter-control select,
+    .field input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #111827;
+      font: inherit;
+      font-weight: 550;
+    }
+
+    .table-panel,
+    .employee-modal {
+      min-width: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #d9dee5;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+
+    .manager-page .employees-page .table-panel {
+      overflow: visible !important;
+    }
+
+    .manager-page .employees-page {
+      gap: 18px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .manager-page .employees-page > .page-toolbar {
+      display: none !important;
+    }
+
+    .manager-page .employees-page .employee-top-filters.po-filters-bar.manager-profile-toolbar-host {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex-wrap: nowrap !important;
+      gap: 12px !important;
+      width: 100% !important;
+      padding-top: 8px !important;
+      overflow: visible !important;
+    }
+
+    .manager-page .employees-page .employee-top-filters.po-filters-bar.manager-profile-toolbar-host > .filter-control {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-width: 124px !important;
+      max-width: min(260px, 100%) !important;
+    }
+
+    .manager-page .employees-page .employee-top-filters.po-filters-bar.manager-profile-toolbar-host > .manager-user-card {
+      flex: 0 0 auto !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      margin-bottom: 0 !important;
+      align-self: center !important;
+    }
+
+    .manager-page .employees-page .table-panel > .table-header:first-child {
+      min-height: 60px !important;
+      padding: 0 18px !important;
+      gap: 12px !important;
+    }
+
+    .manager-page .employees-page .table-panel > .table-header:first-child .table-actions {
+      flex-wrap: nowrap !important;
+      gap: 10px !important;
+    }
+
+    .employee-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(17, 24, 39, 0.42);
+      animation: modalFadeIn 0.16s ease-out;
+    }
+
+    .employee-modal {
+      width: min(640px, 100%);
+      max-height: calc(100vh - 48px);
+      display: grid;
+      overflow-y: auto;
+      animation: modalLiftIn 0.18s ease-out;
+    }
+
+    .employee-action-modal {
+      width: min(460px, 100%);
+    }
+
+    .employee-action-body {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .employee-action-body p {
+      margin: 0;
+      color: #475467;
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .employee-action-email {
+      display: block;
+      margin-top: 4px;
+      color: #111827;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .employee-action-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #20242a;
+      border-radius: 50%;
+      animation: employeeSpin 0.8s linear infinite;
+    }
+
+    .employee-action-spinner.hidden {
+      display: none;
+    }
+
+    .employee-modal-backdrop.processing .modal-close,
+    .employee-modal-backdrop.processing button {
+      pointer-events: none;
+      opacity: 0.68;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalLiftIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes employeeSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .modal-header {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #edf0f3;
+      padding: 12px 18px;
+    }
+
+    .modal-close {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .employee-form {
+      display: grid;
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .form-grid,
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field span {
+      color: #475467;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .field input {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      padding: 0 11px;
+      background: #ffffff;
+    }
+
+    .field input.field-invalid {
+      border-color: #b42318;
+    }
+
+    .field input.field-valid {
+      border-color: #067647;
+    }
+
+    .field-message {
+      min-height: 16px;
+      color: #667085;
+      font-size: 0.76rem;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .field-message.error {
+      color: #b42318;
+    }
+
+    .field-message.success {
+      color: #067647;
+    }
+
+    .stores-access {
+      display: grid;
+      gap: 12px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfd;
+    }
+
+    .access-header {
+      display: grid;
+      gap: 3px;
+    }
+
+    .access-header strong {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .access-header span,
+    .access-note {
+      color: #667085;
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .access-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .store-access-search {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      padding: 0 11px;
+      outline: none;
+    }
+
+    .check-row {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #e4e7ec;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 10px;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: #20242a;
+      flex: 0 0 auto;
+    }
+
+    .table-header,
+    .table-footer {
+      min-height: 58px;
+      border-bottom: 1px solid #edf0f3;
+      padding: 12px 18px;
+    }
+
+    .table-footer {
+      border-top: 1px solid #edf0f3;
+      border-bottom: 0;
+    }
+
+    .table-count,
+    .selection-count,
+    .rows-control {
+      color: #667085;
+      font-size: 0.86rem;
+      font-weight: 550;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .employees-table {
+      width: 100%;
+      min-width: 1040px;
+      border-collapse: collapse;
+    }
+
+    .employees-table th,
+    .employees-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 18px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .employees-table th {
+      background: #FFF1F3;
+      color: #475467;
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    .employees-table td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 550;
+    }
+
+    .employee-row {
+      cursor: pointer;
+    }
+
+    .employee-row td {
+      transition: background-color 140ms ease;
+    }
+
+    .employee-row:hover td,
+    .employee-row:focus td {
+      background: #fbfcfd;
+    }
+
+    .employee-row:focus {
+      outline: 3px solid rgba(32, 36, 42, 0.1);
+      outline-offset: -3px;
+    }
+
+    .select-column {
+      width: 48px;
+      text-align: center;
+    }
+
+    .select-column input {
+      width: 16px;
+      height: 16px;
+      accent-color: #20242a;
+      cursor: pointer;
+    }
+
+    .employee-name strong {
+      display: block;
+      color: #101828;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 9px;
+      background: #f2f4f7;
+      color: #344054;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .status-badge.active {
+      background: #ecfdf3;
+      color: #067647;
+    }
+
+    .status-badge.inactive {
+      background: #fef3f2;
+      color: #b42318;
+    }
+
+    .details-body {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .detail-card {
+      display: grid;
+      gap: 4px;
+      min-height: 70px;
+      border: 1px solid #edf0f3;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfd;
+    }
+
+    .detail-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-label {
+      color: #667085;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .detail-value {
+      color: #111827;
+      font-size: 0.94rem;
+      font-weight: 650;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid #edf0f3;
+      padding: 12px 18px;
+    }
+
+    .empty-row td {
+      color: #667085;
+      text-align: center;
+      padding: 34px 18px;
+    }
+
+    .pager button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid,
+      .details-grid,
+      .access-list {
+        grid-template-columns: 1fr;
+      }
+
+      .page-toolbar,
+      .employee-top-filters,
+      .table-actions,
+      .table-footer,
+      .form-actions {
+        align-items: stretch;
+      }
+
+      .table-actions,
+      .form-actions,
+      .pager,
+      .rows-control,
+      .table-settings {
+        width: 100%;
+      }
+
+      .employee-top-filters {
+        align-items: center;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .employee-top-filters .filter-control,
+      .employee-top-filters .filter-control.system-select-control {
+        flex: 0 1 50% !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+
+      .primary-button,
+      .secondary-button,
+      .danger-button,
+      .rows-select,
+      .pager button {
+        width: 100%;
+      }
+
+      .manager-page .employees-page .search-field {
+        flex: 0 0 auto !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .manager-page .employees-page .employee-top-filters.po-filters-bar.manager-profile-toolbar-host,
+      .manager-page .employees-page .table-panel > .table-header:first-child,
+      .manager-page .employees-page .table-panel > .table-header:first-child .table-actions {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+      }
+
+      .manager-page .employees-page .employee-top-filters.po-filters-bar.manager-profile-toolbar-host > .manager-user-card {
+        align-self: flex-end !important;
+        margin-left: 0 !important;
+      }
+
+      .manager-page .employees-page .table-panel {
+        max-width: 100% !important;
+        overflow: hidden !important;
+      }
+
+      .manager-page .employees-page .table-wrap {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        scrollbar-width: thin !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior-x: contain !important;
+      }
+
+      .manager-page .employees-page .employees-table {
+        display: table !important;
+        width: max-content !important;
+        min-width: 1040px !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+      }
+
+      .manager-page .employees-page .employees-table thead {
+        display: table-header-group !important;
+      }
+
+      .manager-page .employees-page .employees-table tbody {
+        display: table-row-group !important;
+      }
+
+      .manager-page .employees-page .employees-table tr {
+        display: table-row !important;
+        border: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .manager-page .employees-page .employees-table th,
+      .manager-page .employees-page .employees-table td {
+        display: table-cell !important;
+        min-height: 0 !important;
+        text-align: left !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        width: auto !important;
+      }
+
+      .manager-page .employees-page .employees-table td::before {
+        content: none !important;
+        display: none !important;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script src="../../../assets/js/api.js?v=manager-cashier-list-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4&manager-rag-chat-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".manager-page");
+      if (!page) return;
+
+      let systemStores = [];
+      let cashiers = [];
+      let selectedIds = [];
+      let selectedBranchDraft = [];
+      let editingId = null;
+      let currentPage = 1;
+      let activeDetailsId = null;
+      let pendingCashierData = null;
+      let lastCreatedCashier = null;
+      let emailValidationToken = 0;
+      let emailAvailable = null;
+      let lastValidatedEmail = "";
+
+      page.innerHTML = `
+        <section class="employees-page" aria-label="Cashier List">
+          <div class="page-toolbar">
+            <div class="page-title">
+              <h1>Cashier List</h1>
+            </div>
+          </div>
+
+          <div class="employee-top-filters po-filters-bar" aria-label="Cashier filters">
+            <label class="filter-control">
+              <select data-store-filter data-menu-skip-selected="true">
+                <option value="All">All branches</option>
+              </select>
+            </label>
+            <label class="filter-control">
+              <select data-status-filter data-menu-skip-selected="true">
+                <option value="All">All statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="employee-modal-backdrop hidden" data-cashier-form-panel aria-hidden="true">
+            <section class="employee-modal" role="dialog" aria-modal="true" aria-labelledby="cashier-form-title">
+              <div class="modal-header">
+                <h2 id="cashier-form-title" data-form-title>Add Cashier</h2>
+                <button class="secondary-button modal-close" type="button" data-close-cashier aria-label="Close cashier form">&times;</button>
+              </div>
+              <form class="employee-form" data-cashier-form>
+                <div class="form-grid">
+                  <label class="field">
+                    <span>First Name</span>
+                    <input type="text" name="firstName" autocomplete="given-name" required>
+                  </label>
+                  <label class="field">
+                    <span>Last Name</span>
+                    <input type="text" name="lastName" autocomplete="family-name" required>
+                  </label>
+                  <label class="field">
+                    <span>Email</span>
+                    <input type="email" name="email" autocomplete="email" required>
+                    <small class="field-message" data-email-message></small>
+                  </label>
+                  <label class="field">
+                    <span>Phone</span>
+                    <input type="tel" name="phone" autocomplete="tel" inputmode="tel" pattern="(09\d{9}|\+639\d{9})" required>
+                  </label>
+                </div>
+                <section class="stores-access" data-branch-assignment-section>
+                  <div class="access-header">
+                    <strong>Branch Assignment</strong>
+                    <span data-branch-assignment-help>Select one or more assigned branches for this cashier.</span>
+                  </div>
+                  <div class="access-list" data-single-branch-assignment hidden></div>
+                  <input class="store-access-search" type="search" data-branch-search placeholder="Search branch" aria-label="Search branch">
+                  <div class="access-list" data-branch-access-list></div>
+                  <span class="access-note" data-branch-note></span>
+                </section>
+                <div class="form-actions">
+                  <div class="toolbar-actions">
+                    <button class="secondary-button" type="button" data-cancel-cashier>Cancel</button>
+                    <button class="primary-button" type="submit" data-save-label>Create Cashier</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div class="employee-modal-backdrop hidden" data-cashier-details-modal aria-hidden="true">
+            <section class="employee-modal" role="dialog" aria-modal="true" aria-labelledby="cashier-details-title">
+              <div class="modal-header">
+                <h2 id="cashier-details-title" data-cashier-details-title>Cashier Details</h2>
+                <button class="secondary-button modal-close" type="button" data-close-cashier-details aria-label="Close cashier details">&times;</button>
+              </div>
+              <div class="details-body" data-cashier-details-body></div>
+              <div class="modal-footer">
+                <button class="secondary-button" type="button" data-close-cashier-details>Cancel</button>
+                <button class="secondary-button" type="button" data-resend-activation hidden>Resend Activation Email</button>
+                <button class="primary-button" type="button" data-edit-cashier-details>Edit</button>
+                <button class="danger-button" type="button" data-toggle-cashier-details>Deactivate</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="employee-modal-backdrop hidden" data-cashier-action-modal aria-hidden="true">
+            <section class="employee-modal employee-action-modal" role="dialog" aria-modal="true" aria-labelledby="cashier-action-title">
+              <div class="modal-header">
+                <h2 id="cashier-action-title" data-cashier-action-title>Create Cashier Account</h2>
+                <button class="secondary-button modal-close" type="button" data-cashier-action-close aria-label="Close">&times;</button>
+              </div>
+              <div class="employee-action-body">
+                <div class="employee-action-spinner hidden" data-cashier-action-spinner aria-hidden="true"></div>
+                <p data-cashier-action-message></p>
+              </div>
+              <div class="modal-footer" data-cashier-action-buttons></div>
+            </section>
+          </div>
+
+          <section class="table-panel" aria-label="Cashier accounts">
+            <div class="table-header">
+              <div class="cashier-title-group">
+                <h2>Cashier List</h2>
+                <span class="table-count" data-cashier-count></span>
+              </div>
+              <div class="table-actions">
+                <span class="selection-count" data-selection-count></span>
+                <button class="primary-button" type="button" data-add-cashier>Add Cashier</button>
+                <label class="search-field">
+                  <input type="search" placeholder="Search cashiers by name, email, branch, or status" data-search-cashier>
+                </label>
+                <button class="danger-button" type="button" data-bulk-status style="display: none !important;">Deactivate</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="employees-table">
+                <thead>
+                  <tr>
+                    <th class="select-column">
+                      <input type="checkbox" data-select-all aria-label="Select all cashiers on this page">
+                    </th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Assigned Branch(es)</th>
+                    <th>Status</th>
+                    <th>Date Created</th>
+                  </tr>
+                </thead>
+                <tbody data-cashier-rows></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" data-prev-page>Previous</button>
+                <button type="button" data-next-page>Next</button>
+                <span>Page:</span>
+                <input class="small-input page-input" type="text" inputmode="numeric" value="1" aria-label="Current page" data-page-number>
+                <span data-total-pages>of 1</span>
+              </div>
+              <label class="table-settings">
+                <span>Rows per page:</span>
+                <select class="rows-select" data-rows-per-page aria-label="Rows per page">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </label>
+            </div>
+          </section>
+        </section>
+      `;
+
+      const rowsTarget = page.querySelector("[data-cashier-rows]");
+      const countTarget = page.querySelector("[data-cashier-count]");
+      const selectionTarget = page.querySelector("[data-selection-count]");
+const bulkStatusButton = page.querySelector("[data-bulk-status]");
+      updateBulkActions();
+      const searchInput = page.querySelector("[data-search-cashier]");
+      const storeFilter = page.querySelector("[data-store-filter]");
+      const statusFilter = page.querySelector("[data-status-filter]");
+      const rowsPerPage = page.querySelector("[data-rows-per-page]");
+      const pageNumber = page.querySelector("[data-page-number]");
+      const totalPagesLabel = page.querySelector("[data-total-pages]");
+      const prevPageButton = page.querySelector("[data-prev-page]");
+      const nextPageButton = page.querySelector("[data-next-page]");
+      const selectAll = page.querySelector("[data-select-all]");
+      const formPanel = page.querySelector("[data-cashier-form-panel]");
+      const cashierForm = page.querySelector("[data-cashier-form]");
+      const emailInput = cashierForm.elements.email;
+      const emailMessage = page.querySelector("[data-email-message]");
+      const formTitle = page.querySelector("[data-form-title]");
+      const saveLabel = page.querySelector("[data-save-label]");
+      const branchAssignmentHelp = page.querySelector("[data-branch-assignment-help]");
+      const singleBranchAssignment = page.querySelector("[data-single-branch-assignment]");
+      const branchSearch = page.querySelector("[data-branch-search]");
+      const branchAccessList = page.querySelector("[data-branch-access-list]");
+      const branchNote = page.querySelector("[data-branch-note]");
+      const detailsModal = page.querySelector("[data-cashier-details-modal]");
+      const detailsTitle = page.querySelector("[data-cashier-details-title]");
+      const detailsBody = page.querySelector("[data-cashier-details-body]");
+      const resendActivationButton = page.querySelector("[data-resend-activation]");
+
+      function syncTabletCashierLayout() {
+        if (!window.matchMedia("(min-width: 761px) and (max-width: 960px)").matches) return;
+        const filters = page.querySelector(".employee-top-filters");
+        const header = page.querySelector(".table-panel > .table-header");
+        const titleGroup = page.querySelector(".cashier-title-group");
+        const title = titleGroup && titleGroup.querySelector("h2");
+        const actions = page.querySelector(".table-panel > .table-header .table-actions");
+        const addButton = page.querySelector("[data-add-cashier]");
+        const search = searchInput.closest(".search-field");
+        if (!filters || !header || !titleGroup || !title || !actions || !addButton || !search) return;
+
+        filters.style.setProperty("display", "flex", "important");
+        filters.style.setProperty("flex-flow", "row nowrap", "important");
+        filters.style.setProperty("align-items", "center", "important");
+        filters.style.setProperty("justify-content", "flex-start", "important");
+        filters.style.setProperty("gap", "8px", "important");
+        filters.style.setProperty("width", "100%", "important");
+        filters.style.setProperty("height", "auto", "important");
+        filters.style.setProperty("min-height", "0", "important");
+
+        [[storeFilter, 140], [statusFilter, 130]].forEach(function (setting) {
+          const control = setting[0].closest(".filter-control");
+          if (!control) return;
+          const width = setting[1] + "px";
+          control.style.setProperty("flex", "0 0 " + width, "important");
+          control.style.setProperty("width", width, "important");
+          control.style.setProperty("min-width", width, "important");
+          control.style.setProperty("max-width", width, "important");
+          const button = control.querySelector(".system-select-button");
+          if (button) {
+            button.style.setProperty("width", "100%", "important");
+            button.style.setProperty("min-width", "0", "important");
+            button.style.setProperty("max-width", "100%", "important");
+          }
+        });
+
+        header.style.setProperty("display", "flex", "important");
+        header.style.setProperty("flex-flow", "row nowrap", "important");
+        header.style.setProperty("align-items", "center", "important");
+        header.style.setProperty("justify-content", "flex-start", "important");
+        header.style.setProperty("gap", "10px", "important");
+        titleGroup.style.setProperty("display", "flex", "important");
+        titleGroup.style.setProperty("flex-direction", "column", "important");
+        titleGroup.style.setProperty("align-items", "flex-start", "important");
+        titleGroup.style.setProperty("gap", "2px", "important");
+        titleGroup.style.setProperty("flex", "0 0 auto", "important");
+        title.style.setProperty("font-family", 'Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif', "important");
+        title.style.setProperty("font-size", "0.95rem", "important");
+        title.style.setProperty("font-weight", "700", "important");
+        title.style.setProperty("letter-spacing", "0", "important");
+        title.style.setProperty("line-height", "1.2", "important");
+        actions.style.setProperty("display", "flex", "important");
+        actions.style.setProperty("flex-flow", "row nowrap", "important");
+        actions.style.setProperty("align-items", "center", "important");
+        actions.style.setProperty("justify-content", "flex-end", "important");
+        actions.style.setProperty("flex", "1 1 auto", "important");
+        actions.style.setProperty("width", "auto", "important");
+        actions.style.setProperty("margin-left", "auto", "important");
+        actions.style.setProperty("gap", "8px", "important");
+        addButton.style.setProperty("flex", "0 0 auto", "important");
+        addButton.style.setProperty("width", "auto", "important");
+        search.style.setProperty("flex", "0 0 320px", "important");
+        search.style.setProperty("width", "320px", "important");
+        search.style.setProperty("min-width", "320px", "important");
+        search.style.setProperty("max-width", "320px", "important");
+      }
+
+      syncTabletCashierLayout();
+      window.addEventListener("resize", syncTabletCashierLayout);
+      [0, 100, 400].forEach(function (delay) {
+        window.setTimeout(syncTabletCashierLayout, delay);
+      });
+      const detailsStatusButton = page.querySelector("[data-toggle-cashier-details]");
+      const actionModal = page.querySelector("[data-cashier-action-modal]");
+      const actionTitle = page.querySelector("[data-cashier-action-title]");
+      const actionMessage = page.querySelector("[data-cashier-action-message]");
+      const actionButtons = page.querySelector("[data-cashier-action-buttons]");
+      const actionSpinner = page.querySelector("[data-cashier-action-spinner]");
+      const actionClose = page.querySelector("[data-cashier-action-close]");
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+
+      function normalizeEmail(value) {
+        return String(value || "").trim().toLowerCase();
+      }
+
+      function sanitizePhone(value) {
+        var result = String(value).replace(/[^\d+]/g, "");
+        var hasLeadingPlus = result.charAt(0) === "+";
+        result = result.replace(/\+/g, "");
+        return hasLeadingPlus ? "+" + result : result;
+      }
+
+      function statusClass(value) {
+        return String(value || "").toLowerCase() === "active" ? "active" : "inactive";
+      }
+
+      function titleRole(value) {
+        return String(value || "").trim().toLowerCase() === "cashier" ? "Cashier" : "";
+      }
+
+      function uniqueBranchIds(ids) {
+        const seen = new Set();
+        return (ids || []).map(Number).filter(function (id) {
+          if (!Number.isInteger(id) || id <= 0 || seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        });
+      }
+
+      function uniqueStoresById(items) {
+        const seen = new Set();
+        return (items || []).reduce(function (acc, branch) {
+          const id = Number(branch && branch.id);
+          const name = String(branch && branch.name || "").trim();
+          if (!Number.isInteger(id) || id <= 0 || !name || seen.has(id)) return acc;
+          seen.add(id);
+          acc.push(Object.assign({}, branch, { id: id, name: name }));
+          return acc;
+        }, []);
+      }
+
+      function normalizeCashier(employee) {
+        const storeIds = uniqueBranchIds(employee.storeIds || employee.store_ids || []);
+        const storeNames = Array.isArray(employee.storeNames) ? employee.storeNames
+          : Array.isArray(employee.store_names) ? employee.store_names
+            : Array.isArray(employee.stores) ? employee.stores
+              : [];
+        const isActive = employee.isActive !== undefined ? Boolean(employee.isActive)
+          : employee.is_active !== undefined ? Boolean(employee.is_active)
+            : String(employee.status || "").toLowerCase() !== "inactive";
+
+        return {
+          id: Number(employee.id),
+          name: employee.name || employee.fullName || employee.full_name || "",
+          email: employee.email || "",
+          phone: employee.phone || "",
+          username: employee.username || employee.userName || employee.user_name || "",
+          role: titleRole(employee.role),
+          status: isActive ? "Active" : "Inactive",
+          isActive: isActive,
+          isActivated: Boolean(employee.isActivated || employee.is_activated),
+          activationStatus: employee.activationStatus || employee.activation_status || (employee.isActivated || employee.is_activated ? "Activated" : "Pending Activation"),
+          availableAllStores: Boolean(employee.availableAllStores || employee.available_all_stores || employee.storeAccess === "all"),
+          storeIds: storeIds,
+          branches: storeNames,
+          createdAt: employee.createdAt || employee.created_at || ""
+        };
+      }
+
+      function findCashier(id) {
+        return cashiers.find(function (cashier) {
+          return cashier.id === Number(id);
+        });
+      }
+
+      function splitCashierName(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return { firstName: "", lastName: "" };
+        if (parts.length === 1) return { firstName: parts[0], lastName: "" };
+        return {
+          firstName: parts.slice(0, -1).join(" "),
+          lastName: parts[parts.length - 1]
+        };
+      }
+
+      function fullCashierName() {
+        return [
+          cashierForm.elements.firstName.value.trim(),
+          cashierForm.elements.lastName.value.trim()
+        ].filter(Boolean).join(" ");
+      }
+
+      function setEmailMessage(text, type) {
+        emailMessage.textContent = text || "";
+        emailMessage.classList.toggle("error", type === "error");
+        emailMessage.classList.toggle("success", type === "success");
+        emailInput.classList.toggle("field-invalid", type === "error");
+        emailInput.classList.toggle("field-valid", type === "success");
+        emailInput.setAttribute("aria-invalid", type === "error" ? "true" : "false");
+      }
+
+      async function validateCashierEmail() {
+        const email = normalizeEmail(emailInput.value);
+        emailAvailable = null;
+        lastValidatedEmail = "";
+
+        if (!email) {
+          setEmailMessage("", "");
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setEmailMessage("Enter a valid email address.", "error");
+          return false;
+        }
+
+        const currentCashier = editingId ? findCashier(editingId) : null;
+        if (currentCashier && normalizeEmail(currentCashier.email) === email) {
+          emailAvailable = true;
+          lastValidatedEmail = email;
+          setEmailMessage("Email available.", "success");
+          return true;
+        }
+
+        const token = ++emailValidationToken;
+        setEmailMessage("Checking email...", "");
+        try {
+          const result = await window.SakamotoApi.checkEmployeeEmail(email, editingId);
+          if (token !== emailValidationToken) return false;
+          emailAvailable = Boolean(result.available);
+          lastValidatedEmail = email;
+          if (emailAvailable) {
+            setEmailMessage("Email available.", "success");
+            return true;
+          }
+          setEmailMessage("Email already registered.", "error");
+          return false;
+        } catch (error) {
+          if (token !== emailValidationToken) return false;
+          setEmailMessage(error.message || "Unable to validate email.", "error");
+          return false;
+        }
+      }
+
+      function storeById(id) {
+        return systemStores.find(function (branch) {
+          return Number(branch.id) === Number(id);
+        });
+      }
+
+      function cashierStores(cashier) {
+        if (cashier && cashier.availableAllStores) {
+          return systemStores.map(function (branch) { return branch.name; });
+        }
+        if (Array.isArray(cashier.storeIds) && cashier.storeIds.length) {
+          return cashier.storeIds.map(function (id) {
+            const branch = storeById(id);
+            return branch ? branch.name : "";
+          }).filter(Boolean);
+        }
+        if (Array.isArray(cashier.stores) && cashier.stores.length) {
+          return cashier.stores;
+        }
+        return [];
+      }
+
+      function cashierBranchIds(cashier) {
+        if (cashier && cashier.availableAllStores) {
+          return systemStores.map(function (branch) { return branch.id; });
+        }
+        return uniqueBranchIds(cashier && cashier.storeIds || []);
+      }
+
+      function storeSummary(branches) {
+        return branches.length ? branches.join(", ") : "No branch assigned";
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return String(value || "-");
+        return date.toLocaleDateString("en-US", {
+          month: "short",
+          day: "2-digit",
+          year: "numeric"
+        });
+      }
+
+      function visibleBranchesForAccess() {
+        const query = branchSearch.value.trim().toLowerCase();
+        return systemStores.filter(function (branch) {
+          return !query || String(branch.name || "").toLowerCase().includes(query);
+        });
+      }
+
+      function renderBranchAssignmentControls() {
+        if (!systemStores.length) {
+          singleBranchAssignment.hidden = true;
+          branchSearch.hidden = true;
+          branchAccessList.hidden = false;
+          branchAccessList.innerHTML = '<span class="access-note">No branches are assigned to your manager account.</span>';
+          branchAssignmentHelp.textContent = "You need an assigned branch before creating cashiers.";
+          branchNote.textContent = "";
+          return;
+        }
+
+        if (systemStores.length === 1) {
+          const onlyBranch = systemStores[0];
+          singleBranchAssignment.hidden = false;
+          branchSearch.hidden = true;
+          branchAccessList.hidden = true;
+          singleBranchAssignment.innerHTML = `
+            <label class="check-row">
+              <input type="checkbox" value="${escapeHtml(onlyBranch.id)}" checked disabled>
+              <span>${escapeHtml(onlyBranch.name)}</span>
+            </label>
+          `;
+          branchAssignmentHelp.textContent = "This cashier will be assigned to your branch automatically.";
+          branchNote.textContent = "Branch selection is locked because your manager account has one assigned branch.";
+          return;
+        }
+
+        singleBranchAssignment.hidden = true;
+        branchSearch.hidden = false;
+        branchAccessList.hidden = false;
+        branchAssignmentHelp.textContent = "Select one or more assigned branches for this cashier.";
+        branchAccessList.innerHTML = visibleBranchesForAccess().map(function (branch) {
+          return `
+            <label class="check-row">
+              <input type="checkbox" value="${escapeHtml(branch.id)}" data-branch-access data-store-name="${escapeHtml(branch.name)}">
+              <span>${escapeHtml(branch.name)}</span>
+            </label>
+          `;
+        }).join("") || '<span class="access-note">No matching branches found.</span>';
+        branchNote.textContent = "Only branches assigned to your manager account are available.";
+        setSelectedBranches(selectedBranchDraft);
+      }
+
+      function selectedBranchIds() {
+        if (systemStores.length === 1) return [systemStores[0].id];
+        return uniqueBranchIds(selectedBranchDraft);
+      }
+
+      function setSelectedBranches(storeIds) {
+        selectedBranchDraft = uniqueBranchIds(storeIds || []);
+        if (systemStores.length === 1) {
+          selectedBranchDraft = systemStores[0] ? [systemStores[0].id] : [];
+          return;
+        }
+        branchAccessList.querySelectorAll("[data-branch-access]").forEach(function (checkbox) {
+          checkbox.checked = selectedBranchDraft.includes(Number(checkbox.value));
+        });
+      }
+
+      function syncBranchFilter() {
+        const selected = storeFilter.value;
+        storeFilter.innerHTML = '<option value="All">All branches</option>' + systemStores.map(function (branch) {
+          return '<option value="' + escapeHtml(branch.id) + '">' + escapeHtml(branch.name) + '</option>';
+        }).join("");
+        if (Array.from(storeFilter.options).some(function (option) { return option.value === selected; })) {
+          storeFilter.value = selected;
+        }
+      }
+
+      function buttonHtml(button) {
+        const variant = button.variant === "primary" ? "primary-button" : "secondary-button";
+        return '<button class="' + variant + '" type="button" data-action-button="' + escapeHtml(button.action) + '">' + escapeHtml(button.label) + '</button>';
+      }
+
+      function showActionModal(options) {
+        const buttons = options.buttons || [];
+        actionTitle.textContent = options.title || "";
+        actionMessage.innerHTML = options.message || "";
+        actionButtons.innerHTML = buttons.map(buttonHtml).join("");
+        actionSpinner.classList.toggle("hidden", !options.loading);
+        actionClose.classList.toggle("hidden", Boolean(options.loading || options.hideClose));
+        actionModal.classList.toggle("processing", Boolean(options.loading));
+        actionModal.classList.remove("hidden");
+        actionModal.setAttribute("aria-hidden", "false");
+        window.setTimeout(function () {
+          const firstButton = actionButtons.querySelector("button");
+          (firstButton || actionClose).focus();
+        }, 0);
+      }
+
+      function closeActionModal() {
+        if (actionModal.classList.contains("processing")) return;
+        actionModal.classList.add("hidden");
+        actionModal.setAttribute("aria-hidden", "true");
+      }
+
+      function showSaveConfirmation(cashierData) {
+        pendingCashierData = cashierData;
+        showActionModal({
+          title: editingId ? "Save Cashier Account" : "Create Cashier Account",
+          message: editingId
+            ? "Save changes to this cashier account?"
+            : "Are you sure you want to create this cashier account?\n\nAn activation email will be sent to the cashier's email address, allowing them to create their own password and activate their account.",
+          buttons: [
+            { label: "Cancel", action: "cancel" },
+            { label: editingId ? "Save Changes" : "Create Account", action: "save", variant: "primary" }
+          ]
+        });
+      }
+
+      function showSaveLoading() {
+        showActionModal({
+          title: editingId ? "Saving Cashier Account" : "Create Cashier Account",
+          message: editingId
+            ? "Saving cashier account..."
+            : "Creating cashier account...\n\nPlease wait while we create the account and send the activation email.",
+          loading: true,
+          hideClose: true
+        });
+      }
+
+      function showSaveSuccess(email, edited) {
+        showActionModal({
+          title: edited ? "Cashier Account Updated" : "Cashier Account Created Successfully",
+          message: edited
+            ? "The cashier account has been updated successfully."
+            : 'The cashier account has been created successfully.\n\nAn activation email has been sent to:\n<span class="employee-action-email">' + escapeHtml(email) + '</span>\nThe cashier must activate their account and create a password before logging in.',
+          buttons: [
+            { label: "View Cashier List", action: "view-list", variant: "primary" }
+          ],
+          hideClose: true
+        });
+      }
+
+      function showEmailWarning() {
+        showActionModal({
+          title: "Account Created, Email Not Sent",
+          message: "The cashier account was created successfully, but the activation email could not be sent.\n\nPlease verify the email address and try again.",
+          buttons: [
+            { label: "Resend Invitation", action: "resend", variant: "primary" },
+            { label: "Close", action: "close" }
+          ]
+        });
+      }
+
+      function showSaveError(error) {
+        const duplicate = /already exists/i.test(error && error.message || "");
+        const email = normalizeEmail(emailInput.value || pendingCashierData && pendingCashierData.email);
+        showActionModal({
+          title: editingId ? "Unable to Save Cashier" : "Unable to Create Cashier",
+          message: duplicate
+            ? 'An account with this email address already exists.\n<span class="employee-action-email">' + escapeHtml(email) + '</span>\nPlease use a different email address.'
+            : escapeHtml(error && error.message || "Unable to save cashier account."),
+          buttons: [
+            { label: "OK", action: "close", variant: "primary" }
+          ]
+        });
+      }
+
+      async function saveCashierFromPending() {
+        if (!pendingCashierData) return;
+        const wasEditing = Boolean(editingId);
+        showSaveLoading();
+        saveLabel.disabled = true;
+        saveLabel.textContent = wasEditing ? "Saving..." : "Creating...";
+
+        try {
+          const result = wasEditing
+            ? await window.SakamotoApi.updateEmployee(editingId, pendingCashierData)
+            : await window.SakamotoApi.saveEmployee(pendingCashierData);
+          const savedCashier = normalizeCashier(result.employee || {});
+          lastCreatedCashier = savedCashier;
+
+          if (wasEditing) {
+            cashiers = cashiers.map(function (cashier) {
+              return cashier.id === editingId ? savedCashier : cashier;
+            });
+          } else {
+            cashiers.unshift(savedCashier);
+            currentPage = 1;
+          }
+          renderRows();
+
+          if (!wasEditing && result.emailSent === false) {
+            showEmailWarning();
+          } else {
+            resetForm();
+            showSaveSuccess(savedCashier.email || pendingCashierData.email, wasEditing);
+          }
+        } catch (error) {
+          showSaveError(error);
+        } finally {
+          saveLabel.disabled = false;
+          saveLabel.textContent = editingId ? "Save Changes" : "Create Cashier";
+        }
+      }
+
+      async function resendLastInvitation() {
+        if (!lastCreatedCashier || !lastCreatedCashier.id) {
+          closeActionModal();
+          return;
+        }
+
+        showActionModal({
+          title: "Account Created, Email Not Sent",
+          message: "Sending activation email...",
+          loading: true,
+          hideClose: true
+        });
+
+        try {
+          const result = await window.SakamotoApi.resendEmployeeInvitation(lastCreatedCashier.id);
+          resetForm();
+          showSaveSuccess(result.email || lastCreatedCashier.email, false);
+        } catch (error) {
+          showSaveError(error);
+        }
+      }
+
+      async function loadData() {
+        rowsTarget.innerHTML = '<tr class="empty-row"><td colspan="6">Loading cashiers...</td></tr>';
+        try {
+          const results = await Promise.all([
+            window.SakamotoApi.getStores(),
+            window.SakamotoApi.getEmployees()
+          ]);
+          systemStores = uniqueStoresById(results[0].stores || []);
+          cashiers = (results[1].employees || []).map(normalizeCashier).filter(function (cashier) {
+            return cashier.id && cashier.role === "Cashier";
+          });
+          syncBranchFilter();
+          renderBranchAssignmentControls();
+          renderRows();
+          if (window.SakamotoResizeFilterSelects) {
+            window.setTimeout(function () { window.SakamotoResizeFilterSelects(page); }, 0);
+          }
+        } catch (error) {
+          rowsTarget.innerHTML = '<tr class="empty-row"><td colspan="6">Unable to load cashiers from the database.</td></tr>';
+          countTarget.textContent = "0 cashiers";
+          window.alert(error.message || "Unable to load cashiers.");
+        }
+      }
+
+      function filteredCashiers() {
+        const query = searchInput.value.trim().toLowerCase();
+        const branch = storeFilter.value;
+        const status = statusFilter.value;
+
+        return cashiers.filter(function (cashier) {
+          const branches = cashierStores(cashier);
+          const searchable = [
+            cashier.name,
+            cashier.email,
+            cashier.status,
+            cashier.activationStatus,
+            formatDate(cashier.createdAt),
+            branches.join(" ")
+          ].join(" ").toLowerCase();
+
+          return (!query || searchable.includes(query)) &&
+            (branch === "All" || cashierBranchIds(cashier).includes(Number(branch))) &&
+            (status === "All" || cashier.status === status);
+        });
+      }
+
+      function pageCashiers() {
+        const visible = filteredCashiers();
+        const perPage = Number(rowsPerPage.value);
+        const totalPages = Math.max(1, Math.ceil(visible.length / perPage));
+
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * perPage;
+        return {
+          visible: visible,
+          totalPages: totalPages,
+          rows: visible.slice(start, start + perPage),
+          start: start
+        };
+      }
+
+      function resetForm() {
+        editingId = null;
+        cashierForm.reset();
+        formTitle.textContent = "Add Cashier";
+        saveLabel.textContent = "Create Cashier";
+        pendingCashierData = null;
+        emailAvailable = null;
+        lastValidatedEmail = "";
+        branchSearch.value = "";
+        selectedBranchDraft = [];
+        setEmailMessage("", "");
+        renderBranchAssignmentControls();
+        setSelectedBranches([]);
+        formPanel.classList.add("hidden");
+        formPanel.setAttribute("aria-hidden", "true");
+      }
+
+      function openForm(cashier) {
+        editingId = null;
+        cashierForm.reset();
+        formTitle.textContent = "Add Cashier";
+        saveLabel.textContent = "Create Cashier";
+        pendingCashierData = null;
+        emailAvailable = null;
+        lastValidatedEmail = "";
+        branchSearch.value = "";
+        selectedBranchDraft = [];
+        setEmailMessage("", "");
+        renderBranchAssignmentControls();
+
+        if (cashier) {
+          editingId = cashier.id;
+          formTitle.textContent = "Edit Cashier";
+          saveLabel.textContent = "Save Changes";
+          const cashierName = splitCashierName(cashier.name);
+          cashierForm.elements.firstName.value = cashierName.firstName;
+          cashierForm.elements.lastName.value = cashierName.lastName;
+          cashierForm.elements.email.value = cashier.email;
+          cashierForm.elements.phone.value = cashier.phone;
+          setSelectedBranches(cashier.storeIds);
+        } else {
+          setSelectedBranches([]);
+        }
+
+        formPanel.classList.remove("hidden");
+        formPanel.setAttribute("aria-hidden", "false");
+        window.setTimeout(function () {
+          cashierForm.elements.firstName.focus();
+        }, 0);
+      }
+
+function updateBulkActions() {
+        const selectedCashiers = selectedIds.map(findCashier).filter(Boolean);
+        const selectedCount = selectedCashiers.length;
+        const allInactive = selectedCount > 0 && selectedCashiers.every(function (cashier) {
+          return !cashier.isActive;
+        });
+        selectionTarget.textContent = "";
+        bulkStatusButton.style.setProperty("display", selectedCount > 0 ? "inline-flex" : "none", "important");
+        bulkStatusButton.textContent = (allInactive ? "Activate" : "Deactivate") + (selectedCount > 1 ? " (" + selectedCount + ")" : "");
+      }
+
+      function renderRows() {
+        const pageData = pageCashiers();
+        const visibleIds = pageData.visible.map(function (cashier) {
+          return cashier.id;
+        });
+        selectedIds = selectedIds.filter(function (id) {
+          return visibleIds.includes(id);
+        });
+
+        countTarget.textContent = pageData.visible.length + " cashier" + (pageData.visible.length === 1 ? "" : "s");
+        pageNumber.value = currentPage;
+        totalPagesLabel.textContent = "of " + pageData.totalPages;
+        prevPageButton.disabled = currentPage <= 1;
+        nextPageButton.disabled = currentPage >= pageData.totalPages;
+
+        if (!pageData.visible.length) {
+          rowsTarget.innerHTML = '<tr class="empty-row"><td colspan="6">No cashiers found.</td></tr>';
+          selectAll.checked = false;
+          selectAll.indeterminate = false;
+          updateBulkActions();
+          return;
+        }
+
+        rowsTarget.innerHTML = pageData.rows.map(function (cashier) {
+          const checked = selectedIds.includes(cashier.id) ? " checked" : "";
+          const stores = cashierStores(cashier);
+          return `
+            <tr class="employee-row" data-cashier-id="${cashier.id}" tabindex="0" aria-label="View ${escapeHtml(cashier.name)} details">
+              <td class="select-column">
+                <input type="checkbox" data-select-row value="${cashier.id}" aria-label="Select ${escapeHtml(cashier.name)}"${checked}>
+              </td>
+              <td class="employee-name">
+                <strong>${escapeHtml(cashier.name)}</strong>
+              </td>
+              <td>${escapeHtml(cashier.email)}</td>
+              <td>${escapeHtml(storeSummary(stores))}</td>
+              <td><span class="status-badge ${statusClass(cashier.status)}">${escapeHtml(cashier.status)}</span></td>
+              <td>${escapeHtml(formatDate(cashier.createdAt))}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const pageIds = pageData.rows.map(function (cashier) {
+          return cashier.id;
+        });
+        const selectedOnPage = pageIds.filter(function (id) {
+          return selectedIds.includes(id);
+        }).length;
+
+        selectAll.checked = pageIds.length > 0 && selectedOnPage === pageIds.length;
+        selectAll.indeterminate = selectedOnPage > 0 && selectedOnPage < pageIds.length;
+        updateBulkActions();
+      }
+
+      async function updateCashierStatus(ids, isActive) {
+        if (!ids.length) return;
+        const action = isActive ? "activate" : "deactivate";
+        const message = ids.length === 1
+          ? "Are you sure you want to " + action + " this cashier?"
+          : "Are you sure you want to " + action + " " + ids.length + " selected cashiers?";
+
+        if (!window.confirm(message)) return;
+
+        try {
+          const results = await Promise.all(ids.map(function (id) {
+            return window.SakamotoApi.updateEmployeeStatus(id, isActive);
+          }));
+          results.forEach(function (result) {
+            const updated = normalizeCashier(result.employee || {});
+            if (!updated.id) return;
+            cashiers = cashiers.map(function (cashier) {
+              return cashier.id === updated.id ? updated : cashier;
+            });
+          });
+          selectedIds = selectedIds.filter(function (id) {
+            return !ids.includes(id);
+          });
+          if (activeDetailsId && ids.includes(activeDetailsId)) {
+            closeCashierDetails();
+          }
+        } catch (error) {
+          window.alert(error.message || "Unable to update cashier status.");
+        }
+        renderRows();
+      }
+
+      function syncCashierDetailsActions(cashier) {
+        resendActivationButton.hidden = cashier.isActivated || !cashier.isActive;
+        detailsStatusButton.textContent = cashier.isActive ? "Deactivate" : "Activate";
+        detailsStatusButton.classList.toggle("danger-button", cashier.isActive);
+        detailsStatusButton.classList.toggle("primary-button", !cashier.isActive);
+      }
+
+      function openCashierDetails(cashier) {
+        const stores = cashierStores(cashier);
+        activeDetailsId = cashier.id;
+        detailsTitle.textContent = cashier.name;
+        syncCashierDetailsActions(cashier);
+        detailsBody.innerHTML = `
+          <div class="details-grid">
+            <div class="detail-card">
+              <span class="detail-label">Full Name</span>
+              <span class="detail-value">${escapeHtml(cashier.name)}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">${escapeHtml(cashier.email)}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Status</span>
+              <span class="detail-value">${escapeHtml(cashier.status)}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Date Created</span>
+              <span class="detail-value">${escapeHtml(formatDate(cashier.createdAt))}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Contact Number</span>
+              <span class="detail-value">${escapeHtml(cashier.phone || "-")}</span>
+            </div>
+            ${cashier.username ? `
+              <div class="detail-card">
+                <span class="detail-label">Username</span>
+                <span class="detail-value">${escapeHtml(cashier.username)}</span>
+              </div>
+            ` : ""}
+            <div class="detail-card">
+              <span class="detail-label">Activation</span>
+              <span class="detail-value">${escapeHtml(cashier.activationStatus || "-")}</span>
+            </div>
+            <div class="detail-card full">
+              <span class="detail-label">Assigned Branch(es)</span>
+              <span class="detail-value">${escapeHtml(storeSummary(stores))}</span>
+            </div>
+          </div>
+        `;
+        detailsModal.classList.remove("hidden");
+        detailsModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeCashierDetails() {
+        activeDetailsId = null;
+        detailsModal.classList.add("hidden");
+        detailsModal.setAttribute("aria-hidden", "true");
+      }
+
+      branchSearch.addEventListener("input", function () {
+        const selected = selectedBranchDraft.slice();
+        renderBranchAssignmentControls();
+        setSelectedBranches(selected);
+      });
+
+      branchAccessList.addEventListener("change", function (event) {
+        if (!event.target.matches("[data-branch-access]")) return;
+        const branchId = Number(event.target.value);
+        if (!Number.isInteger(branchId) || branchId <= 0) return;
+        if (event.target.checked) {
+          selectedBranchDraft = uniqueBranchIds(selectedBranchDraft.concat([branchId]));
+        } else {
+          selectedBranchDraft = selectedBranchDraft.filter(function (id) {
+            return id !== branchId;
+          });
+        }
+        setSelectedBranches(selectedBranchDraft);
+      });
+
+      cashierForm.elements.phone.addEventListener("input", function () {
+        cashierForm.elements.phone.value = sanitizePhone(cashierForm.elements.phone.value);
+      });
+
+      emailInput.addEventListener("input", function () {
+        emailInput.value = normalizeEmail(emailInput.value);
+        emailAvailable = null;
+        lastValidatedEmail = "";
+        setEmailMessage("", "");
+      });
+      emailInput.addEventListener("blur", validateCashierEmail);
+
+      page.querySelector("[data-add-cashier]").addEventListener("click", function () {
+        openForm();
+      });
+
+      page.querySelector("[data-cancel-cashier]").addEventListener("click", resetForm);
+      page.querySelector("[data-close-cashier]").addEventListener("click", resetForm);
+
+      formPanel.addEventListener("click", function (event) {
+        if (event.target === formPanel) resetForm();
+      });
+
+      detailsModal.addEventListener("click", function (event) {
+        if (event.target === detailsModal) closeCashierDetails();
+      });
+
+      actionModal.addEventListener("click", function (event) {
+        if (event.target === actionModal) closeActionModal();
+      });
+
+      actionClose.addEventListener("click", closeActionModal);
+
+      actionButtons.addEventListener("click", async function (event) {
+        const button = event.target.closest("[data-action-button]");
+        if (!button) return;
+
+        const action = button.dataset.actionButton;
+        if (action === "cancel" || action === "close") {
+          closeActionModal();
+          return;
+        }
+        if (action === "save") {
+          await saveCashierFromPending();
+          return;
+        }
+        if (action === "view-list") {
+          closeActionModal();
+          resetForm();
+          currentPage = 1;
+          await loadData();
+          renderRows();
+          return;
+        }
+        if (action === "resend") {
+          await resendLastInvitation();
+        }
+      });
+
+      page.querySelectorAll("[data-close-cashier-details]").forEach(function (button) {
+        button.addEventListener("click", closeCashierDetails);
+      });
+
+      page.querySelector("[data-edit-cashier-details]").addEventListener("click", function () {
+        const cashier = findCashier(activeDetailsId);
+        if (!cashier) return;
+        closeCashierDetails();
+        openForm(cashier);
+      });
+
+      detailsStatusButton.addEventListener("click", function () {
+        const cashier = findCashier(activeDetailsId);
+        if (!cashier) return;
+        updateCashierStatus([cashier.id], !cashier.isActive);
+      });
+
+      resendActivationButton.addEventListener("click", async function () {
+        const cashier = findCashier(activeDetailsId);
+        if (!cashier || cashier.isActivated || !cashier.isActive) {
+          resendActivationButton.hidden = true;
+          return;
+        }
+
+        resendActivationButton.disabled = true;
+        resendActivationButton.textContent = "Sending...";
+        try {
+          const result = await window.SakamotoApi.resendEmployeeInvitation(cashier.id);
+          window.alert(result.message || "Activation email sent.");
+        } catch (error) {
+          if (/already activated/i.test(error.message || "")) {
+            cashier.isActivated = true;
+            cashier.activationStatus = "Activated";
+            resendActivationButton.hidden = true;
+          }
+          window.alert(error.message || "Unable to resend activation email.");
+        } finally {
+          resendActivationButton.disabled = false;
+          resendActivationButton.textContent = "Resend Activation Email";
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+
+        if (!actionModal.classList.contains("hidden")) {
+          closeActionModal();
+        } else if (!formPanel.classList.contains("hidden")) {
+          resetForm();
+        } else if (!detailsModal.classList.contains("hidden")) {
+          closeCashierDetails();
+        }
+      });
+
+      cashierForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const selectedBranchIds = selectedBranchIds();
+        const emailOk = emailAvailable === true && lastValidatedEmail === normalizeEmail(emailInput.value)
+          ? true
+          : await validateCashierEmail();
+        if (!emailOk) {
+          if (emailAvailable === false) {
+            showSaveError({ message: "An employee with that email already exists." });
+          }
+          return;
+        }
+        if (!systemStores.length) {
+          showSaveError({ message: "No branches are assigned to your manager account." });
+          return;
+        }
+        if (!selectedBranchIds.length) {
+          showSaveError({ message: "Select at least one branch for this cashier." });
+          return;
+        }
+
+        const cashierData = {
+          name: fullCashierName(),
+          email: normalizeEmail(cashierForm.elements.email.value),
+          phone: sanitizePhone(cashierForm.elements.phone.value),
+          role: "Cashier",
+          availableAllStores: false,
+          available_all_stores: false,
+          storeIds: selectedBranchIds,
+          store_ids: selectedBranchIds
+        };
+
+        showSaveConfirmation(cashierData);
+      });
+
+      [searchInput, storeFilter, statusFilter, rowsPerPage].forEach(function (control) {
+        control.addEventListener("input", function () {
+          currentPage = 1;
+          selectedIds = [];
+          renderRows();
+        });
+        control.addEventListener("change", function () {
+          currentPage = 1;
+          selectedIds = [];
+          renderRows();
+        });
+      });
+
+      prevPageButton.addEventListener("click", function () {
+        if (currentPage > 1) {
+          currentPage -= 1;
+          renderRows();
+        }
+      });
+
+      nextPageButton.addEventListener("click", function () {
+        const totalPages = pageCashiers().totalPages;
+        if (currentPage < totalPages) {
+          currentPage += 1;
+          renderRows();
+        }
+      });
+
+      pageNumber.addEventListener("change", function () {
+        const totalPages = pageCashiers().totalPages;
+        currentPage = Math.min(totalPages, Math.max(1, Number(pageNumber.value) || 1));
+        renderRows();
+      });
+
+      pageNumber.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          pageNumber.blur();
+        }
+      });
+
+      selectAll.addEventListener("change", function () {
+        const pageIds = pageCashiers().rows.map(function (cashier) {
+          return cashier.id;
+        });
+
+        if (selectAll.checked) {
+          pageIds.forEach(function (id) {
+            if (!selectedIds.includes(id)) selectedIds.push(id);
+          });
+        } else {
+          selectedIds = selectedIds.filter(function (id) {
+            return !pageIds.includes(id);
+          });
+        }
+
+        renderRows();
+      });
+
+      rowsTarget.addEventListener("change", function (event) {
+        if (!event.target.matches("[data-select-row]")) return;
+
+        const id = Number(event.target.value);
+        if (event.target.checked) {
+          if (!selectedIds.includes(id)) selectedIds.push(id);
+        } else {
+          selectedIds = selectedIds.filter(function (selectedId) {
+            return selectedId !== id;
+          });
+        }
+
+        renderRows();
+      });
+
+      rowsTarget.addEventListener("click", function (event) {
+        const row = event.target.closest("[data-cashier-id]");
+        if (event.target.closest("input, button, a, select, textarea")) return;
+        if (row) {
+          const cashier = findCashier(row.dataset.cashierId);
+          if (cashier) openCashierDetails(cashier);
+        }
+      });
+
+      rowsTarget.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+
+        const row = event.target.closest("[data-cashier-id]");
+        if (!row || event.target.closest("input, button, a, select, textarea")) return;
+
+        event.preventDefault();
+        const cashier = findCashier(row.dataset.cashierId);
+        if (cashier) openCashierDetails(cashier);
+      });
+
+      bulkStatusButton.addEventListener("click", function () {
+        const selectedCashiers = selectedIds.map(findCashier).filter(Boolean);
+        const allInactive = selectedCashiers.length > 0 && selectedCashiers.every(function (cashier) {
+          return !cashier.isActive;
+        });
+        updateCashierStatus(selectedIds.slice(), allInactive);
+      });
+
+      renderBranchAssignmentControls();
+      loadData();
+    });
+  </script>
+</body>
+</html>

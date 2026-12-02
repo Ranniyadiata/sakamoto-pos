@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=reports-desktop-toolbar-3&theme=global-surface-color-fff1f3-2&report-heading-css-only=20261004-4&sidebar-label-color=20261007-3">
+  <style>
+    .report-page {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .report-page > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .report-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .date-picker {
+      position: relative;
+    }
+
+    .date-control,
+    .filter-control {
+      min-height: 42px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+    }
+
+    .date-control {
+      min-width: 290px;
+      cursor: pointer;
+    }
+
+    .date-control span {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .date-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: min(620px, calc(100vw - 56px));
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 10px;
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.16);
+      display: none;
+      grid-template-columns: 190px minmax(0, 1fr);
+      z-index: 14001;
+      max-height: min(360px, calc(100vh - 150px));
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .date-picker.open .date-popover {
+      display: grid;
+    }
+
+    .quick-ranges {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border-right: 1px solid #edf0f3;
+      background: #fafbfc;
+    }
+
+    .quick-range {
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #444b55;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .quick-range:hover,
+    .quick-range.active {
+      background: #20242a;
+      color: #ffffff;
+    }
+
+    .manual-range {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .input-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .input-field label {
+      color: #444b55;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .input-field input {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      font: inherit;
+      padding: 0 10px;
+    }
+
+    .date-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .date-actions button {
+      height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      padding: 0 14px;
+    }
+
+    .date-actions .apply-date {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .filter-control svg,
+    .date-control svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: #717680;
+      flex: 0 0 auto;
+    }
+
+    .filter-select { 
+      border: 0;
+      background: transparent;
+      color: #20242a;
+      font: inherit;
+      font-weight: 700;
+      outline: none;
+     }
+
+    .time-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .custom-time-controls {
+      display: none;
+      gap: 8px;
+    }
+
+    .custom-time-controls.visible {
+      display: flex;
+    }
+
+    .time-select {
+      height: 42px;
+      min-width: 92px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 0 9px;
+    }
+
+    .export-panel {
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.06);
+      position: relative;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .export-header {
+      min-height: 58px;
+      border-bottom: 1px solid #dde1e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+    }
+
+    .export-header h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+    }
+
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .export-select,
+    .fields-button {
+      height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 0 11px;
+      cursor: pointer;
+    }
+
+    .fields-wrapper {
+      position: relative;
+    }
+
+    .fields-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 250px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.16);
+      padding: 14px;
+      display: none;
+      z-index: 15;
+    }
+
+    .fields-wrapper.open .fields-panel {
+      display: grid;
+      gap: 12px;
+    }
+
+    .fields-panel-title {
+      color: #717680;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .field-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #20242a;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field-option input {
+      width: 17px;
+      height: 17px;
+      accent-color: #20242a;
+      flex: 0 0 auto;
+    }
+
+    .field-option.disabled {
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .field-option.disabled input {
+      accent-color: #c7cbd1;
+      cursor: not-allowed;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 520px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      padding-bottom: 6px;
+    }
+
+    .table-wrap::-webkit-scrollbar {
+      height: 12px;
+    }
+
+    .table-wrap::-webkit-scrollbar-track {
+      background: #edf0f3;
+      border-radius: 999px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #aeb6bf;
+      border-radius: 999px;
+      border: 3px solid #edf0f3;
+    }
+
+    .sales-table {
+      width: max-content;
+      min-width: 1180px;
+      border-collapse: collapse;
+    }
+
+    .sales-table th,
+    .sales-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 16px 18px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .sales-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #ffffff;
+      color: #4b5563;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .sales-table td {
+      color: #111827;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .sales-table th:first-child,
+    .sales-table td:first-child {
+      text-align: left;
+    }
+
+    .sales-table .is-hidden {
+      display: none;
+    }
+
+    .empty-row td {
+      padding: 42px 18px;
+      text-align: center;
+      color: #717680;
+      font-weight: 700;
+    }
+
+    .empty-row strong {
+      display: block;
+      margin-bottom: 7px;
+      color: #20242a;
+      font-size: 0.98rem;
+    }
+
+    .table-footer {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      flex-wrap: wrap;
+    }
+
+    .pager,
+    .table-settings {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #20242a;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .pager button {
+      width: 38px;
+      height: 36px;
+      border: 1px solid #d8dde3;
+      background: #ffffff;
+      border-radius: 8px;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.1rem;
+    }
+
+    .small-input,
+    .rows-select {
+      height: 34px;
+      border: 1px solid #d8dde3;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #20242a;
+      font: inherit;
+      padding: 0 9px;
+    }
+
+    .small-input {
+      width: 46px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .date-picker,
+      .date-control,
+      .filter-control,
+      .time-filter,
+      .custom-time-controls,
+      .time-select {
+        width: 100%;
+      }
+
+      .date-popover {
+        width: 100%;
+        grid-template-columns: 1fr;
+      }
+
+      .quick-ranges {
+        border-right: 0;
+        border-bottom: 1px solid #edf0f3;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .manual-grid,
+      .custom-time-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .custom-time-controls.visible {
+        display: grid;
+      }
+
+      .export-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px;
+      }
+
+      .export-actions,
+      .export-select,
+      .fields-wrapper,
+      .fields-button {
+        width: 100%;
+      }
+
+      .fields-panel {
+        left: 0;
+        right: auto;
+        width: 100%;
+      }
+
+      .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+    /* Report filter sizing and custom period layout */
+    .report-page .time-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .report-page .time-filter .filter-control {
+      width: auto !important;
+      min-width: 190px !important;
+      max-width: 100% !important;
+      background: #ffffff !important;
+      border: 1px solid #d8dde3 !important;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06) !important;
+    }
+
+    .report-page .filter-select {
+      width: auto !important;
+      min-width: 132px !important;
+      max-width: 180px !important;
+      color: #20242a !important;
+      background-color: transparent !important;
+      white-space: nowrap !important;
+      text-overflow: clip !important;
+    }
+
+    .owner-page .report-page .report-toolbar,
+    .owner-page .report-page .time-filter,
+    .owner-page .report-page .date-picker,
+    .owner-page .report-page .date-control,
+    .owner-page .report-page .filter-control {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .report-page .date-picker.open,
+    .owner-page .report-page .filter-control.system-select-open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .report-page .system-select-menu,
+    .owner-page .report-page .filter-control:has(#time-filter) .system-select-menu,
+    .owner-page .report-page .filter-control:has(#store-filter) .system-select-menu,
+    .owner-page .report-page .filter-control:has(#employee-filter) .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .owner-page .report-page .export-panel,
+    .owner-page .report-page .table-wrap {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .report-page .custom-time-controls {
+      gap: 10px !important;
+      min-width: 0;
+    }
+
+    .report-page .time-select {
+      height: 42px !important;
+      min-width: 104px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 8px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06) !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+    }
+
+    @media (max-width: 760px) {
+      .report-page .time-filter,
+      .report-page .time-filter .filter-control,
+      .report-page .filter-select,
+      .report-page .custom-time-controls,
+      .report-page .time-select {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js?v=sales-by-cashier-global-2&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../../assets/js/report-date-range-picker.js?v=shared-report-filters-1"></script>
+  <script src="../../../assets/js/report-export-modal.js?v=20261129-3"></script>
+  <script src="../../../assets/js/sales-by-employee-report.js?v=report-ranking-type-scale-2&report-main-heading=20261004-2&date-range-default-1&content-grid=20261005-2&cashier-ranking-split=20261006-4&owner-cashier-filter=20261006-1&summary-count=20261007-3&mobile-summary-dropdown=20261016-1&mobile-control-size=20261024-1&export-chevron=20261024-1&pdf-export=20261128-1&pdf-direct-download=20261129-1&pdf-empty-modal=20261129-1&csv-removed=20261203-1"></script>
+  <script src="../../../assets/js/report-tablet-filter-layout.js?v=adaptive-filter-wrap-6"></script>
+</body>
+</html>

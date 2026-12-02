@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .count-audit-page { display: grid; gap: 18px; max-width: 100%; min-width: 0; overflow: visible; }
+    .page-toolbar, .toolbar-actions, .section-header, .form-actions, .type-options, .summary-row, .table-footer, .pager, .rows-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-toolbar, .section-header, .form-actions { justify-content: space-between; }
+    .page-title h1 { margin: 0; color: #111827; font-size: 1.24rem; font-weight: 800; }
+    .page-title span, .message-line { color: #667085; font-size: .82rem; font-weight: 700; }
+    .form-card, .panel { min-width: 0; background: #fff; border: 1px solid #dde1e6; border-radius: 8px; box-shadow: 0 1px 3px rgba(17,24,39,.08); }
+    .form-card { display: grid; gap: 16px; padding: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field { display: grid; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label, .field-label { color: #5f6874; font-size: .78rem; font-weight: 800; }
+    .field input, .field select, .field textarea, .table-control, .search-field {
+      width: 100%; min-height: 38px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #111827;
+      font: inherit; font-size: .9rem; font-weight: 600; outline: 0; padding: 0 11px;
+    }
+    .field textarea { min-height: 78px; padding: 10px 11px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus, .table-control:focus, .search-field:focus-within {
+      border-color: #20242a; box-shadow: 0 0 0 3px rgba(32,36,42,.08);
+    }
+    .type-option { display: inline-flex; align-items: center; gap: 8px; color: #111827; cursor: pointer; font-size: .9rem; font-weight: 700; }
+    .type-option input { width: 18px; height: 18px; accent-color: #20242a; }
+    .primary-button, .secondary-button, .text-button {
+      min-height: 38px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #20242a;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 800; padding: 0 13px;
+    }
+    .primary-button { background: #20242a; border-color: #20242a; color: #fff; }
+    .secondary-button:hover, .text-button:hover { background: #f3f5f7; }
+    .text-button { border-color: transparent; color: #267348; background: transparent; padding-inline: 4px; }
+    .panel { overflow: visible; }
+    .panel-header { min-height: 58px; border-bottom: 1px solid #e6e9ee; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .panel-header h2, .section-header h2 { margin: 0; color: #111827; font-size: 1rem; font-weight: 800; }
+    .history-heading { display: grid; align-content: center; justify-items: start; gap: 2px; flex: 0 1 auto; min-width: 0; }
+    .history-actions {
+      flex: 1 1 auto;
+      justify-content: flex-end;
+      margin-left: auto;
+      min-width: 320px;
+    }
+    .history-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-start; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; padding-bottom: 6px; }
+    .count-table, .counts-table { width: 100%; min-width: 900px; border-collapse: collapse; }
+    .count-table th, .count-table td, .counts-table th, .counts-table td { border-bottom: 1px solid #edf0f3; padding: 13px 14px; text-align: left; vertical-align: middle; white-space: nowrap; }
+    .count-table th, .counts-table th { background: #FFF1F3; color: #4b5563; font-size: .8rem; font-weight: 800; }
+    .count-table td, .counts-table td { color: #111827; font-size: .9rem; font-weight: 600; }
+    .item-name { display: grid; gap: 2px; }
+    .item-name span { color: #667085; font-size: .78rem; font-weight: 600; }
+    .table-control { min-width: 110px; }
+    .panel-header .table-control { width: auto; min-width: 150px; }
+    .reason-select[hidden] { display: none; }
+    .diff-pill { display: inline-flex; min-height: 24px; align-items: center; border-radius: 999px; padding: 0 9px; font-size: .78rem; font-weight: 900; background: #eef2f6; color: #475569; }
+    .diff-negative { background: #fff0f0; color: #a4262c; border: 1px solid #f4b9b9; }
+    .diff-positive { background: #e8f5ee; color: #21643d; border: 1px solid #b9dfc8; }
+    .status-pill { display: inline-flex; min-height: 22px !important; align-items: center; border: 1px solid transparent !important; border-radius: 2px !important; padding: 0 7px !important; font-size: .76rem !important; font-weight: 600 !important; }
+    .status-progress { background: #fff3cd !important; border-color: #e5c564 !important; color: #7a4d00 !important; }
+    .status-completed { background: #e8f5ee !important; border-color: #b9dfc8 !important; color: #21643d !important; }
+    .count-row { cursor: pointer; }
+    .count-row:hover td { background: #fbfcfd; }
+    .empty-row td { padding: 34px 18px; color: #667085; text-align: center; }
+    .search-field { display: inline-flex; align-items: center; gap: 8px; max-width: 280px; padding: 0 11px; }
+    .search-field input { border: 0; outline: 0; background: transparent; min-width: 0; width: 100%; font: inherit; font-weight: 600; }
+    .filter-control {
+      min-height: 38px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #20242a;
+      display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: .88rem; font-weight: 800; padding: 0 11px;
+    }
+    .filter-control select { min-height: 36px; border: 0; outline: 0; background: transparent; color: #20242a; font: inherit; font-weight: 800; }
+    .owner-page .count-audit-page .history-filters,
+    .manager-page .count-audit-page .history-filters {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+    .owner-page .count-audit-page .panel,
+    .manager-page .count-audit-page .panel,
+    .owner-page .count-audit-page .table-wrap,
+    .manager-page .count-audit-page .table-wrap {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+    .owner-page .count-audit-page .filter-control.system-select-control,
+    .manager-page .count-audit-page .filter-control.system-select-control {
+      flex: 0 0 auto !important;
+      width: fit-content !important;
+      min-width: max-content !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+    .owner-page .count-audit-page .filter-control.system-select-control.system-select-open,
+    .manager-page .count-audit-page .filter-control.system-select-control.system-select-open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .count-audit-page .filter-control.system-select-control > .system-select-button,
+    .manager-page .count-audit-page .filter-control.system-select-control > .system-select-button {
+      box-sizing: border-box !important;
+      justify-content: flex-start !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+      padding-right: 24px !important;
+      white-space: nowrap !important;
+      width: max-content !important;
+    }
+
+    .owner-page .count-audit-page .filter-control.system-select-control > .system-select-button::after,
+    .manager-page .count-audit-page .filter-control.system-select-control > .system-select-button::after {
+      right: 8px !important;
+    }
+
+    .owner-page .count-audit-page .system-select-menu,
+    .manager-page .count-audit-page .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+    .owner-page .count-audit-page,
+    .manager-page .count-audit-page {
+      gap: 18px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .owner-page .count-audit-page .po-filters-bar.owner-profile-toolbar-host,
+    .manager-page .count-audit-page .po-filters-bar.manager-profile-toolbar-host {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex-wrap: nowrap !important;
+      gap: 12px !important;
+      width: 100% !important;
+      padding-top: 8px !important;
+      overflow: visible !important;
+    }
+    .owner-page .count-audit-page .po-filters-bar.owner-profile-toolbar-host > .filter-control,
+    .manager-page .count-audit-page .po-filters-bar.manager-profile-toolbar-host > .filter-control {
+      flex: 0 0 auto !important;
+    }
+    .owner-page .count-audit-page .po-filters-bar.owner-profile-toolbar-host > .owner-user-card,
+    .manager-page .count-audit-page .po-filters-bar.manager-profile-toolbar-host > .manager-user-card {
+      flex: 0 0 auto !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      margin-bottom: 0 !important;
+      align-self: center !important;
+    }
+    .owner-page .count-audit-page .panel-header,
+    .manager-page .count-audit-page .panel-header {
+      min-height: 60px !important;
+      padding: 0 18px !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+    .owner-page .count-audit-page .history-actions,
+    .manager-page .count-audit-page .history-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      flex-wrap: nowrap !important;
+      gap: 10px !important;
+      margin-left: auto !important;
+      min-width: 0 !important;
+    }
+    .table-footer { min-height: 58px; border-top: 1px solid #edf0f3; padding: 12px 18px; justify-content: space-between; color: #20242a; font-size: .88rem; font-weight: 700; }
+    .pager button, .rows-select, .small-input {
+      min-height: 38px; border: 1px solid #d8dde3; border-radius: 6px; background: #fff; color: #20242a; font: inherit; font-size: .88rem; font-weight: 800; padding: 0 12px;
+    }
+    .pager button, .rows-select { cursor: pointer; }
+    .pager button { width: 38px; padding: 0; }
+    .small-input { width: 46px; text-align: center; padding: 0 8px; }
+    .summary-row { justify-content: flex-end; color: #5f6874; font-size: .82rem; font-weight: 800; }
+    .summary-row strong { color: #111827; }
+    .message-line.error { color: #b42318; }
+    svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .manager-page .count-audit-page .counts-title-group h2 {
+      margin: 0 !important;
+      font-family: Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif !important;
+      font-size: .95rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0 !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
+    .manager-page .count-audit-page .counts-title-group .table-count {
+      margin-top: 2px;
+      font-size: .75rem;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 1025px) {
+      .manager-page .count-audit-page > .history-filters.po-filters-bar {
+        align-self: start !important;
+        display: flex !important;
+        flex-flow: row nowrap !important;
+        justify-self: start !important;
+        margin-left: 0 !important;
+        margin-right: auto !important;
+        width: 100% !important;
+      }
+
+      .manager-page .count-audit-page > .history-filters.po-filters-bar > .filter-control {
+        flex: 0 0 auto !important;
+        order: 0 !important;
+      }
+
+      .manager-page .count-audit-page > .history-filters.po-filters-bar > .manager-notification-shell {
+        flex: 0 0 auto !important;
+        margin-left: auto !important;
+        order: 1 !important;
+      }
+
+      .manager-page .count-audit-page > .history-filters.po-filters-bar > .manager-user-card {
+        flex: 0 0 auto !important;
+        margin-left: 0 !important;
+        order: 1 !important;
+      }
+    }
+
+    @media (min-width: 761px) and (max-width: 960px) {
+      .manager-page .count-audit-page .po-filters-bar.manager-profile-toolbar-host,
+      .manager-page .count-audit-page .panel-header,
+      .manager-page .count-audit-page .history-actions {
+        flex-wrap: wrap !important;
+      }
+
+      .manager-page .count-audit-page .history-actions {
+        min-width: 0 !important;
+      }
+
+      .manager-page .count-audit-page .history-actions .search-field {
+        flex: 1 1 220px !important;
+        min-width: min(220px, 100%) !important;
+        width: auto !important;
+      }
+
+      .manager-page .count-audit-page .history-actions .add-count-button {
+        flex: 0 0 auto !important;
+        width: auto !important;
+      }
+    }
+    @media (max-width: 860px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .page-toolbar, .panel-header, .form-actions, .toolbar-actions, .table-footer { align-items: stretch; flex-direction: column; }
+      .history-heading, .history-actions, .history-filters { width: 100%; margin-left: 0; }
+      .primary-button, .secondary-button, .text-button, .search-field, .filter-control, .filter-control select, .rows-control, .pager { width: 100%; max-width: none; }
+      .owner-page .count-audit-page .po-filters-bar.owner-profile-toolbar-host,
+      .manager-page .count-audit-page .po-filters-bar.manager-profile-toolbar-host,
+      .owner-page .count-audit-page .panel-header,
+      .manager-page .count-audit-page .panel-header,
+      .owner-page .count-audit-page .history-actions,
+      .manager-page .count-audit-page .history-actions {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+      }
+      .owner-page .count-audit-page .po-filters-bar.owner-profile-toolbar-host > .owner-user-card,
+      .manager-page .count-audit-page .po-filters-bar.manager-profile-toolbar-host > .manager-user-card {
+        align-self: flex-end !important;
+        margin-left: 0 !important;
+      }
+    }
+
+    @media (min-width: 721px) and (max-width: 1366px) {
+      .owner-page .count-audit-page .history-actions .add-count-button,
+      .manager-page .count-audit-page .history-actions .add-count-button {
+        flex: 0 0 auto !important;
+        font-size: 0.78rem !important;
+        font-weight: 400 !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        min-width: max-content !important;
+        padding: 0 10px !important;
+        width: auto !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .manager-page .count-audit-page .panel-header {
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 12px !important;
+      }
+
+      .manager-page .count-audit-page .history-actions {
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+
+      .manager-page .count-audit-page .history-actions .search-field {
+        order: 1 !important;
+        flex: 0 0 38px !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 38px !important;
+        min-height: 38px !important;
+      }
+
+      .manager-page .count-audit-page .history-actions .add-count-button {
+        order: 2 !important;
+        width: 100% !important;
+        margin-bottom: 10px !important;
+        font-weight: 400 !important;
+      }
+
+      .manager-page .count-audit-page .history-filters,
+      .manager-page .count-audit-page .po-filters-bar {
+        align-items: stretch !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+        width: 100% !important;
+      }
+
+      .manager-page .count-audit-page .filter-control,
+      .manager-page .count-audit-page .filter-control.system-select-control,
+      .manager-page .count-audit-page .filter-control select,
+      .manager-page .count-audit-page .system-select-native,
+      .manager-page .count-audit-page .system-select-button {
+        box-sizing: border-box !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+      }
+
+      .manager-page .count-audit-page .system-select-button {
+        justify-content: flex-start !important;
+      }
+
+      .manager-page .count-audit-page .system-select-menu {
+        box-sizing: border-box !important;
+        left: 0 !important;
+        right: auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .manager-page .count-audit-page .table-wrap {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        max-height: 560px !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        padding-bottom: 6px !important;
+        scrollbar-width: thin !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior-x: contain !important;
+      }
+
+      .manager-page .count-audit-page .counts-table {
+        display: table !important;
+        width: max-content !important;
+        min-width: 900px !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+      }
+
+      .manager-page .count-audit-page .counts-table thead {
+        display: table-header-group !important;
+      }
+
+      .manager-page .count-audit-page .counts-table tbody {
+        display: table-row-group !important;
+      }
+
+      .manager-page .count-audit-page .counts-table tr {
+        display: table-row !important;
+        border: 0 !important;
+        padding: 0 !important;
+      }
+
+      .manager-page .count-audit-page .counts-table th,
+      .manager-page .count-audit-page .counts-table td {
+        display: table-cell !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 13px 14px !important;
+        text-align: left !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+      }
+
+      .manager-page .count-audit-page .counts-table td::before {
+        content: none !important;
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script src="../../../assets/js/api.js?v=inventory-counts-2&owner-ai-stream-20261129-1&owner-chat-context-20261129-4&manager-rag-chat-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".manager-page");
+      if (!page) return;
+
+      let stores = [];
+      let counts = [];
+      let currentPage = 1;
+
+      page.innerHTML = `
+        <section class="count-audit-page" aria-label="Inventory counts">
+          <div class="history-filters po-filters-bar" aria-label="Inventory count filters">
+            <label class="filter-control" for="status-filter">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M7 12h10"></path><path d="M10 17h4"></path></svg>
+              <select id="status-filter" data-menu-skip-selected="true">
+                <option value="All">All statuses</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </label>
+            <label class="filter-control" for="history-store-filter">
+              <svg viewBox="0 0 24 24"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+              <select id="history-store-filter" data-menu-skip-selected="true">
+                <option value="All">All branches</option>
+              </select>
+            </label>
+          </div>
+
+          <section class="panel" aria-label="Recent inventory counts">
+            <div class="panel-header">
+              <div class="history-heading counts-title-group">
+                <h2>Inventory Count History</h2>
+                <div class="table-count" data-count-total>0 inventory counts</div>
+              </div>
+              <div class="toolbar-actions history-actions">
+                <button class="primary-button add-count-button" type="button">Add Inventory Count</button>
+                <label class="search-field" for="count-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="count-search" type="search" placeholder="Search counts">
+                </label>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="counts-table">
+                <thead>
+                  <tr>
+                    <th>Inventory Count Number</th>
+                    <th>Date Created</th>
+                    <th>Date Completed</th>
+                    <th>Branch</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody data-counts-body></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <div class="pager">
+                <button class="previous-page" type="button" aria-label="Previous page">Previous</button>
+                <button class="next-page" type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input page-input" type="text" value="1" aria-label="Current page">
+                <span data-page-total>of 1</span>
+              </div>
+              <div class="rows-control">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+
+      const countSearch = page.querySelector("#count-search");
+      const statusFilter = page.querySelector("#status-filter");
+      const historyBranchFilter = page.querySelector("#history-store-filter");
+      const rowsSelect = page.querySelector(".rows-select");
+      const pageInput = page.querySelector(".page-input");
+      const pageTotal = page.querySelector("[data-page-total]");
+      const countsBody = page.querySelector("[data-counts-body]");
+      const countTotal = page.querySelector("[data-count-total]");
+      const countsPage = page.querySelector(".count-audit-page");
+      const countsToolbar = page.querySelector(".count-audit-page > .history-filters");
+      const countsPanel = page.querySelector(".count-audit-page > .panel");
+
+      function syncTabletCountsLayout() {
+        const isTablet = window.matchMedia("(min-width: 761px) and (max-width: 960px)").matches;
+        [countsPage, countsToolbar, countsPanel].forEach(function (element) {
+          if (!element) return;
+          if (!isTablet) {
+            ["height", "min-height", "max-height", "margin-top", "margin-bottom", "align-self", "flex", "flex-basis"].forEach(function (property) {
+              element.style.removeProperty(property);
+            });
+            return;
+          }
+          element.style.setProperty("height", "auto", "important");
+          element.style.setProperty("min-height", "0", "important");
+          element.style.setProperty("max-height", "none", "important");
+          element.style.setProperty("margin-top", "0", "important");
+          element.style.setProperty("margin-bottom", "0", "important");
+          element.style.setProperty("align-self", "stretch", "important");
+          element.style.setProperty("flex", "0 0 auto", "important");
+        });
+        if (!isTablet) return;
+
+        countsPage.style.setProperty("display", "flex", "important");
+        countsPage.style.setProperty("flex-direction", "column", "important");
+        countsPage.style.setProperty("gap", "14px", "important");
+        countsToolbar.style.setProperty("display", "flex", "important");
+        countsToolbar.style.setProperty("flex-flow", "row wrap", "important");
+        countsToolbar.style.setProperty("align-items", "center", "important");
+        countsToolbar.style.setProperty("justify-content", "flex-start", "important");
+        countsToolbar.style.setProperty("gap", "8px", "important");
+
+        [statusFilter, historyBranchFilter].forEach(function (select) {
+          const control = select.closest(".filter-control");
+          if (!control) return;
+          control.style.setProperty("flex", "0 0 auto", "important");
+          control.style.setProperty("width", "fit-content", "important");
+          control.style.setProperty("min-width", "max-content", "important");
+          control.style.setProperty("max-width", "100%", "important");
+          const button = control.querySelector(".system-select-button");
+          if (button) {
+            button.style.setProperty("width", "max-content", "important");
+            button.style.setProperty("min-width", "0", "important");
+            button.style.setProperty("max-width", "100%", "important");
+            button.style.setProperty("padding-right", "24px", "important");
+            button.style.setProperty("justify-content", "flex-start", "important");
+            button.style.setProperty("white-space", "nowrap", "important");
+            button.style.setProperty("overflow", "visible", "important");
+          }
+        });
+
+        const header = page.querySelector(".count-audit-page .panel-header");
+        const actions = page.querySelector(".count-audit-page .history-actions");
+        const addButton = page.querySelector(".count-audit-page .add-count-button");
+        const search = page.querySelector(".count-audit-page .search-field");
+        const titleGroup = page.querySelector(".count-audit-page .counts-title-group");
+        header.style.setProperty("display", "flex", "important");
+        header.style.setProperty("flex-flow", "row wrap", "important");
+        header.style.setProperty("align-items", "center", "important");
+        header.style.setProperty("justify-content", "flex-start", "important");
+        header.style.setProperty("gap", "10px", "important");
+        titleGroup.style.setProperty("display", "flex", "important");
+        titleGroup.style.setProperty("flex-direction", "column", "important");
+        titleGroup.style.setProperty("align-items", "flex-start", "important");
+        titleGroup.style.setProperty("justify-content", "center", "important");
+        titleGroup.style.setProperty("gap", "2px", "important");
+        titleGroup.style.setProperty("flex", "0 0 auto", "important");
+        titleGroup.style.setProperty("width", "auto", "important");
+        actions.style.setProperty("display", "flex", "important");
+        actions.style.setProperty("flex-flow", "row wrap", "important");
+        actions.style.setProperty("flex", "1 1 auto", "important");
+        actions.style.setProperty("width", "auto", "important");
+        actions.style.setProperty("margin-left", "auto", "important");
+        addButton.style.setProperty("flex", "0 0 auto", "important");
+        addButton.style.setProperty("width", "auto", "important");
+        search.style.setProperty("flex", "1 1 220px", "important");
+        search.style.setProperty("width", "auto", "important");
+        search.style.setProperty("min-width", "min(220px, 100%)", "important");
+        search.style.setProperty("max-width", "320px", "important");
+      }
+
+      syncTabletCountsLayout();
+      window.addEventListener("resize", syncTabletCountsLayout);
+      [0, 100, 400].forEach(function (delay) {
+        window.setTimeout(syncTabletCountsLayout, delay);
+      });
+      const countsToolbarObserver = new MutationObserver(syncTabletCountsLayout);
+      countsToolbarObserver.observe(countsToolbar, { childList: true, subtree: true });
+
+      page.querySelector(".add-count-button").addEventListener("click", function () {
+        window.location.href = "add-inventory-count.html";
+      });
+      countSearch.addEventListener("input", resetAndRenderCounts);
+      statusFilter.addEventListener("change", resetAndRenderCounts);
+      historyBranchFilter.addEventListener("change", resetAndRenderCounts);
+      rowsSelect.addEventListener("change", resetAndRenderCounts);
+      page.querySelector(".previous-page").addEventListener("click", function () {
+        currentPage = Math.max(1, currentPage - 1);
+        renderCounts();
+      });
+      page.querySelector(".next-page").addEventListener("click", function () {
+        currentPage += 1;
+        renderCounts();
+      });
+      pageInput.addEventListener("change", function () {
+        currentPage = Math.max(1, Number.parseInt(pageInput.value, 10) || 1);
+        renderCounts();
+      });
+
+      loadData();
+      window.addEventListener("sakamoto:inventory-updated", loadData);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") loadData();
+      });
+
+      async function loadData() {
+        try {
+          const results = await Promise.all([
+            window.SakamotoApi.getStores(),
+            window.SakamotoApi.getInventoryCounts()
+          ]);
+          stores = results[0].stores || [];
+          counts = results[1].inventoryCounts || [];
+          renderHistoryBranchFilter();
+          renderCounts();
+        } catch (error) {
+          countsBody.innerHTML = '<tr class="empty-row"><td colspan="6">' + escapeHtml(error.message || "Unable to load inventory counts.") + '</td></tr>';
+        }
+      }
+
+      function renderHistoryBranchFilter() {
+        const storeNames = uniqueSorted(stores.map(function (store) {
+          return store.name;
+        }));
+        historyBranchFilter.innerHTML = (storeNames.length >= 2 ? '<option value="All">All Branches</option>' : '') + storeNames.map(function (storeName) {
+          return '<option value="' + escapeHtml(storeName) + '">' + escapeHtml(storeName) + '</option>';
+        }).join("");
+        refreshFilterControls();
+      }
+
+      function refreshFilterControls() {
+        if (typeof window.SakamotoResizeFilterSelects !== "function") return;
+        window.setTimeout(function () {
+          window.SakamotoResizeFilterSelects(page);
+        }, 0);
+      }
+
+      function isHiddenBranchFilter(select) {
+        if (!select) return false;
+        const wrappers = ".filter-control, .system-select-control, .system-select-wrapper";
+        return select.hidden ||
+          select.dataset.singleBranchHidden === "true" ||
+          Boolean(select.closest("[data-single-branch-hidden='true']")) ||
+          Boolean(select.closest(wrappers) && select.closest(wrappers).dataset.singleBranchHidden === "true");
+      }
+
+      function renderCounts() {
+        const query = countSearch.value.trim().toLowerCase();
+        const status = statusFilter.value;
+        const store = isHiddenBranchFilter(historyBranchFilter) ? "All" : historyBranchFilter.value;
+        const filtered = counts.filter(function (count) {
+          const matchesSearch = !query || [count.number, count.branch, count.status, count.notes].join(" ").toLowerCase().includes(query);
+          const matchesStatus = status === "All" || count.status === status;
+          const matchesBranch = store === "All" || count.store === store;
+          return matchesSearch && matchesStatus && matchesBranch;
+        });
+        countTotal.textContent = filtered.length + " inventory count" + (filtered.length === 1 ? "" : "s");
+        const rowsPerPage = Number(rowsSelect.value || 10);
+        const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
+        currentPage = Math.min(Math.max(1, currentPage), totalPages);
+        pageInput.value = String(currentPage);
+        pageTotal.textContent = "of " + totalPages;
+        page.querySelector(".previous-page").disabled = !filtered.length || currentPage <= 1;
+        page.querySelector(".next-page").disabled = !filtered.length || currentPage >= totalPages;
+        rowsSelect.disabled = !filtered.length;
+        const visible = filtered.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
+        if (!visible.length) {
+          countsBody.innerHTML = '<tr class="empty-row"><td colspan="6">No inventory counts found.</td></tr>';
+          return;
+        }
+        countsBody.innerHTML = visible.map(function (count) {
+          return `
+            <tr class="count-row" tabindex="0" data-number="${escapeHtml(count.number)}">
+              <td>${escapeHtml(count.number)}</td>
+              <td>${escapeHtml(count.dateCreated)}</td>
+              <td>${escapeHtml(count.dateCompleted || "-")}</td>
+              <td>${escapeHtml(count.store || "")}</td>
+              <td><span class="status-pill ${count.status === "Completed" ? "status-completed" : "status-progress"}">${escapeHtml(count.status)}</span></td>
+              <td>${escapeHtml(count.notes || "")}</td>
+            </tr>
+          `;
+        }).join("");
+        countsBody.querySelectorAll(".count-row").forEach(function (row) {
+          row.addEventListener("click", function () {
+            window.location.href = "inventory-count-details.html?count=" + encodeURIComponent(row.dataset.number);
+          });
+          row.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              window.location.href = "inventory-count-details.html?count=" + encodeURIComponent(row.dataset.number);
+            }
+          });
+        });
+      }
+
+      function resetAndRenderCounts() {
+        currentPage = 1;
+        renderCounts();
+      }
+
+      function uniqueSorted(values) {
+        return Array.from(new Set(values.filter(Boolean))).sort(function (a, b) {
+          return String(a).localeCompare(String(b));
+        });
+      }
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 });
+      }
+
+      function formatSigned(value) {
+        const number = Number(value || 0);
+        return number > 0 ? "+" + formatNumber(number) : formatNumber(number);
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+        });
+      }
+    });
+  </script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=manager-desktop-toolbar-2"></script>
+</body>
+</html>
+
+

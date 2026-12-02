@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../../assets/css/role-workspace.css?global-sidebar-theme=20261001-1&workspace-table-colors=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .redeem-page { display: grid; gap: 18px; max-width: 100%; min-width: 0; overflow-x: hidden; }
+    .page-toolbar, .panel-header, .table-footer, .toolbar-actions, .filter-row, .pager, .rows-control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .page-toolbar, .panel-header, .table-footer { justify-content: space-between; }
+    .page-title h1 { margin: 0; color: #111827; font-size: 1.35rem; font-weight: 900; }
+    .primary-button, .secondary-button, .danger-button, .icon-button, .filter-control, .search-field {
+      min-height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #fff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 900;
+      padding: 0 12px;
+    }
+    .primary-button { background: #20242a; border-color: #20242a; color: #fff; }
+    .danger-button { border-color: #f3c6c6; color: #b42318; }
+    .secondary-button:hover, .icon-button:hover, .filter-control:hover { background: #f3f5f7; }
+    .danger-button:hover { background: #fff5f5; }
+    .search-field { cursor: text; min-width: 280px; justify-content: flex-start; }
+    .search-field input { width: 220px; border: 0; outline: 0; background: transparent; font: inherit; font-weight: 700; }
+    .filter-control select { border: 0; outline: 0; background: transparent; color: #20242a; font: inherit; font-weight: 800; }
+    svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .panel { background: #fff; border: 1px solid #dde1e6; border-radius: 6px; box-shadow: 0 1px 3px rgba(17,24,39,.08); min-width: 0; overflow: visible; }
+    .panel-header { min-height: 58px; border-bottom: 1px solid #dde1e6; padding: 0 18px; }
+    .panel-header h2 { margin: 0; color: #111827; font-size: 1rem; font-weight: 900; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: auto; max-height: 560px; scroll-behavior: smooth; scrollbar-width: thin; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+    .table-wrap::-webkit-scrollbar { height: 12px; }
+    .table-wrap::-webkit-scrollbar-track { background: #edf0f3; border-radius: 999px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #aeb6bf; border: 3px solid #edf0f3; border-radius: 999px; }
+    .redeem-table { width: 100%; min-width: 980px; border-collapse: collapse; }
+    .redeem-table th, .redeem-table td { border-bottom: 1px solid #edf0f3; padding: 14px 16px; white-space: nowrap; text-align: left; }
+    .redeem-table th { position: sticky; top: 0; z-index: 2; background: #fff; color: #4b5563; font-size: .82rem; font-weight: 900; }
+    .redeem-table td { color: #111827; font-size: .9rem; font-weight: 700; }
+    .redeem-table th:nth-child(4), .redeem-table th:nth-child(5), .redeem-table td:nth-child(4), .redeem-table td:nth-child(5) { text-align: right; }
+    .product-cell { display: flex; align-items: center; }
+    .product-name { display: grid; gap: 3px; }
+    .product-name strong { color: #111827; font-size: .92rem; }
+    .product-name span { color: #717680; font-size: .76rem; font-weight: 800; }
+    .status-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 26px; border-radius: 999px; padding: 0 10px; font-size: .78rem; font-weight: 900; }
+    .status-pill.available { background: #e8f5ee; color: #267348; }
+    .status-pill.out { background: #fde8e8; color: #b42318; }
+    .actions-cell { display: flex; justify-content: flex-end; gap: 8px; }
+    .icon-button { width: 34px; min-height: 34px; padding: 0; }
+    .table-footer { min-height: 60px; padding: 12px 18px; color: #20242a; font-size: .88rem; font-weight: 800; }
+    .pager button, .rows-select, .small-input {
+      height: 34px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #fff;
+      color: #20242a;
+      font: inherit;
+      padding: 0 10px;
+    }
+    .small-input { width: 46px; text-align: center; }
+    .is-hidden { display: none; }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17,24,39,.38);
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .redeem-modal {
+      width: min(640px, 100%);
+      max-height: min(760px, calc(100vh - 40px));
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #dde1e6;
+      border-radius: 6px;
+      box-shadow: 0 18px 44px rgba(17,24,39,.22);
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+    .modal-header, .modal-actions, .modal-title, .toggle-row { display: flex; align-items: center; gap: 14px; }
+    .modal-header { justify-content: space-between; flex-wrap: wrap; }
+    .modal-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      border: 1px solid #dde1e6;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      color: #20242a;
+    }
+    .modal-title h2 { margin: 0; color: #111827; font-size: 1.08rem; font-weight: 900; }
+    .modal-title span { display: block; margin-top: 4px; color: #717680; font-size: .82rem; font-weight: 700; }
+    .modal-form { display: grid; gap: 14px; }
+    .field { display: grid; gap: 7px; }
+    .field label, .field-label { color: #5f6874; font-size: .78rem; font-weight: 900; }
+    .field input, .field select {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #fff;
+      color: #111827;
+      font: inherit;
+      font-size: .95rem;
+      font-weight: 700;
+      outline: 0;
+      padding: 0 12px;
+    }
+    .field input:focus, .field select:focus { border-color: #20242a; box-shadow: 0 0 0 3px rgba(32,36,42,.08); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .toggle-card { border: 1px solid #edf0f3; border-radius: 6px; background: #fff; padding: 14px; display: grid; gap: 8px; }
+    .toggle-row { justify-content: space-between; color: #20242a; font-size: .9rem; font-weight: 900; }
+    .toggle-note { margin: 0; color: #687280; font-size: .82rem; font-weight: 700; line-height: 1.45; }
+    .switch { position: relative; width: 42px; height: 24px; flex: 0 0 auto; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; border-radius: 999px; background: #c9cdd3; cursor: pointer; transition: .2s ease; }
+    .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(17,24,39,.24); transition: .2s ease; }
+    .switch input:checked + .slider { background: #20242a; }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+    @media (max-width: 760px) {
+      .page-toolbar, .panel-header, .table-footer, .modal-header, .modal-actions { align-items: stretch; flex-direction: column; }
+      .toolbar-actions, .filter-row, .search-field, .search-field input, .filter-control, .filter-control select, .primary-button, .secondary-button, .danger-button { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div data-manager-layout></div>
+  <script src="../../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1&manager-rag-chat-20261129-1"></script>
+  <script src="../../assets/manager-nav.js?v=branch-access-system-20261007-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      page.innerHTML = `
+        <section class="redeem-page" aria-label="Redeem items">
+          <div class="page-toolbar">
+            <div class="page-title">
+              <h1>Item Redeem</h1>
+            </div>
+            <button class="primary-button add-redeem-button" type="button">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              Add Redeem Item
+            </button>
+          </div>
+
+          <section class="panel" aria-label="Redeem items table">
+            <div class="panel-header">
+              <h2>Redeem Items</h2>
+              <div class="filter-row">
+                <label class="search-field" for="redeem-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="redeem-search" type="search" placeholder="Search redeem items">
+                </label>
+                <label class="filter-control" for="status-filter">
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <select id="status-filter">
+                    <option>All status</option>
+                    <option>Available</option>
+                    <option>Out of Stock</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="redeem-table">
+                <thead>
+                  <tr>
+                    <th>Item Name</th>
+                    <th>Barcode</th>
+                    <th>Required Points</th>
+                    <th>Available Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody><tr class="empty-row"><td colspan="99"><strong>No records yet</strong></td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button type="button" aria-label="Previous page">Previous</button>
+                <button type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input" type="text" value="1" aria-label="Current page">
+                <span>of 1</span>
+              </div>
+              <div class="rows-control">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option><option>100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <div class="modal-overlay" data-redeem-modal>
+            <section class="redeem-modal" role="dialog" aria-modal="true" aria-label="Add redeem item">
+              <div class="modal-header">
+                <div class="modal-title">
+                  <div class="modal-icon">
+                    <svg viewBox="0 0 24 24"><path d="M20 12v10H4V12"></path><path d="M2 7h20v5H2z"></path><path d="M12 22V7"></path><path d="M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5C10 7 12 7 12 7z"></path><path d="M12 7h4.5A2.5 2.5 0 1 0 14 4.5C14 7 12 7 12 7z"></path></svg>
+                  </div>
+                  <div>
+                    <h2>Add Redeem Item</h2>
+                    <span>Choose a product and set its loyalty redemption rule.</span>
+                  </div>
+                </div>
+                <div class="modal-actions">
+                  <button class="secondary-button cancel-redeem-button" type="button">Cancel</button>
+                  <button class="primary-button save-redeem-button" type="button">Save</button>
+                </div>
+              </div>
+              <div class="modal-form">
+                <div class="field">
+                  <label for="product-select">Select Product</label>
+                  <select id="product-select"><option value="">No products available</option></select>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="required-points">Required Loyalty Points</label>
+                    <input id="required-points" type="number" min="0" step="1" placeholder="0">
+                  </div>
+                  <div class="field">
+                    <label for="redeem-stock-limit">Redeem Stock Limit</label>
+                    <input id="redeem-stock-limit" type="number" min="0" step="1" placeholder="Optional">
+                  </div>
+                </div>
+                <div class="toggle-card">
+                  <div class="toggle-row">
+                    <span>Available for Redemption</span>
+                    <label class="switch">
+                      <input id="availability-toggle" type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <p class="toggle-note">Turn this off when the item should not appear as a redeemable reward.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      `;
+
+      const addButton = page.querySelector(".add-redeem-button");
+      const modal = page.querySelector("[data-redeem-modal]");
+      const cancelButton = page.querySelector(".cancel-redeem-button");
+      const saveButton = page.querySelector(".save-redeem-button");
+      const searchInput = page.querySelector("#redeem-search");
+      const statusFilter = page.querySelector("#status-filter");
+      const rows = Array.from(page.querySelectorAll(".redeem-table tbody tr"));
+
+      function openModal() {
+        modal.classList.add("open");
+        page.querySelector("#product-select").focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+      }
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        const status = statusFilter.value;
+        rows.forEach(function (row) {
+          const matchesSearch = !query || row.textContent.toLowerCase().includes(query);
+          const matchesStatus = status === "All status" || row.dataset.status === status;
+          row.classList.toggle("is-hidden", !matchesSearch || !matchesStatus);
+        });
+      }
+
+      addButton.addEventListener("click", openModal);
+      cancelButton.addEventListener("click", closeModal);
+      saveButton.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeModal();
+      });
+      searchInput.addEventListener("input", applyFilters);
+      statusFilter.addEventListener("change", applyFilters);
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

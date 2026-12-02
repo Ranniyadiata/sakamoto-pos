@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=modal-guard-2&theme=global-surface-color-fff1f3-2&sidebar-label-color=20261007-3">
+  <style>
+    .counts-page {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .page-toolbar,
+    .filter-row,
+    .panel-header,
+    .table-footer,
+    .pager,
+    .rows-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-toolbar,
+    .panel-header,
+    .table-footer {
+      justify-content: space-between;
+    }
+
+    .counts-page .page-toolbar {
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .counts-page .filter-row {
+      justify-content: flex-start;
+      align-items: center;
+      flex-wrap: nowrap;
+      width: auto;
+      margin: 0;
+    }
+
+    .counts-page .filter-control {
+      height: 38px;
+      min-height: 38px;
+      width: fit-content;
+      min-width: 0;
+      justify-content: flex-start;
+      gap: 9px;
+      padding: 0 12px;
+      background: #ffffff;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      box-shadow: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .counts-page .filter-control select {
+      height: 36px;
+      min-height: 36px;
+      width: auto;
+      min-width: 0;
+      background: #ffffff;
+      padding: 0 28px 0 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .owner-page .counts-page .filter-control,
+    .manager-page .counts-page .filter-control {
+      min-height: 38px !important;
+      height: 38px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 9px !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .counts-page .filter-control:hover,
+    .manager-page .counts-page .filter-control:hover {
+      border-color: #c9d0d8 !important;
+      background: #ffffff !important;
+    }
+
+    .owner-page .counts-page .filter-control svg,
+    .manager-page .counts-page .filter-control svg {
+      width: 18px !important;
+      height: 18px !important;
+      color: #667085 !important;
+      flex: 0 0 auto !important;
+    }
+
+    .owner-page .counts-page .filter-control select,
+    .manager-page .counts-page .filter-control select {
+      min-height: 36px !important;
+      height: 36px !important;
+      width: auto !important;
+      min-width: 78px !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      outline: 0 !important;
+      background: transparent !important;
+      color: #20242a !important;
+      cursor: pointer !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .owner-page .counts-page .rows-select,
+    .manager-page .counts-page .rows-select {
+      min-height: 38px !important;
+      height: 38px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      font: inherit !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+      cursor: pointer !important;
+      box-shadow: none !important;
+    }
+
+    .counts-page .panel-header {
+      justify-content: space-between;
+    }
+
+    .counts-page .table-header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: auto;
+      margin-left: auto;
+    }
+
+    .counts-page .panel-header h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .counts-page .add-count-button {
+      height: 38px;
+      min-height: 38px;
+      padding: 0 14px;
+      gap: 8px;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      color: #111827;
+      font-size: 1.24rem;
+      font-weight: 800;
+    }
+
+    .primary-button,
+    .filter-control,
+    .search-field,
+    .pager button,
+    .rows-select,
+    .small-input {
+      min-height: 38px;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #20242a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 12px;
+    }
+
+    .primary-button,
+    .pager button,
+    .rows-select {
+      cursor: pointer;
+    }
+
+    .primary-button {
+      background: #20242a;
+      border-color: #20242a;
+      color: #ffffff;
+    }
+
+    .filter-control select {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #20242a;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .owner-page .counts-page .page-toolbar,
+    .manager-page .counts-page .page-toolbar,
+    .owner-page .counts-page .filter-row,
+    .manager-page .counts-page .filter-row {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .counts-page .panel,
+    .manager-page .counts-page .panel,
+    .owner-page .counts-page .table-wrap,
+    .manager-page .counts-page .table-wrap {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .owner-page .counts-page .filter-control.system-select-control,
+    .manager-page .counts-page .filter-control.system-select-control {
+      flex: 0 0 auto !important;
+      width: fit-content !important;
+      min-width: max-content !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .counts-page .filter-control.system-select-control.system-select-open,
+    .manager-page .counts-page .filter-control.system-select-control.system-select-open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .counts-page .filter-control.system-select-control > .system-select-button,
+    .manager-page .counts-page .filter-control.system-select-control > .system-select-button {
+      box-sizing: border-box !important;
+      justify-content: flex-start !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+      padding-right: 24px !important;
+      white-space: nowrap !important;
+      width: max-content !important;
+    }
+
+    .owner-page .counts-page .filter-control.system-select-control > .system-select-button::after,
+    .manager-page .counts-page .filter-control.system-select-control > .system-select-button::after {
+      right: 8px !important;
+    }
+
+    .owner-page .counts-page .system-select-menu,
+    .manager-page .counts-page .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .search-field {
+      min-width: 260px;
+      justify-content: flex-start;
+      cursor: text;
+    }
+
+    .search-field input {
+      width: 200px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #111827;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .panel {
+      min-width: 0;
+      overflow: visible;
+      background: #ffffff;
+      border: 1px solid #dde1e6;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .panel-header {
+      min-height: 58px;
+      border-bottom: 1px solid #e6e9ee;
+      padding: 10px 18px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 560px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    .counts-table {
+      width: max-content;
+      min-width: 940px;
+      border-collapse: collapse;
+    }
+
+    .counts-table th,
+    .counts-table td {
+      border-bottom: 1px solid #edf0f3;
+      padding: 14px 18px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .counts-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #FFF1F3;
+      color: #4b5563;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .counts-table td {
+      color: #111827;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .count-row {
+      cursor: pointer;
+    }
+
+    .count-row:hover td {
+      background: #fbfcfd;
+    }
+
+    .count-row:focus {
+      outline: 3px solid rgba(32, 36, 42, 0.12);
+      outline-offset: -3px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px !important;
+      border: 1px solid transparent !important;
+      border-radius: 2px !important;
+      padding: 0 7px !important;
+      font-size: 0.76rem !important;
+      font-weight: 600 !important;
+    }
+
+    .status-progress {
+      background: #fff3cd !important;
+      border-color: #e5c564 !important;
+      color: #7a4d00 !important;
+    }
+
+    .status-completed {
+      background: #e8f5ee !important;
+      border-color: #b9dfc8 !important;
+      color: #21643d !important;
+    }
+
+    .empty-row td {
+      padding: 48px 18px;
+      color: #667085;
+      text-align: center;
+    }
+
+    .table-footer {
+      min-height: 60px;
+      border-top: 1px solid #edf0f3;
+      padding: 12px 18px;
+      color: #20242a;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .pager button {
+      width: 38px;
+      padding: 0;
+    }
+
+    .small-input {
+      width: 46px;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: #667085;
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      .page-toolbar,
+      .panel-header,
+      .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .filter-row {
+        width: 100%;
+      }
+    }
+
+    .owner-page .counts-page,
+    .manager-page .counts-page {
+      gap: 18px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .owner-page .counts-page .page-toolbar.owner-profile-toolbar-host,
+    .manager-page .counts-page .page-toolbar.manager-profile-toolbar-host {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex-wrap: nowrap !important;
+      gap: 12px !important;
+      width: 100% !important;
+      padding-top: 8px !important;
+      overflow: visible !important;
+    }
+
+    .owner-page .counts-page .page-toolbar.owner-profile-toolbar-host > .filter-row,
+    .manager-page .counts-page .page-toolbar.manager-profile-toolbar-host > .filter-row {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+
+    .owner-page .counts-page .page-toolbar.owner-profile-toolbar-host > .owner-user-card,
+    .manager-page .counts-page .page-toolbar.manager-profile-toolbar-host > .manager-user-card {
+      flex: 0 0 auto !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      margin-bottom: 0 !important;
+      align-self: center !important;
+    }
+
+    .owner-page .counts-page .panel-header,
+    .manager-page .counts-page .panel-header {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      min-height: 60px !important;
+      padding: 0 18px !important;
+    }
+
+    .owner-page .counts-page .table-header-actions,
+    .manager-page .counts-page .table-header-actions {
+      width: auto !important;
+      flex: 1 1 auto !important;
+      justify-content: flex-end !important;
+      flex-wrap: nowrap !important;
+      margin-left: auto !important;
+    }
+
+    .owner-page .counts-page .counts-title-group,
+    .manager-page .counts-page .counts-title-group {
+      flex: 0 0 auto !important;
+      min-width: max-content !important;
+    }
+
+    .owner-page .counts-page .counts-title-group h2,
+    .manager-page .counts-page .counts-title-group h2 {
+      margin: 0 !important;
+      font-family: Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0 !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
+
+    .owner-page .counts-page .counts-title-group .table-count,
+    .manager-page .counts-page .counts-title-group .table-count {
+      margin-top: 2px !important;
+      font-size: 0.75rem !important;
+      line-height: 1.2 !important;
+    }
+
+    @media (min-width: 961px) {
+      .owner-page .counts-page > .page-toolbar,
+      .manager-page .counts-page > .page-toolbar,
+      .owner-page .counts-page .page-toolbar.owner-profile-toolbar-host,
+      .manager-page .counts-page .page-toolbar.manager-profile-toolbar-host {
+        margin-top: 8px !important;
+      }
+    }
+
+    @media (min-width: 721px) and (max-width: 1366px) {
+      .owner-page .counts-page .add-count-button,
+      .manager-page .counts-page .add-count-button {
+        flex: 0 0 auto !important;
+        font-size: 0.78rem !important;
+        font-weight: 400 !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        min-width: max-content !important;
+        padding: 0 10px !important;
+        width: auto !important;
+      }
+    }
+
+    @media (min-width: 1025px) {
+      .owner-page,
+      .owner-main,
+      .owner-page .counts-page {
+        max-width: none !important;
+        width: 100% !important;
+      }
+
+      .owner-page .counts-page {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        justify-content: stretch !important;
+        justify-self: stretch !important;
+      }
+
+      .owner-page .counts-page .panel,
+      .owner-page .counts-page .table-wrap {
+        box-sizing: border-box !important;
+        min-width: 0 !important;
+        justify-self: stretch !important;
+        max-width: none !important;
+        width: 100% !important;
+      }
+
+      .owner-page .counts-page .counts-table,
+      .owner-page .counts-page .counts-table.keep-table {
+        min-width: 940px !important;
+        table-layout: auto !important;
+        width: 100% !important;
+      }
+
+      .owner-page .counts-page .add-count-button,
+      .manager-page .counts-page .add-count-button {
+        font-weight: 400 !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .counts-page {
+        gap: 10px !important;
+      }
+
+      .counts-page .page-toolbar,
+      .counts-page .filter-row,
+      .counts-page .table-header-actions,
+      .counts-page .panel-header {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        min-height: 0 !important;
+      }
+
+      .counts-page .panel-header {
+        gap: 10px !important;
+        padding: 12px !important;
+      }
+
+      /* Mobile layout alignment to match transfer-items */
+      .counts-page .panel-header h2 {
+        width: 100% !important;
+      }
+
+      .counts-page .table-header-actions {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+
+      .counts-page .add-count-button {
+        width: 100% !important;
+        order: 2 !important;
+        margin-bottom: 10px !important;
+        font-weight: 400 !important;
+      }
+
+      .counts-page .search-field {
+        width: 100% !important;
+        order: 1 !important;
+      }
+
+      .counts-page .filter-row {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        width: 100% !important;
+      }
+
+      .owner-page .counts-page .filter-control,
+      .manager-page .counts-page .filter-control,
+      .owner-page .counts-page .filter-control.system-select-control,
+      .manager-page .counts-page .filter-control.system-select-control {
+        flex: 0 0 auto !important;
+        height: 38px !important;
+        max-width: 100% !important;
+        min-height: 38px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .counts-page .filter-control select,
+      .manager-page .counts-page .filter-control select,
+      .owner-page .counts-page .system-select-native,
+      .manager-page .counts-page .system-select-native,
+      .owner-page .counts-page .system-select-button,
+      .manager-page .counts-page .system-select-button {
+        flex: 1 1 auto !important;
+        height: 36px !important;
+        max-width: 100% !important;
+        min-height: 36px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .owner-page .counts-page .system-select-menu,
+      .manager-page .counts-page .system-select-menu {
+        max-width: calc(100% + 2px) !important;
+        min-width: calc(100% + 2px) !important;
+        width: calc(100% + 2px) !important;
+      }
+
+      .primary-button,
+      .filter-row,
+      .filter-control,
+      .filter-control select,
+      .search-field,
+      .search-field input {
+        width: 100%;
+      }
+
+      .counts-page .search-field {
+        height: 38px !important;
+        min-height: 38px !important;
+        flex: 0 0 auto !important;
+      }
+
+      .counts-page .search-field input {
+        height: 36px !important;
+        min-height: 0 !important;
+        flex: 1 1 auto !important;
+      }
+
+      .counts-page .table-wrap {
+        margin-top: 10px !important;
+      }
+
+      .pager,
+      .rows-control {
+        width: 100%;
+      }
+
+      .owner-page .counts-page .page-toolbar.owner-profile-toolbar-host,
+      .manager-page .counts-page .page-toolbar.manager-profile-toolbar-host,
+      .owner-page .counts-page .panel-header,
+      .manager-page .counts-page .panel-header,
+      .owner-page .counts-page .table-header-actions,
+      .manager-page .counts-page .table-header-actions {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+      }
+
+      .owner-page .counts-page .panel-header,
+      .manager-page .counts-page .panel-header {
+        padding: 12px !important;
+      }
+
+      .owner-page .counts-page .page-toolbar.owner-profile-toolbar-host > .owner-user-card,
+      .manager-page .counts-page .page-toolbar.manager-profile-toolbar-host > .manager-user-card {
+        align-self: flex-end !important;
+        margin-left: 0 !important;
+      }
+
+      .counts-table th,
+      .counts-table td {
+        padding: 13px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout data-profile-toolbar-desktop-device="true"></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+
+      const storeAddresses = {};
+
+      let counts = [];
+      let filteredCounts = counts.slice();
+      let currentPage = 1;
+
+      page.innerHTML = `
+        <section class="counts-page" aria-label="Inventory counts">
+          <div class="page-toolbar po-filters-bar">
+            <div class="filter-row">
+              <label class="filter-control" for="status-filter">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M7 12h10"></path><path d="M10 17h4"></path></svg>
+                <select id="status-filter" data-menu-skip-selected="true">
+                  <option value="All">All statuses</option>
+                </select>
+              </label>
+              <label class="filter-control" for="store-filter">
+                <svg viewBox="0 0 24 24"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>
+                <select id="store-filter" data-menu-skip-selected="true">
+                  <option value="All branches">All branches</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <section class="panel" aria-label="Inventory counts table">
+            <div class="panel-header">
+              <div class="counts-title-group">
+                <h2>Inventory Count History</h2>
+                <div class="table-count" data-count-total>0 inventory counts</div>
+              </div>
+              <div class="table-header-actions">
+                <button class="primary-button add-count-button" type="button">
+                  Add Inventory Count
+                </button>
+                <label class="search-field" for="count-search">
+                  <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>
+                  <input id="count-search" type="search" placeholder="Search counts">
+                </label>
+              </div>
+            </div>
+
+            <div class="table-wrap keep-table-wrap">
+              <table class="counts-table keep-table">
+                <thead>
+                  <tr>
+                    <th>Inventory Count Number</th>
+                    <th>Date Created</th>
+                    <th>Date Completed</th>
+                    <th>Branch</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody data-counts-body></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div class="pager">
+                <button class="previous-page" type="button" aria-label="Previous page">Previous</button>
+                <button class="next-page" type="button" aria-label="Next page">Next</button>
+                <span>Page:</span>
+                <input class="small-input page-input" type="text" value="1" aria-label="Current page">
+                <span data-total-pages>of 1</span>
+              </div>
+              <div class="rows-control">
+                <span>Rows per page:</span>
+                <select class="rows-select" aria-label="Rows per page">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+
+      const statusFilter = page.querySelector("#status-filter");
+      const storeFilter = page.querySelector("#store-filter");
+      const searchInput = page.querySelector("#count-search");
+      const rowsSelect = page.querySelector(".rows-select");
+      const pageInput = page.querySelector(".page-input");
+      const totalPagesLabel = page.querySelector("[data-total-pages]");
+      const tableBody = page.querySelector("[data-counts-body]");
+      const countsPage = page.querySelector(".counts-page");
+      const countsToolbar = page.querySelector(".counts-page > .page-toolbar");
+      const filterRow = page.querySelector(".counts-page .filter-row");
+      const countsPanel = page.querySelector(".counts-page > .panel");
+      const tableWrap = page.querySelector(".counts-page .table-wrap");
+      const countsTable = page.querySelector(".counts-page .counts-table");
+      const countTotal = page.querySelector("[data-count-total]");
+
+      function syncWideCountsWorkspace() {
+        const isDesktop = window.matchMedia("(min-width: 1025px)").matches;
+        const ownerMain = document.querySelector(".owner-main");
+        [ownerMain, page, countsPage, countsToolbar, countsPanel, tableWrap].forEach(function (element) {
+          if (!element) return;
+          if (!isDesktop) {
+            ["box-sizing", "display", "grid-template-columns", "justify-content", "max-width", "min-width", "width", "justify-self"].forEach(function (property) {
+              element.style.removeProperty(property);
+            });
+            return;
+          }
+          element.style.setProperty("box-sizing", "border-box", "important");
+          element.style.setProperty("max-width", "none", "important");
+          element.style.setProperty("min-width", "0", "important");
+          element.style.setProperty("width", "100%", "important");
+          element.style.setProperty("justify-self", "stretch", "important");
+        });
+
+        if (isDesktop) {
+          countsPage.style.setProperty("display", "grid", "important");
+          countsPage.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+          countsPage.style.setProperty("justify-content", "stretch", "important");
+        }
+
+        if (!countsTable) return;
+        if (!isDesktop) {
+          ["min-width", "table-layout", "width"].forEach(function (property) {
+            countsTable.style.removeProperty(property);
+          });
+          return;
+        }
+        countsTable.style.setProperty("min-width", "940px", "important");
+        countsTable.style.setProperty("table-layout", "auto", "important");
+        countsTable.style.setProperty("width", "100%", "important");
+      }
+
+      function syncDesktopCountsTopSpacing() {
+        if (!countsToolbar) return;
+        const isDesktop = window.matchMedia("(min-width: 961px)").matches;
+        if (isDesktop) {
+          countsToolbar.style.setProperty("margin-top", "8px", "important");
+        } else {
+          countsToolbar.style.removeProperty("margin-top");
+        }
+      }
+
+      function syncTabletCountsLayout() {
+        const isTablet = window.matchMedia("(min-width: 761px) and (max-width: 960px)").matches;
+        [countsPage, countsToolbar, filterRow, countsPanel].forEach(function (element) {
+          if (!element) return;
+          if (!isTablet) {
+            ["height", "min-height", "max-height", "margin-top", "margin-bottom", "align-self", "flex", "flex-basis"].forEach(function (property) {
+              element.style.removeProperty(property);
+            });
+            return;
+          }
+          element.style.setProperty("height", "auto", "important");
+          element.style.setProperty("min-height", "0", "important");
+          element.style.setProperty("max-height", "none", "important");
+          element.style.setProperty("margin-top", "0", "important");
+          element.style.setProperty("margin-bottom", "0", "important");
+          element.style.setProperty("align-self", "stretch", "important");
+          element.style.setProperty("flex", "0 0 auto", "important");
+          element.style.setProperty("flex-basis", "auto", "important");
+        });
+        if (!isTablet) {
+          syncDesktopCountsTopSpacing();
+          return;
+        }
+
+        countsPage.style.setProperty("display", "flex", "important");
+        countsPage.style.setProperty("flex-direction", "column", "important");
+        countsPage.style.setProperty("align-items", "stretch", "important");
+        countsPage.style.setProperty("justify-content", "flex-start", "important");
+        countsPage.style.setProperty("gap", "14px", "important");
+        filterRow.style.setProperty("display", "flex", "important");
+        filterRow.style.setProperty("flex-flow", "row wrap", "important");
+        filterRow.style.setProperty("align-items", "center", "important");
+        filterRow.style.setProperty("justify-content", "flex-start", "important");
+        filterRow.style.setProperty("gap", "8px", "important");
+        filterRow.style.setProperty("width", "100%", "important");
+
+        [statusFilter, storeFilter].forEach(function (select) {
+          const control = select.closest(".filter-control");
+          if (!control) return;
+          control.style.setProperty("flex", "0 0 auto", "important");
+          control.style.setProperty("width", "fit-content", "important");
+          control.style.setProperty("min-width", "max-content", "important");
+          control.style.setProperty("max-width", "100%", "important");
+          const button = control.querySelector(".system-select-button");
+          if (button) {
+            button.style.setProperty("width", "max-content", "important");
+            button.style.setProperty("min-width", "0", "important");
+            button.style.setProperty("max-width", "100%", "important");
+            button.style.setProperty("padding-right", "24px", "important");
+            button.style.setProperty("justify-content", "flex-start", "important");
+            button.style.setProperty("white-space", "nowrap", "important");
+            button.style.setProperty("overflow", "visible", "important");
+          }
+        });
+
+        const header = page.querySelector(".counts-page .panel-header");
+        const actions = page.querySelector(".counts-page .table-header-actions");
+        const addButton = page.querySelector(".counts-page .add-count-button");
+        const search = page.querySelector(".counts-page .search-field");
+        header.style.setProperty("display", "flex", "important");
+        header.style.setProperty("flex-flow", "row nowrap", "important");
+        header.style.setProperty("align-items", "center", "important");
+        header.style.setProperty("gap", "10px", "important");
+        actions.style.setProperty("display", "flex", "important");
+        actions.style.setProperty("flex-flow", "row nowrap", "important");
+        actions.style.setProperty("flex", "1 1 auto", "important");
+        actions.style.setProperty("width", "auto", "important");
+        addButton.style.setProperty("flex", "0 0 auto", "important");
+        addButton.style.setProperty("width", "auto", "important");
+        search.style.setProperty("flex", "0 0 320px", "important");
+        search.style.setProperty("width", "320px", "important");
+        search.style.setProperty("min-width", "320px", "important");
+        search.style.setProperty("max-width", "320px", "important");
+      }
+
+      syncTabletCountsLayout();
+      syncDesktopCountsTopSpacing();
+      syncWideCountsWorkspace();
+      window.addEventListener("resize", function () {
+        syncTabletCountsLayout();
+        syncWideCountsWorkspace();
+      });
+      [0, 100, 400].forEach(function (delay) {
+        window.setTimeout(function () {
+          syncTabletCountsLayout();
+          syncDesktopCountsTopSpacing();
+          syncWideCountsWorkspace();
+        }, delay);
+      });
+      const countsToolbarObserver = new MutationObserver(function () {
+        syncTabletCountsLayout();
+        syncWideCountsWorkspace();
+      });
+      countsToolbarObserver.observe(countsToolbar, { childList: true, subtree: true });
+
+      page.querySelector(".add-count-button").addEventListener("click", function () {
+        window.location.href = "add-inventory-count.html";
+      });
+
+      statusFilter.addEventListener("change", resetAndFilter);
+      storeFilter.addEventListener("change", resetAndFilter);
+      searchInput.addEventListener("input", resetAndFilter);
+      
+
+      rowsSelect.addEventListener("change", function () {
+        currentPage = 1;
+        renderTable();
+      });
+
+      page.querySelector(".previous-page").addEventListener("click", function () {
+        if (currentPage <= 1) return;
+        currentPage -= 1;
+        renderTable();
+      });
+
+      page.querySelector(".next-page").addEventListener("click", function () {
+        const totalPages = getTotalPages();
+        if (currentPage >= totalPages) return;
+        currentPage += 1;
+        renderTable();
+      });
+
+      pageInput.addEventListener("change", function () {
+        const requestedPage = Number(pageInput.value);
+        const totalPages = getTotalPages();
+        currentPage = Math.min(Math.max(requestedPage || 1, 1), totalPages);
+        renderTable();
+      });
+
+      renderStatusOptions();
+      loadInventoryCounts();
+      loadBranchFilterOptions();
+      applyFilters();
+      window.addEventListener("sakamoto:inventory-updated", loadInventoryCounts);
+      window.addEventListener("storage", function (event) {
+        if (event.key === "sakamotoInventoryUpdatedAt") loadInventoryCounts();
+      });
+
+      async function loadInventoryCounts() {
+        try {
+          const data = await fetchJson("/api/owner/inventory/counts");
+          counts = data.inventoryCounts || [];
+          filteredCounts = counts.slice();
+          renderStatusOptions();
+          applyFilters();
+        } catch (error) {
+          counts = [];
+          filteredCounts = [];
+          renderStatusOptions();
+          renderTable();
+        }
+      }
+
+      async function loadBranchFilterOptions() {
+        const selectedValue = storeFilter.value || "";
+        storeFilter.innerHTML = '<option value="" disabled>Loading branches...</option>';
+
+        try {
+          const data = await fetchJson("/api/shared/stores");
+          const stores = uniqueStores(data.stores || []);
+          storeFilter.innerHTML = (stores.length >= 2 ? '<option value="All branches">All branches</option>' : '') + stores.map(function (store) {
+            return '<option value="' + escapeHtml(store.name) + '">' + escapeHtml(store.name) + '</option>';
+          }).join("");
+
+          if (Array.from(storeFilter.options).some(function (option) { return option.value === selectedValue; })) {
+            storeFilter.value = selectedValue;
+          }
+        } catch (error) {
+          storeFilter.innerHTML = '<option value="" disabled>Branches unavailable</option>';
+        }
+
+        if (window.SakamotoResizeFilterSelects) window.SakamotoResizeFilterSelects(page);
+        applyFilters();
+      }
+
+      async function fetchJson(path) {
+        const response = await fetch(path, { headers: authHeaders() });
+        const data = await response.json().catch(function () { return {}; });
+        if (!response.ok) throw new Error(data.message || "Request failed.");
+        return data;
+      }
+
+      function authHeaders() {
+        const token = window.localStorage.getItem("sakamotoAuthToken") || window.sessionStorage.getItem("sakamotoAuthToken");
+        return token ? { Authorization: "Bearer " + token } : {};
+      }
+
+      function renderStatusOptions() {
+        const selectedValue = statusFilter.value || "All";
+        const statuses = Array.from(new Set(counts.map(function (count) {
+          return count.status;
+        }).filter(Boolean))).sort();
+
+        statusFilter.innerHTML = '<option value="All">All statuses</option>' + statuses.map(function (status) {
+          return '<option value="' + escapeHtml(status) + '">' + escapeHtml(status) + '</option>';
+        }).join("");
+
+        if (Array.from(statusFilter.options).some(function (option) { return option.value === selectedValue; })) {
+          statusFilter.value = selectedValue;
+        }
+      }
+
+      function uniqueStores(stores) {
+        const seen = new Set();
+        return stores.map(function (store) {
+          return { id: store.id, name: String(store.name || "").trim() };
+        }).filter(function (store) {
+          const key = store.id || store.name.toLowerCase();
+          if (!store.name || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+
+      function resetAndFilter() {
+        currentPage = 1;
+        applyFilters();
+      }
+
+      function applyFilters() {
+        const status = statusFilter.value;
+        const store = storeFilter.value;
+        const query = searchInput.value.trim().toLowerCase();
+
+        filteredCounts = counts.filter(function (count) {
+          const matchesStatus = status === "All" || count.status === status;
+          const matchesBranch = store === "All branches" || count.store === store;
+          const matchesSearch = !query || [
+            count.number,
+            count.dateCreated,
+            count.dateCompleted,
+            count.branch,
+            count.status,
+            count.reason,
+            count.notes
+          ].join(" ").toLowerCase().includes(query);
+
+          return matchesStatus && matchesBranch && matchesSearch;
+        });
+
+        renderTable();
+      }
+
+      function renderTable() {
+        countTotal.textContent = filteredCounts.length + " inventory count" + (filteredCounts.length === 1 ? "" : "s");
+        const rowsPerPage = Number(rowsSelect.value);
+        const totalPages = getTotalPages();
+        currentPage = Math.min(currentPage, totalPages);
+        pageInput.value = currentPage;
+        totalPagesLabel.textContent = "of " + totalPages;
+        page.querySelector(".previous-page").disabled = !filteredCounts.length || currentPage <= 1;
+        page.querySelector(".next-page").disabled = !filteredCounts.length || currentPage >= totalPages;
+        rowsSelect.disabled = !filteredCounts.length;
+
+        const startIndex = (currentPage - 1) * rowsPerPage;
+        const visibleCounts = filteredCounts.slice(startIndex, startIndex + rowsPerPage);
+
+        if (!visibleCounts.length) {
+          tableBody.innerHTML = '<tr class="empty-row"><td colspan="6">No inventory counts found.</td></tr>';
+          return;
+        }
+
+        tableBody.innerHTML = visibleCounts.map(function (count) {
+          return `
+            <tr class="count-row" tabindex="0" data-count-number="${escapeHtml(count.number)}">
+              <td>${escapeHtml(count.number)}</td>
+              <td>${escapeHtml(count.dateCreated)}</td>
+              <td>${escapeHtml(count.dateCompleted || "-")}</td>
+              <td>${escapeHtml(count.store)}</td>
+              <td><span class="status-pill ${count.status === "Completed" ? "status-completed" : "status-progress"}">${escapeHtml(count.status)}</span></td>
+              <td>${escapeHtml(count.notes || "")}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tableBody.querySelectorAll(".count-row").forEach(function (row) {
+          row.addEventListener("click", function () {
+            openCountDetails(row.dataset.countNumber);
+          });
+
+          row.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openCountDetails(row.dataset.countNumber);
+            }
+          });
+        });
+      }
+
+      function openCountDetails(number) {
+        window.location.href = "inventory-count-details.html?count=" + encodeURIComponent(number);
+      }
+
+      function getTotalPages() {
+        return Math.max(1, Math.ceil(filteredCounts.length / Number(rowsSelect.value)));
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[character];
+        });
+      }
+    });
+  </script>
+  <script src="../../../assets/js/workspace-tablet-toolbar-layout.js?v=owner-desktop-toolbar-1"></script>
+  <script src="../../../assets/js/owner-desktop-layout.js?v=owner-wide-layout-3"></script>
+</body>
+</html>

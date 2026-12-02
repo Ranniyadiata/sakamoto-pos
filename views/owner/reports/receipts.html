@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="../../../assets/css/role-workspace.css?workspace-table-colors=20261001-1&owner-sidebar-theme=20261001-1&v=reports-desktop-toolbar-3&theme=global-surface-color-fff1f3-2&report-heading-css-only=20261004-4&sidebar-label-color=20261007-3">
+  <style>
+    .report-page { display: grid; gap: 18px; max-width: 100%; min-width: 0; overflow: visible; }
+    .report-toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .date-picker { position: relative; }
+    .date-control, .filter-control, .search-field {
+      min-height: 42px; border: 1px solid #d8dde3; border-radius: 8px; background: #fff; color: #20242a;
+      display: inline-flex; align-items: center; gap: 10px; padding: 0 13px; font-size: .9rem; font-weight: 700;
+      box-shadow: 0 1px 2px rgba(17,24,39,.06);
+    }
+    .date-control { min-width: 290px; cursor: pointer; }
+    .date-control span { display: inline-flex; align-items: center; gap: 10px; }
+    .date-popover {
+      position: absolute; top: calc(100% + 10px); left: 0; width: min(620px, calc(100vw - 56px)); background: #fff;
+      border: 1px solid #dde1e6; border-radius: 10px; box-shadow: 0 18px 42px rgba(17,24,39,.16);
+      display: none; grid-template-columns: 190px minmax(0,1fr); z-index: 14001; max-height: min(360px, calc(100vh - 150px)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    }
+    .date-picker.open .date-popover { display: grid; }
+    .quick-ranges { display: grid; gap: 4px; padding: 12px; border-right: 1px solid #edf0f3; background: #fafbfc; }
+    .quick-range { border: 0; border-radius: 7px; background: transparent; color: #444b55; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 700; padding: 10px 12px; text-align: left; }
+    .quick-range:hover, .quick-range.active { background: #20242a; color: #fff; }
+    .manual-range { padding: 16px; display: grid; gap: 14px; }
+    .manual-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .input-field { display: grid; gap: 7px; }
+    .input-field label { color: #444b55; font-size: .78rem; font-weight: 800; }
+    .input-field input { width: 100%; height: 40px; border: 1px solid #d8dde3; border-radius: 8px; font: inherit; padding: 0 10px; }
+    .date-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .date-actions button { height: 38px; border: 1px solid #d8dde3; border-radius: 8px; background: #fff; color: #20242a; cursor: pointer; font: inherit; font-weight: 800; padding: 0 14px; }
+    .date-actions .apply-date { background: #20242a; border-color: #20242a; color: #fff; }
+    svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: #717680; flex: 0 0 auto; }
+    .filter-select {  border: 0; background: transparent; color: #20242a; font: inherit; font-weight: 700; outline: none;  }
+    .time-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .custom-time-controls { display: none; gap: 8px; }
+    .custom-time-controls.visible { display: flex; }
+    .time-select { height: 42px; min-width: 92px; border: 1px solid #d8dde3; border-radius: 8px; background: #fff; padding: 0 9px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .summary-card {
+      min-width: 0; background: #fff; border: 1px solid #dde1e6; border-radius: 6px; padding: 14px 16px;
+      display: grid; align-items: start; gap: 7px; box-shadow: 0 1px 3px rgba(17,24,39,.06);
+    }
+    .summary-card.incoming { border-left: 4px solid #16a34a; }
+    .summary-card.outgoing { border-left: 4px solid #dc2626; }
+    .summary-card.net { border-left: 4px solid #475569; }
+    .summary-label { color: #667085; font-size: .78rem; font-weight: 800; line-height: 1.2; }
+    .summary-value { margin: 0; color: #111827; font-size: 1.1rem; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+    .export-panel { background: #fff; border: 1px solid #dde1e6; border-radius: 10px; box-shadow: 0 12px 28px rgba(17,24,39,.06); min-width: 0; overflow: visible; }
+    .export-header { min-height: 58px; border-bottom: 1px solid #dde1e6; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 18px; flex-wrap: wrap; }
+    .export-header h2 { margin: 0; font-size: .95rem; text-transform: uppercase; }
+    .export-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .export-select, .search-button { height: 38px; border: 1px solid #d8dde3; border-radius: 8px; background: #fff; color: #20242a; font: inherit; font-size: .86rem; font-weight: 800; padding: 0 11px; cursor: pointer; }
+    .search-field input { width: 190px; border: 0; outline: 0; font: inherit; font-weight: 700; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: auto; max-height: 520px; scroll-behavior: smooth; scrollbar-width: thin; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+    .table-wrap::-webkit-scrollbar { height: 12px; }
+    .table-wrap::-webkit-scrollbar-track { background: #edf0f3; border-radius: 999px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #aeb6bf; border: 3px solid #edf0f3; border-radius: 999px; }
+    .report-table { width: max-content; min-width: 1080px; border-collapse: collapse; }
+    .report-table th, .report-table td { border-bottom: 1px solid #edf0f3; padding: 16px 18px; text-align: left; white-space: nowrap; }
+    .report-table th { position: sticky; top: 0; z-index: 2; background: #fff; color: #4b5563; font-size: .82rem; font-weight: 800; }
+    .report-table td { color: #111827; font-size: .92rem; font-weight: 700; }
+    .report-table th:last-child, .report-table td:last-child { text-align: right; }
+    .empty-row td { padding: 54px 18px; text-align: center !important; color: #717680; font-weight: 700; }
+    .empty-row strong { display: block; margin-bottom: 7px; color: #20242a; font-size: .98rem; }
+    .table-footer { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; flex-wrap: wrap; }
+    .pager, .table-settings { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: #20242a; font-size: .88rem; font-weight: 700; }
+    .pager button { width: 38px; height: 36px; border: 1px solid #d8dde3; background: #fff; border-radius: 8px; color: #20242a; cursor: pointer; font: inherit; font-size: 1.1rem; }
+    .small-input, .rows-select { height: 34px; border: 1px solid #d8dde3; border-radius: 7px; background: #fff; color: #20242a; font: inherit; padding: 0 9px; }
+    .small-input { width: 46px; text-align: center; }
+    @media (max-width: 900px) { .summary-grid { grid-template-columns: 1fr; } }
+    @media (min-width: 768px) and (max-width: 991px) {
+      .owner-page .report-page .report-toolbar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 14px !important;
+      }
+
+      .owner-page .report-page .report-toolbar > .date-picker {
+        flex: 0 1 auto !important;
+        order: 1 !important;
+        width: auto !important;
+        max-width: 100% !important;
+      }
+
+      .owner-page .report-page .report-toolbar > .time-filter {
+        order: 2 !important;
+      }
+
+      .owner-page .report-page .report-toolbar > .filter-control {
+        order: 3 !important;
+      }
+
+      .owner-page .report-page .report-toolbar > .filter-control:has(#employee-filter) {
+        order: 4 !important;
+      }
+
+      .owner-page .report-page .report-toolbar > :where(.time-filter, .filter-control),
+      .owner-page .report-page .report-toolbar > .time-filter > .filter-control {
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+@media (max-width: 760px) {
+      .date-picker, .date-control, .filter-control, .time-filter, .custom-time-controls, .time-select, .export-select, .search-field, .search-field input, .search-button { width: 100%; }
+      .date-popover { width: 100%; grid-template-columns: 1fr; }
+      .quick-ranges { border-right: 0; border-bottom: 1px solid #edf0f3; grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .manual-grid, .custom-time-controls { grid-template-columns: 1fr; }
+      .custom-time-controls.visible { display: grid; }
+      .export-header, .table-footer { align-items: flex-start; flex-direction: column; }
+      .export-actions { width: 100%; }
+    }
+    /* Report filter sizing and custom period layout */
+    .report-page .time-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .report-page .time-filter .filter-control {
+      width: auto !important;
+      min-width: 190px !important;
+      max-width: 100% !important;
+      background: #ffffff !important;
+      border: 1px solid #d8dde3 !important;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06) !important;
+    }
+
+    .report-page .filter-select {
+      width: auto !important;
+      min-width: 132px !important;
+      max-width: 180px !important;
+      color: #20242a !important;
+      background-color: transparent !important;
+      white-space: nowrap !important;
+      text-overflow: clip !important;
+    }
+
+    .owner-page .report-page .report-toolbar,
+    .owner-page .report-page .time-filter,
+    .owner-page .report-page .date-picker,
+    .owner-page .report-page .date-control,
+    .owner-page .report-page .filter-control {
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 13000 !important;
+    }
+
+    .owner-page .report-page .date-picker.open,
+    .owner-page .report-page .filter-control.system-select-open {
+      z-index: 14000 !important;
+    }
+
+    .owner-page .report-page .system-select-menu,
+    .owner-page .report-page .filter-control:has(#time-filter) .system-select-menu,
+    .owner-page .report-page .filter-control:has(#store-filter) .system-select-menu,
+    .owner-page .report-page .filter-control:has(#employee-filter) .system-select-menu {
+      z-index: 14001 !important;
+      max-height: min(360px, calc(100vh - 150px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .owner-page .report-page .export-panel,
+    .owner-page .report-page .table-wrap {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    .report-page .custom-time-controls {
+      gap: 10px !important;
+      min-width: 0;
+    }
+
+    @media (min-width: 761px) {
+      .report-page .time-filter {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+        width: auto !important;
+        overflow: visible !important;
+      }
+
+      .report-page .custom-time-controls.visible,
+      .report-page .custom-time-controls:not([hidden]) {
+        position: absolute !important;
+        left: 0 !important;
+        top: calc(100% + 8px) !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: max-content !important;
+        min-width: 286px !important;
+        max-width: min(360px, calc(100vw - 48px)) !important;
+        padding: 8px !important;
+        border: 1px solid #d8dde3 !important;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        box-shadow: 0 12px 28px rgba(17, 24, 39, 0.14) !important;
+        z-index: 14010 !important;
+        white-space: nowrap !important;
+      }
+
+      .report-page .custom-time-controls.visible::before,
+      .report-page .custom-time-controls:not([hidden])::before {
+        content: "" !important;
+        position: absolute !important;
+        left: 18px !important;
+        top: -6px !important;
+        width: 10px !important;
+        height: 10px !important;
+        background: #ffffff !important;
+        border-left: 1px solid #d8dde3 !important;
+        border-top: 1px solid #d8dde3 !important;
+        transform: rotate(45deg) !important;
+      }
+
+      .report-page .custom-time-controls.visible .time-select,
+      .report-page .custom-time-controls:not([hidden]) .time-select {
+        width: 112px !important;
+        min-width: 112px !important;
+        max-width: 112px !important;
+      }
+    }
+
+    .report-page .time-select {
+      height: 42px !important;
+      min-width: 104px !important;
+      border: 1px solid #d8dde3 !important;
+      border-radius: 8px !important;
+      background: #ffffff !important;
+      color: #20242a !important;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06) !important;
+      font-weight: 700 !important;
+      padding: 0 12px !important;
+    }
+
+    @media (max-width: 760px) {
+      .report-page .time-filter,
+      .report-page .time-filter .filter-control,
+      .report-page .filter-select,
+      .report-page .custom-time-controls,
+      .report-page .time-select {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .owner-page .receipt-detail-modal {
+        place-items: start center !important;
+        padding: 16px !important;
+        padding-top: max(16px, env(safe-area-inset-top)) !important;
+      }
+
+      .owner-page .receipt-detail-card {
+        width: 100% !important;
+        max-height: calc(100vh - 32px) !important;
+        border-radius: 0 !important;
+        margin-top: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+
+      .owner-page .receipt-detail-header {
+        flex: 0 0 auto !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 10 !important;
+        background: #fff !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        margin: -18px -18px 14px !important;
+        padding: 18px 18px 14px !important;
+      }
+
+      .owner-page .receipt-detail-actions {
+        flex: 0 0 auto !important;
+        position: sticky !important;
+        bottom: 0 !important;
+        z-index: 10 !important;
+        background: #fff !important;
+        border-top: 1px solid #e5e7eb !important;
+        margin: -18px -18px -18px !important;
+        padding: 14px 18px 18px !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
+
+      .owner-page .receipt-detail-content {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-owner-layout></div>
+  <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
+  <script src="../../../assets/js/api.js?v=receipts-report-fresh-2&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const page = document.querySelector(".owner-page");
+      if (!page) return;
+      page.innerHTML = `
+        <section class="report-page" aria-label="Receipts report">
+          ${filterMarkup()}
+          <section class="summary-grid" aria-label="Receipt summary">
+            <article class="summary-card net"><span class="summary-label">Total Receipts</span><strong class="summary-value">0</strong></article>
+            <article class="summary-card incoming"><span class="summary-label">Total Sales Amount</span><strong class="summary-value">₱0.00</strong></article>
+            <article class="summary-card outgoing"><span class="summary-label">Total Refund Amount</span><strong class="summary-value">₱0.00</strong></article>
+          </section>
+          <section class="export-panel" aria-label="Exportable receipts table">
+            <div class="export-header">
+              <h2 class="report-table-heading report-main-heading">Receipts &amp; Refunds</h2>
+              <div class="export-actions">
+                <label class="search-field"><svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3"></path><path d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg><input id="receipt-search" type="search" placeholder="Search receipts"></label>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead><tr><th>Receipt Number</th><th>Date and Time</th><th>Branch</th><th>Employee</th><th>Status</th><th>Payment Method</th><th>Reference Number</th><th>Total Amount</th></tr></thead>
+                <tbody><tr class="empty-row"><td colspan="8"><strong>No receipts found</strong>Receipt records will appear here after the database is connected.</td></tr></tbody>
+              </table>
+            </div>
+            ${footerMarkup()}
+          </section>
+        </section>`;
+      setupReport(page, "receipts-report");
+    });
+
+    function filterMarkup() {
+      return `<div class="report-toolbar">
+        <div class="date-picker"><button class="date-control" type="button" aria-label="Open date range picker" aria-expanded="false"><span><svg viewBox="0 0 24 24"><path d="M8 2v4"></path><path d="M16 2v4"></path><path d="M3 10h18"></path><path d="M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z"></path></svg><span data-date-label></span></span></button><div class="date-popover"><div class="quick-ranges"><button class="quick-range active" type="button" data-range="today">Today</button><button class="quick-range" type="button" data-range="yesterday">Yesterday</button><button class="quick-range" type="button" data-range="thisWeek">This Week</button><button class="quick-range" type="button" data-range="lastWeek">Last Week</button><button class="quick-range" type="button" data-range="thisMonth">This Month</button><button class="quick-range" type="button" data-range="lastMonth">Last Month</button><button class="quick-range" type="button" data-range="last7">Last 7 Days</button><button class="quick-range" type="button" data-range="last30">Last 30 Days</button></div><div class="manual-range"><div class="manual-grid"><div class="input-field"><label for="start-date">Start date</label><input id="start-date" type="date"></div><div class="input-field"><label for="end-date">End date</label><input id="end-date" type="date"></div></div><div class="date-actions"><button class="cancel-date" type="button">Cancel</button><button class="apply-date" type="button">Apply</button></div></div></div></div>
+        <div class="time-filter"><label class="filter-control" for="time-filter"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2"></path><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"></path></svg><select class="filter-select" id="time-filter" data-menu-skip-selected="true"><option value="allDay">All Day</option><option value="custom">Custom Period</option></select></label><div class="custom-time-controls"><select class="time-select" id="start-time"></select><select class="time-select" id="end-time"></select></div></div>
+        <div class="filter-control"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1-5H5l-1 5z"></path><path d="M5 10v10h14V10"></path></svg>All Branches</div>
+        <label class="filter-control" for="employee-filter"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg><select class="filter-select" id="employee-filter" aria-label="Employee filter" data-menu-skip-selected="true"><option value="">All Cashiers</option></select></label>
+      </div>`;
+    }
+    function footerMarkup() { return `<div class="table-footer"><div class="pager"><button type="button" aria-label="Previous page">Previous</button><button type="button" aria-label="Next page">Next</button><span>Page:</span><input class="small-input" type="text" value="1"><span>of 1</span></div><div class="table-settings"><span>Rows per page:</span><select class="rows-select"><option>10</option><option>25</option><option>50</option><option>100</option></select></div></div>`; }
+    function setupReport(page, filename) {
+      const tz = "Asia/Manila";
+      const picker = page.querySelector(".date-picker"), trigger = page.querySelector(".date-control"), label = page.querySelector("[data-date-label]");
+      const startInput = page.querySelector("#start-date"), endInput = page.querySelector("#end-date"), ranges = page.querySelectorAll(".quick-range");
+      const timeFilter = page.querySelector("#time-filter"), customTimes = page.querySelector(".custom-time-controls"), startTime = page.querySelector("#start-time"), endTime = page.querySelector("#end-time");
+      const toInput = d => d.toISOString().slice(0,10), addDays = (d,n) => { const x = new Date(d); x.setUTCDate(x.getUTCDate()+n); return x; };
+      function todayManila(){ const p = new Intl.DateTimeFormat("en-CA",{ timeZone: tz, year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date()); return new Date(Date.UTC(+p.find(x=>x.type==="year").value, +p.find(x=>x.type==="month").value-1, +p.find(x=>x.type==="day").value)); }
+      function fmt(v){ return new Date(v+"T00:00:00Z").toLocaleDateString("en-US",{ timeZone: tz, month:"short", day:"numeric", year:"numeric" }); }
+      function weekStart(d){ const day = d.getUTCDay(); return addDays(d, day === 0 ? -6 : 1 - day); }
+      function dateRanges(){ const t = todayManila(), y = addDays(t,-1), ws = weekStart(t), lws = addDays(ws,-7), ms = new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1)), me = new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)), lms = new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()-1,1)), lme = addDays(ms,-1); return { today:[toInput(t),toInput(t)], yesterday:[toInput(y),toInput(y)], thisWeek:[toInput(ws),toInput(addDays(ws,6))], lastWeek:[toInput(lws),toInput(addDays(lws,6))], thisMonth:[toInput(ms),toInput(me)], lastMonth:[toInput(lms),toInput(lme)], last7:[toInput(addDays(t,-6)),toInput(t)], last30:[toInput(addDays(t,-29)),toInput(t)] }; }
+      function setRange(s,e,a){ startInput.value=s; endInput.value=e; label.textContent = fmt(s)+" - "+fmt(e); ranges.forEach(b => b.classList.toggle("active", b.dataset.range === a)); }
+      ["12 AM","1 AM","2 AM","3 AM","4 AM","5 AM","6 AM","7 AM","8 AM","9 AM","10 AM","11 AM","12 PM","1 PM","2 PM","3 PM","4 PM","5 PM","6 PM","7 PM","8 PM","9 PM","10 PM","11 PM"].forEach((t,i)=>{ startTime.add(new Option(t,String(i))); endTime.add(new Option(t,String(i))); }); startTime.value="0"; endTime.value="23";
+      trigger.addEventListener("click",()=>{ const open = picker.classList.toggle("open"); trigger.setAttribute("aria-expanded", String(open)); });
+      ranges.forEach(b => b.addEventListener("click",()=>{ const r = dateRanges()[b.dataset.range]; setRange(r[0],r[1],b.dataset.range); }));
+      page.querySelector(".apply-date").addEventListener("click",()=>{ label.textContent = fmt(startInput.value)+" - "+fmt(endInput.value); ranges.forEach(b=>b.classList.remove("active")); picker.classList.remove("open"); });
+      page.querySelector(".cancel-date").addEventListener("click",()=>picker.classList.remove("open"));
+      timeFilter.addEventListener("change",()=>customTimes.classList.toggle("visible", timeFilter.value === "custom"));
+      function tableData(){ const table = page.querySelector(".report-table"); return { headers: Array.from(table.querySelectorAll("thead th")).map(c=>c.textContent.trim()), rows: Array.from(table.querySelectorAll("tbody tr:not(.empty-row)")).map(r=>Array.from(r.children).map(c=>c.textContent.trim())) }; }
+      function download(name, content, type){ const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+      function csv(){ const d = tableData(); const lines = [d.headers].concat(d.rows).map(r => r.map(v => `"${v.replace(/"/g,'""')}"`).join(",")); download(filename+".csv", lines.join("\n"), "text/csv;charset=utf-8"); }
+      function excel(){ const d = tableData(); const h = d.headers.map(v=>"<th>"+v+"</th>").join(""); const rows = d.rows.map(r=>"<tr>"+r.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join(""); download(filename+".xls", "<table><thead><tr>"+h+"</tr></thead><tbody>"+rows+"</tbody></table>", "application/vnd.ms-excel"); }
+      document.addEventListener("click", e => { if (!picker.contains(e.target)) picker.classList.remove("open"); });
+      const defaultRange = window.SakamotoReportDateRangePicker.getDefaultDateRange();
+      setRange(defaultRange[0], defaultRange[1], "");
+    }
+  </script>
+  <script src="../../../assets/vendor/qrcode-generator.js?v=2.0.4"></script>
+  <script src="../../../assets/js/receipt-qr.js?v=single-qr-label-1"></script>
+  <script src="../../../assets/js/receipt-renderer.js?v=offline-reference-4"></script>
+  <script src="../../../assets/js/report-date-range-picker.js?v=shared-report-filters-1"></script>
+  <script src="../../../assets/js/report-export-modal.js?v=20261129-3"></script>
+  <script src="../../../assets/js/receipts-report.js?v=receipts-store-center-1&mobile-fields-size=20261024-1&summary-fields-design=20261024-2&displayed-fields-label-weight=20261024-1&displayed-fields-font-family=20261024-1&pdf-export-no-csv=20261203-1&pdf-row-spacing=20261203-1&pdf-discount-width=20261203-1"></script>
+  <script src="../../../assets/js/report-tablet-filter-layout.js?v=adaptive-filter-wrap-8"></script>
+</body>
+</html>

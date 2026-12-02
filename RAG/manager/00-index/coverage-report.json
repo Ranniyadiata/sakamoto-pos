@@ -1,0 +1,41 @@
+{
+  "role": "manager",
+  "registered_document_count": 58,
+  "by_module": {
+    "customers": 1,
+    "employees": 1,
+    "inventory": 21,
+    "notifications": 1,
+    "products": 11,
+    "purchasing": 8,
+    "reports": 10,
+    "store-settings": 5
+  },
+  "by_permission_group": {
+    "customers": 1,
+    "cashierList": 1,
+    "inventory": 29,
+    "notifications": 1,
+    "product": 11,
+    "reports": 10,
+    "store": 5
+  },
+  "by_verification_status": {
+    "fully_verified": 2,
+    "partially_verified": 56
+  },
+  "unavailable_pages": [
+    {
+      "source_html": "views/manager/customer/customer.html",
+      "behavior": "Redirects to Manager Sales Summary; not an active Customer page."
+    },
+    {
+      "source_html": "views/manager/customer/loyalty-history.html",
+      "behavior": "Redirects to Manager Sales Summary; not an active Customer page."
+    },
+    {
+      "source_html": "views/manager/customer/point-adjustment.html",
+      "behavior": "Redirects to Manager Sales Summary; not an active Customer page."
+    }
+  ]
+}

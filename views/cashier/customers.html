@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/assets/images/cropped_circle_image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakamoto Convenience Store</title>
+  <link rel="stylesheet" href="assets/cashier.css?v=modal-guard-2&sidebar-label-color=20261007-3">
+</head>
+<body class="cashier-no-nav cashier-secondary-page">
+  <main class="cashier-shell">
+    <section class="cashier-main">
+      <section class="content cashier-customer-page">
+        <div class="held-page-toolbar customer-page-toolbar">
+          <a class="held-back-button" href="dashboard.html" aria-label="Back to POS">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+          </a>
+          <span class="status-pill">No customer selected</span>
+        </div>
+        <div class="two-column">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Scan Customer</h2>
+            <button class="ghost-button" type="button">Open Scanner</button>
+          </div>
+          <div class="search-row">
+            <input type="search" placeholder="Scan customer QR or enter code" aria-label="Customer QR or code">
+            <button class="primary-button" type="button">Lookup</button>
+          </div>
+          <div class="summary">
+            <div class="empty-state compact">
+              <div>
+                <strong>No customer selected</strong>
+                <p>Scan a customer QR code or enter a customer code.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <h2>Redeem Item</h2>
+            <span class="badge info">QR required</span>
+          </div>
+          <div class="form-row">
+            <input type="search" placeholder="Scan redeem item QR code" aria-label="Redeem QR code">
+          </div>
+          <div class="cart-list">
+            <div class="empty-state compact">
+              <div>
+                <strong>No redeem item scanned</strong>
+                <p>Eligible items will appear after a valid QR scan.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="../../assets/js/api.js?v=shift-summary-page-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="assets/cashier-lock.js?v=cashier-lock-9"></script>
+  <script src="assets/cashier.js?v=cashier-logout-modal-1"></script>
+</body>
+</html>
