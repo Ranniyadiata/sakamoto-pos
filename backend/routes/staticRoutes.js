@@ -137,13 +137,6 @@ function createStaticRoutes(publicRoot) {
     requireReceivingReportsOwner,
     sendPwaHtml(publicRoot, "views", "owner", "reports", "receiving-report-details.html")
   );
-  router.get(
-    "/view/owner/reports/sales-by-payment-type.html",
-    requirePageAuth,
-    serveLockedSessionPage,
-    allowPageRoles("owner"),
-    (_req, res) => res.redirect(302, "/views/owner/reports/sales-by-payment-type.html")
-  );
   router.use("/views/owner", logOwnerNavigationRequest, requirePageAuth, serveLockedSessionPage, allowPageRoles("owner"), createPwaHtmlHandler(ownerRoot), express.static(ownerRoot));
   const adminRoot = path.join(publicRoot, "views", "admin");
   router.use("/views/admin", requirePageAuth, serveLockedSessionPage, allowPageRoles("admin"), createPwaHtmlHandler(adminRoot), express.static(adminRoot));

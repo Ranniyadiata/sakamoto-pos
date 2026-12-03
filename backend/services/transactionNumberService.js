@@ -69,7 +69,7 @@ function normalizeReceiptNumber(value) {
 
 function receiptNumberWithoutNbspSql(column) {
   return "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(" + column +
-    ", '&#xA0;', ''), '&#xa0;', ''), '&#160;', ''), '&nbsp;', ''), CHAR(160), '')";
+    ", '&#xA0;', ''), '&#xa0;', ''), '&#160;', ''), '&nbsp;', ''), CONVERT(X'C2A0' USING utf8mb4), '')";
 }
 
 module.exports = {

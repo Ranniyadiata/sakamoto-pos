@@ -63,7 +63,6 @@
         icon: chartIcon,
         children: [
           ["Sales Summary", "reports/sales-summary.html"],
-          ["Sales by Payment Type", "reports/sales-by-payment-type.html"],
           ["Sales by Item", "reports/sales-by-item.html"],
           ["Sales by Category", "reports/sales-by-category.html"],
           ["Sales by Cashier", "reports/sales-by-employee.html"],
