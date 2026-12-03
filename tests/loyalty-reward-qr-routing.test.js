@@ -14,7 +14,9 @@ test("reward redemption QR codes include a loyalty reward type identifier", () =
 
   assert.match(service, /const LOYALTY_REWARD_PREFIX = "LOYALTY_REWARD:"/);
   assert.match(service, /const redemptionPayload = LOYALTY_REWARD_PREFIX \+ redemptionCode/);
-  assert.match(service, /qr_token VARCHAR\(128\) DEFAULT NULL UNIQUE/);
+  assert.match(service, /qr_token VARCHAR\(128\) DEFAULT NULL,/);
+  assert.match(service, /ADD COLUMN qr_token VARCHAR\(128\) DEFAULT NULL AFTER redemption_code/);
+  assert.match(service, /ADD UNIQUE KEY uq_reward_claims_qr_token \(qr_token\)/);
   assert.match(service, /redemptionPayload/);
   assert.match(service, /qr_payload, qr_svg, status, expires_at\)/);
   assert.match(service, /const REWARD_QR_EXPIRATION_MINUTES = 20/);

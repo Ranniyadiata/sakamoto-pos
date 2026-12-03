@@ -2,7 +2,12 @@
 const crypto = require("crypto");
 const qrFactory = require("qrcode-generator");
 const pool = require("../config/database");
-const { ensureCashierTransactionTables, ensureEmployeeTables, ensureRedeemItemsTable } = require("./databaseSchemaService");
+const {
+  ensureCashierTransactionTables,
+  ensureEmployeeTables,
+  ensurePersistentSchemaInitialization,
+  ensureRedeemItemsTable
+} = require("./databaseSchemaService");
 const {
   calculateExpiredLoyaltyPoints,
   calculateLoyaltyPointsForPurchase,
@@ -34,7 +39,23 @@ function serverTimePayload() {
   };
 }
 
-async function ensureCustomerLoyaltyTables() {
+let customerLoyaltyTablesPromise = null;
+
+function ensureCustomerLoyaltyTables() {
+  if (!customerLoyaltyTablesPromise) {
+    customerLoyaltyTablesPromise = ensurePersistentSchemaInitialization(
+      "customer-loyalty-schema-2026-12-04",
+      "sakamoto:customer-loyalty-init",
+      initializeCustomerLoyaltyTables
+    ).catch(function (error) {
+      customerLoyaltyTablesPromise = null;
+      throw error;
+    });
+  }
+  return customerLoyaltyTablesPromise;
+}
+
+async function initializeCustomerLoyaltyTables() {
   await ensureEmployeeTables();
   await ensureRedeemItemsTable();
   await pool.execute(
@@ -1270,7 +1291,7 @@ async function ensureCustomerRewardClaimsTable() {
       points_used INT UNSIGNED NOT NULL DEFAULT 0,
       balance_after INT UNSIGNED NOT NULL DEFAULT 0,
       redemption_code VARCHAR(80) NOT NULL UNIQUE,
-      qr_token VARCHAR(128) DEFAULT NULL UNIQUE,
+      qr_token VARCHAR(128) DEFAULT NULL,
       qr_payload VARCHAR(255) NOT NULL UNIQUE,
       qr_svg LONGTEXT NOT NULL,
       status ENUM('pending_claim', 'claimed', 'cancelled', 'expired') NOT NULL DEFAULT 'pending_claim',
@@ -1341,7 +1362,7 @@ async function ensureCustomerRewardClaimsTable() {
     if (!error || error.code !== "ER_DUP_FIELDNAME") throw error;
   }
   try {
-    await pool.execute("ALTER TABLE customer_reward_claims_live ADD COLUMN qr_token VARCHAR(128) DEFAULT NULL UNIQUE AFTER redemption_code");
+    await pool.execute("ALTER TABLE customer_reward_claims_live ADD COLUMN qr_token VARCHAR(128) DEFAULT NULL AFTER redemption_code");
   } catch (error) {
     if (!error || error.code !== "ER_DUP_FIELDNAME") throw error;
   }
@@ -1354,6 +1375,22 @@ async function ensureCustomerRewardClaimsTable() {
     await pool.execute("UPDATE customer_reward_claims_live SET qr_token = NULL WHERE qr_token = ''");
   } catch (error) {
     if (!error || error.code !== "ER_BAD_FIELD_ERROR") throw error;
+  }
+  const [qrTokenIndexRows] = await pool.execute(
+    `SELECT 1
+     FROM information_schema.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'customer_reward_claims_live'
+       AND COLUMN_NAME = 'qr_token'
+       AND NON_UNIQUE = 0
+     LIMIT 1`
+  );
+  if (!qrTokenIndexRows.length) {
+    try {
+      await pool.execute("ALTER TABLE customer_reward_claims_live ADD UNIQUE KEY uq_reward_claims_qr_token (qr_token)");
+    } catch (error) {
+      if (!error || error.code !== "ER_DUP_KEYNAME") throw error;
+    }
   }
   try {
     await pool.execute("ALTER TABLE customer_reward_claims_live ADD COLUMN transaction_id INT UNSIGNED DEFAULT NULL AFTER ledger_id");

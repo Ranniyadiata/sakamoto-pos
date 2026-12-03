@@ -2,8 +2,6 @@ const pool = require("../config/database");
 const { receiptNumberWithoutNbspSql, legacyRefundSequenceRows } = require("./transactionNumberService");
 
 let cashierTransactionTablesPromise = null;
-let employeeTablesPromise = null;
-let storesTablePromise = null;
 let storeConfigurationTablePromise = null;
 let notificationTablesPromise = null;
 
@@ -18,6 +16,12 @@ function oncePerProcess(initializer) {
     }
     return promise;
   };
+}
+
+function oncePerPersistentSchema(schemaKey, lockName, initializer) {
+  return oncePerProcess(function () {
+    return ensurePersistentSchemaInitialization(schemaKey, lockName, initializer);
+  });
 }
 
 function isDuplicateConstraintError(error) {
@@ -64,7 +68,13 @@ async function ensureProductAliasesTable() {
   );
 }
 
-async function ensureDiscountsTable() {
+const ensureDiscountsTable = oncePerPersistentSchema(
+  "discounts-schema-2026-12-04",
+  "sakamoto:discounts-schema",
+  initializeDiscountsTable
+);
+
+async function initializeDiscountsTable() {
   await pool.execute(
     `CREATE TABLE IF NOT EXISTS discounts (
       id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -142,15 +152,11 @@ async function ensureRedeemItemsTable() {
   }
 }
 
-function ensureStoresTable() {
-  if (!storesTablePromise) {
-    storesTablePromise = initializeStoresTable().catch(function (error) {
-      storesTablePromise = null;
-      throw error;
-    });
-  }
-  return storesTablePromise;
-}
+const ensureStoresTable = oncePerPersistentSchema(
+  "stores-schema-2026-12-04",
+  "sakamoto:stores-schema",
+  initializeStoresTable
+);
 
 async function initializeStoresTable() {
   await pool.execute(
@@ -384,15 +390,11 @@ async function ensureSuppliersTable() {
   }
 }
 
-function ensureEmployeeTables() {
-  if (!employeeTablesPromise) {
-    employeeTablesPromise = initializeEmployeeTables().catch(function (error) {
-      employeeTablesPromise = null;
-      throw error;
-    });
-  }
-  return employeeTablesPromise;
-}
+const ensureEmployeeTables = oncePerPersistentSchema(
+  "employee-schema-2026-12-04",
+  "sakamoto:employee-schema",
+  initializeEmployeeTables
+);
 
 async function initializeEmployeeTables() {
   await ensureStoresTable();
@@ -1180,8 +1182,18 @@ async function ensureCashierAccountSwitchLogsTable() {
   );
 }
 
-const ensureProductStoreAvailability = oncePerProcess(initializeProductStoreAvailability);
-const ensureProductVariantTables = oncePerProcess(initializeProductVariantTables);
+const ensureProductStoreAvailability = oncePerProcess(function () {
+  return ensurePersistentSchemaInitialization(
+    "product-store-availability-schema-2026-12-04",
+    "sakamoto:product-store-schema",
+    initializeProductStoreAvailability
+  );
+});
+const ensureProductVariantTables = oncePerPersistentSchema(
+  "product-variant-schema-2026-12-04",
+  "sakamoto:product-variant-schema",
+  initializeProductVariantTables
+);
 
 async function initializeProductVariantTables() {
   await ensureProductStoreAvailability();
@@ -1502,7 +1514,13 @@ async function ensureProductStoreInventoryTable() {
   );
 }
 
-const ensureInventoryBatchTables = oncePerProcess(initializeInventoryBatchTables);
+const ensureInventoryBatchTables = oncePerProcess(function () {
+  return ensurePersistentSchemaInitialization(
+    "inventory-batch-schema-2026-12-04",
+    "sakamoto:inventory-batch-schema",
+    initializeInventoryBatchTables
+  );
+});
 
 async function initializeInventoryBatchTables() {
   await ensureSuppliersTable();
@@ -1901,6 +1919,45 @@ async function ensureCashierTransactionTablesWithPersistentGuard() {
     if (lockAcquired) {
       try {
         await connection.execute("SELECT RELEASE_LOCK(?)", [CASHIER_TRANSACTION_SCHEMA_LOCK]);
+      } catch (_error) {
+        // Closing the connection also releases the advisory lock.
+      }
+    }
+    connection.release();
+  }
+}
+
+async function ensurePersistentSchemaInitialization(schemaKey, lockName, initializer) {
+  const connection = await pool.getConnection();
+  let lockAcquired = false;
+  try {
+    const [lockRows] = await connection.execute("SELECT GET_LOCK(?, 10) AS acquired", [lockName]);
+    lockAcquired = Number(lockRows[0] && lockRows[0].acquired) === 1;
+    if (!lockAcquired) {
+      const error = new Error("Database schema initialization is already running.");
+      error.code = "ER_LOCK_WAIT_TIMEOUT";
+      throw error;
+    }
+    await connection.execute(
+      `CREATE TABLE IF NOT EXISTS sakamoto_app_initialization_state (
+        schema_key VARCHAR(64) NOT NULL PRIMARY KEY,
+        completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`
+    );
+    const [markerRows] = await connection.execute(
+      "SELECT schema_key FROM sakamoto_app_initialization_state WHERE schema_key = ? LIMIT 1",
+      [schemaKey]
+    );
+    if (markerRows.length) return;
+    await initializer();
+    await connection.execute(
+      "INSERT INTO sakamoto_app_initialization_state (schema_key) VALUES (?) ON DUPLICATE KEY UPDATE completed_at = CURRENT_TIMESTAMP",
+      [schemaKey]
+    );
+  } finally {
+    if (lockAcquired) {
+      try {
+        await connection.execute("SELECT RELEASE_LOCK(?)", [lockName]);
       } catch (_error) {
         // Closing the connection also releases the advisory lock.
       }
@@ -3405,6 +3462,7 @@ module.exports = {
   ensureManualPurchaseTables,
   ensureManualPurchaseListTables,
   ensureCashierTransactionTables,
+  ensurePersistentSchemaInitialization,
   ensureCashierSessionLockLogsTable,
   ensureCashierAccountSwitchLogsTable,
   ensureNotificationTables,
