@@ -223,7 +223,8 @@ async function refreshSessionUser(token, session, context) {
     logSessionRefresh("join", token, userId, context);
     return withTimeout(session.refreshPromise, SESSION_REFRESH_TIMEOUT_MS, "Session refresh");
   }
-  if (session.user && session.refreshedAt && now - session.refreshedAt < SESSION_REFRESH_TTL_MS) {
+  if (session.user && session.refreshedAt && now - session.refreshedAt < SESSION_REFRESH_TTL_MS &&
+      mayReuseCachedSessionUser(session)) {
     logSessionRefresh("cache", token, userId, context);
     return session.user;
   }
@@ -234,6 +235,16 @@ async function refreshSessionUser(token, session, context) {
   } finally {
     session.refreshPromise = null;
   }
+}
+
+function mayReuseCachedSessionUser(session) {
+  const user = session && session.user;
+  if (String(user && user.role || "").toLowerCase() !== "cashier") return true;
+  const branches = user.assignedBranches || user.assigned_branches || [];
+  // A branch choice may be saved by another Vercel function instance. Always
+  // refresh multi-branch cashier context so a warm instance cannot keep using
+  // a stale branchless (or previously selected) session.
+  return Array.isArray(branches) && branches.length === 1;
 }
 
 async function performSessionRefresh(token, session, userId, context) {
@@ -492,6 +503,7 @@ module.exports = {
   stopSessionCleanupWorker,
   getSessionState,
   getCurrentUser,
+  mayReuseCachedSessionUser,
   lockCurrentSession,
   requireCashierActiveBranch,
   unlockCurrentSession,
