@@ -27,7 +27,7 @@ if (!["local", "vercel-blob"].includes(objectStorageProvider)) {
 if (process.env.VERCEL === "1" && objectStorageProvider !== "vercel-blob") {
   throw new Error("Vercel deployments require OBJECT_STORAGE_PROVIDER=vercel-blob.");
 }
-if (objectStorageProvider === "vercel-blob" && !blobReadWriteToken && !vercelOidcToken) {
+if (objectStorageProvider === "vercel-blob" && !blobReadWriteToken && !vercelOidcToken && process.env.VERCEL !== "1") {
   throw new Error("Vercel Blob requires BLOB_READ_WRITE_TOKEN or VERCEL_OIDC_TOKEN.");
 }
 if (process.env.VERCEL === "1" && cronSecret.length < 32) {

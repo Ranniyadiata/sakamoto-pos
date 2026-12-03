@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const storage = require("../backend/services/objectStorageService");
@@ -19,10 +20,31 @@ test("private Blob references accept safe scoped pathnames and reject traversal"
 test("Vercel Blob auth supports OIDC without sending an empty static token", function () {
   const env = fs.readFileSync(path.join(root, "backend", "config", "env.js"), "utf8");
   const service = fs.readFileSync(path.join(root, "backend", "services", "objectStorageService.js"), "utf8");
-  assert.match(env, /BLOB_READ_WRITE_TOKEN or VERCEL_OIDC_TOKEN/);
+  assert.match(env, /!blobReadWriteToken && !vercelOidcToken && process\.env\.VERCEL !== "1"/);
   assert.match(service, /function blobAuthOptions\(\)[\s\S]*?return token \? \{ token \} : \{\}/);
   assert.match(service, /\.\.\.blobAuthOptions\(\)/);
   assert.doesNotMatch(service, /token: env\.objectStorage\.readWriteToken/);
+});
+
+test("Vercel runtime permits private Blob OIDC without a static token", function () {
+  const result = spawnSync(process.execPath, ["-e", "require('./backend/config/env')"], {
+    cwd: root,
+    encoding: "utf8",
+    env: {
+      NODE_ENV: "production",
+      VERCEL: "1",
+      OBJECT_STORAGE_PROVIDER: "vercel-blob",
+      CRON_SECRET: "c".repeat(32),
+      OFFLINE_APPROVAL_SIGNING_SECRET: "s".repeat(32),
+      DB_HOST: "database.example.test",
+      DB_USER: "app-user",
+      DB_PASSWORD: "test-only-password",
+      DB_NAME: "sakamoto",
+      DB_SSL: "1"
+    }
+  });
+
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
 test("Vercel uploads bypass base64 request bodies and private reads keep authorization checks", function () {
