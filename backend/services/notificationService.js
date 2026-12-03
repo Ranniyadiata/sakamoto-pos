@@ -339,7 +339,7 @@ async function notificationRecipientEmails(recipientIds, notification, notificat
        AND users.email IS NOT NULL
        AND users.email <> ''
        AND LOWER(roles.name) IN ('owner', 'admin', 'manager')
-       GROUP BY users.id`,
+       GROUP BY users.id, roles.name`,
       [idChunk]
     );
     rows.push(...chunkRows);
@@ -1427,7 +1427,7 @@ async function notificationActor(notification) {
      LEFT JOIN user_stores ON user_stores.user_id = users.id
      LEFT JOIN stores ON stores.id = user_stores.store_id
      WHERE users.id = ?
-     GROUP BY users.id
+     GROUP BY users.id, roles.name
      LIMIT 1`,
     [id]
   );

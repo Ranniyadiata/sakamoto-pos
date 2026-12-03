@@ -225,7 +225,7 @@ async function listEmployees(options) {
      LEFT JOIN user_stores ON user_stores.user_id = users.id
      LEFT JOIN stores ON stores.id = user_stores.store_id
      WHERE ${whereClauses.join(" AND ")}
-     GROUP BY users.id
+     GROUP BY users.id, roles.name
      ORDER BY users.created_at DESC, users.id DESC`,
     values
   );
@@ -349,7 +349,7 @@ async function resendInvitation(id, context) {
      LEFT JOIN stores ON stores.id = user_stores.store_id
      WHERE users.id = ? AND users.is_active = 1
        AND ${managerCashierScope ? "roles.name = 'cashier'" : EMPLOYEE_ROLE_FILTER_SQL}
-     GROUP BY users.id
+     GROUP BY users.id, roles.name
      LIMIT 1`,
     [employeeId]
   );
@@ -606,7 +606,7 @@ async function assertManagerCanManageEmployee(connection, employeeId, context, o
      LEFT JOIN user_stores ON user_stores.user_id = users.id
      WHERE users.id = ?
        ${activeCondition}
-     GROUP BY users.id
+     GROUP BY users.id, roles.name
      LIMIT 1`,
     [employeeId]
   );

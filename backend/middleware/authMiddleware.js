@@ -252,7 +252,7 @@ async function performSessionRefresh(token, session, userId, context) {
      LEFT JOIN user_stores ON user_stores.user_id = users.id
      LEFT JOIN stores ON stores.id = user_stores.store_id
      WHERE users.id = ? AND users.is_active = 1 AND users.is_activated = 1
-     GROUP BY users.id
+     GROUP BY users.id, roles.name
      LIMIT 1`,
     [userId],
     { label: "session user refresh" }
