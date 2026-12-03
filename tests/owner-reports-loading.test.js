@@ -54,7 +54,7 @@ test("report API requests abort when the backend does not respond", async functi
 
   await assert.rejects(
     loaded.api.getSalesByItemReport({}),
-    /Report request timed out after 15 seconds/
+    /Report request timed out after 45 seconds/
   );
   assert.deepEqual(urls, ["/api/owner/reports/sales-by-item"]);
   assert.equal(loaded.errors.length, 1);

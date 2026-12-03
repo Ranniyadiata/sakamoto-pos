@@ -1,4 +1,5 @@
 (function () {
+  const REPORT_REQUEST_TIMEOUT_MS = 45000;
   const metrics = {
     grossSales: "Gross Sales",
     refunds: "Refunds",
@@ -500,8 +501,8 @@
             ? window.SakamotoApi.getSalesSummaryReport(previousParams).catch(function () { return null; })
             : Promise.resolve(null)
         ]),
-        15000,
-        "Sales summary request timed out. Check the server/database connection and try again."
+        REPORT_REQUEST_TIMEOUT_MS,
+        "Sales summary request timed out after 45 seconds. Check the server/database connection and try again."
       );
       if (JSON.stringify(currentReportParams(page)) !== requestKey) return;
       const result = results[0];

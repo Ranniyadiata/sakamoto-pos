@@ -2281,13 +2281,24 @@ async function ensureCashierTransactionTablesInternal() {
   );
   await pool.execute(
     `INSERT INTO pos_transaction_number_sequences (sequence_date, number_prefix, last_sequence)
-     SELECT STR_TO_DATE(SUBSTRING(refund_reference, 4, 6), '%y%m%d'),
+     SELECT sequence_date,
             'RF',
-            MAX(CAST(SUBSTRING_INDEX(refund_reference, '-', -1) AS UNSIGNED))
-     FROM cashier_refund_audit_entries
-     WHERE refund_reference REGEXP '^RF-[0-9]{6}-[0-9]{3,}$'
-       AND STR_TO_DATE(SUBSTRING(refund_reference, 4, 6), '%y%m%d') IS NOT NULL
-     GROUP BY STR_TO_DATE(SUBSTRING(refund_reference, 4, 6), '%y%m%d')
+            MAX(sequence_number)
+     FROM (
+       SELECT CASE
+                WHEN refund_reference REGEXP '^RF-[0-9]{6}-[0-9]{3,}$'
+                THEN STR_TO_DATE(SUBSTRING(refund_reference, 4, 6), '%y%m%d')
+                ELSE NULL
+              END AS sequence_date,
+              CASE
+                WHEN refund_reference REGEXP '^RF-[0-9]{6}-[0-9]{3,}$'
+                THEN CAST(SUBSTRING_INDEX(refund_reference, '-', -1) AS UNSIGNED)
+                ELSE NULL
+              END AS sequence_number
+       FROM cashier_refund_audit_entries
+     ) refund_sequences
+     WHERE sequence_date IS NOT NULL
+     GROUP BY sequence_date
      ON DUPLICATE KEY UPDATE last_sequence = GREATEST(last_sequence, VALUES(last_sequence))`
   );
 }

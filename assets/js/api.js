@@ -4,6 +4,7 @@
   const apiBase = resolveApiBase();
   const roleBase = getRoleBase();
   const BACKGROUND_REQUEST_TIMEOUT_MS = 8000;
+  const REPORT_REQUEST_TIMEOUT_MS = 45000;
 
   window.SakamotoApi = {
     getActivityLogs(params) {
@@ -1302,7 +1303,7 @@ saveNotificationEmailPreferences(preferences) {
   async function request(path, options) {
     const requestOptions = options || {};
     const isReportRequest = /^\/api\/(?:owner|manager)\/reports(?:\/|$)/i.test(path);
-    const requestedTimeoutMs = isReportRequest ? 15000 : Number(requestOptions.requestTimeoutMs);
+    const requestedTimeoutMs = isReportRequest ? REPORT_REQUEST_TIMEOUT_MS : Number(requestOptions.requestTimeoutMs);
     const timeoutMs = Number.isFinite(requestedTimeoutMs) && requestedTimeoutMs > 0
       ? requestedTimeoutMs
       : 0;
@@ -1376,7 +1377,7 @@ saveNotificationEmailPreferences(preferences) {
       } catch (error) {
         const requestError = timedOut
           ? Object.assign(new Error(isReportRequest
-            ? "Report request timed out after 15 seconds. Check the server/database connection and try again."
+            ? "Report request timed out after 45 seconds. Check the server/database connection and try again."
             : "Background request timed out after " + timeoutMs + "ms."), {
             code: isReportRequest ? "REPORT_REQUEST_TIMEOUT" : "API_REQUEST_TIMEOUT"
           })
