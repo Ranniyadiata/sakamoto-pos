@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const schema = fs.readFileSync(path.join(root, "backend/services/databaseSchemaService.js"), "utf8");
+const database = fs.readFileSync(path.join(root, "backend/config/database.js"), "utf8");
 const loyalty = fs.readFileSync(path.join(root, "backend/services/customerLoyaltyService.js"), "utf8");
 const productService = fs.readFileSync(path.join(root, "backend/services/productService.js"), "utf8");
 
@@ -21,7 +22,11 @@ test("checkout schema dependencies use persistent completion markers across serv
   });
   assert.match(loyalty, /customer-loyalty-schema-2026-12-04/);
   assert.match(schema, /SELECT GET_LOCK\(\?, 10\) AS acquired/);
-  assert.match(productService, /await ensureInventoryBatches\(\);[\s\S]*?await ensureDiscountsTable\(\);[\s\S]*?await ensureEmployeeTables\(\);[\s\S]*?await ensureCustomerLoyaltyTables\(\);/);
+  assert.match(database, /mysql\.createPool\(Object\.assign\(\{\}, databaseConnectionOptions,/);
+  assert.match(database, /pool\.createDedicatedConnection = function \(\) \{\s*return mysql\.createConnection\(databaseConnectionOptions\);/);
+  assert.match(schema, /typeof pool\.createDedicatedConnection === "function"\s*\? await pool\.createDedicatedConnection\(\)/);
+  assert.match(productService, /await ensureInventoryBatches\(\);[\s\S]*?await ensureDiscountsTable\(\);[\s\S]*?await ensureEmployeeTables\(\);[\s\S]*?if \(uniqueRewardRedemptionCodes\.length\) await ensureCustomerLoyaltyTables\(\);/);
+  assert.doesNotMatch(productService, /await ensureEmployeeTables\(\);\s*await ensureCustomerLoyaltyTables\(\);/);
 });
 
 test("reward QR token uniqueness is added separately from its column for TiDB compatibility", function () {

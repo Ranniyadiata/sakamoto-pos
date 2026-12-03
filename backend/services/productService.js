@@ -3481,7 +3481,6 @@ async function completeCashierSaleAttempt(body, user) {
   await ensureInventoryBatches();
   await ensureDiscountsTable();
   await ensureEmployeeTables();
-  await ensureCustomerLoyaltyTables();
   const saleStoreId = resolveCashierSaleStoreId(body || {}, user || {});
   if (!saleStoreId) throw httpError(400, "Cashier sales require an assigned branch.");
   const saleStatus = normalizeSaleStatus(body?.status || body?.transactionStatus || "Completed");
@@ -3524,6 +3523,10 @@ async function completeCashierSaleAttempt(body, user) {
   if (!saleItems.length && !uniqueRewardRedemptionCodes.length) {
     throw httpError(400, "Add at least one item to complete the sale.");
   }
+  // Regular sales do not touch loyalty tables. Initialize them only for a
+  // reward redemption; customer QR lookup initializes them when a customer is
+  // actually attached to the sale.
+  if (uniqueRewardRedemptionCodes.length) await ensureCustomerLoyaltyTables();
   const saleCustomer = await resolveSaleCustomer(body || {});
 
   const connection = await pool.getConnection();
