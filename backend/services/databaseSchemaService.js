@@ -955,25 +955,84 @@ async function getAvailableForeignKeyName(baseName) {
 
 async function backfillRedeemItemProductIds() {
   try {
-    await pool.execute(
-      `UPDATE redeem_items
-       JOIN products
-         ON products.id = (
-           SELECT matched_products.id
-           FROM products AS matched_products
-           WHERE (redeem_items.barcode IS NOT NULL AND redeem_items.barcode <> ''
-                    AND (matched_products.barcode = redeem_items.barcode OR matched_products.product_code = redeem_items.barcode))
-              OR (redeem_items.item_code IS NOT NULL AND redeem_items.item_code <> ''
-                    AND (matched_products.barcode = redeem_items.item_code OR matched_products.product_code = redeem_items.item_code))
-           ORDER BY matched_products.updated_at DESC, matched_products.id DESC
-           LIMIT 1
-         )
-       SET redeem_items.product_id = products.id
-       WHERE redeem_items.product_id IS NULL`
+    const [redeemItems] = await pool.execute(
+      "SELECT id, barcode, item_code FROM redeem_items WHERE product_id IS NULL ORDER BY id ASC"
     );
+    if (!redeemItems.length) return;
+
+    const lookupValues = Array.from(new Set(redeemItems.reduce(function (values, item) {
+      [item.barcode, item.item_code].forEach(function (value) {
+        const normalized = normalizeProductLookupValue(value);
+        if (normalized) values.push(normalized);
+      });
+      return values;
+    }, [])));
+    if (!lookupValues.length) return;
+
+    const productByCode = new Map();
+    for (let offset = 0; offset < lookupValues.length; offset += 300) {
+      const batch = lookupValues.slice(offset, offset + 300);
+      const placeholders = batch.map(function () { return "?"; }).join(", ");
+      const [products] = await pool.execute(
+        `SELECT id, barcode, product_code, updated_at
+         FROM products
+         WHERE barcode IN (${placeholders}) OR product_code IN (${placeholders})`,
+        batch.concat(batch)
+      );
+      products.forEach(function (product) {
+        [product.barcode, product.product_code].forEach(function (value) {
+          const normalized = normalizeProductLookupValue(value);
+          if (!normalized) return;
+          const current = productByCode.get(normalized);
+          if (!current || isNewerProductMatch(product, current)) productByCode.set(normalized, product);
+        });
+      });
+    }
+
+    const matches = redeemItemProductMatches(redeemItems, productByCode);
+    for (let offset = 0; offset < matches.length; offset += 100) {
+      const batch = matches.slice(offset, offset + 100);
+      const cases = batch.map(function () { return "WHEN ? THEN ?"; }).join(" ");
+      const ids = batch.map(function () { return "?"; }).join(", ");
+      const params = [];
+      batch.forEach(function (match) { params.push(match.redeemItemId, match.productId); });
+      batch.forEach(function (match) { params.push(match.redeemItemId); });
+      await pool.execute(
+        `UPDATE redeem_items
+         SET product_id = CASE id ${cases} ELSE product_id END
+         WHERE product_id IS NULL AND id IN (${ids})`,
+        params
+      );
+    }
   } catch (error) {
     if (!error || !["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"].includes(error.code)) throw error;
   }
+}
+
+function normalizeProductLookupValue(value) {
+  return String(value == null ? "" : value).trim().toLowerCase();
+}
+
+function isNewerProductMatch(candidate, current) {
+  const candidateTime = new Date(candidate.updated_at || 0).getTime() || 0;
+  const currentTime = new Date(current.updated_at || 0).getTime() || 0;
+  return candidateTime > currentTime ||
+    (candidateTime === currentTime && Number(candidate.id) > Number(current.id));
+}
+
+function redeemItemProductMatches(redeemItems, productByCode) {
+  return (redeemItems || []).reduce(function (matches, item) {
+    const product = [item.barcode, item.item_code]
+      .map(normalizeProductLookupValue)
+      .filter(Boolean)
+      .map(function (value) { return productByCode.get(value); })
+      .filter(Boolean)
+      .reduce(function (latest, candidate) {
+        return !latest || isNewerProductMatch(candidate, latest) ? candidate : latest;
+      }, null);
+    if (product) matches.push({ redeemItemId: Number(item.id), productId: Number(product.id) });
+    return matches;
+  }, []);
 }
 
 async function addUniqueIndexIfMissing(tableName, indexName, columnName) {
@@ -3357,6 +3416,7 @@ module.exports = {
   ensurePurchaseOrderTables,
   ensureSupplierReturnClaimTables,
   ensureRedeemItemsTable,
+  redeemItemProductMatches,
   ensureStockAdjustmentsTable,
   ensureStoresTable,
   ensureStoreConfigurationTable,
