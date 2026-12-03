@@ -10,6 +10,7 @@ async function withLoginRows(rows, expectedIdentifier, allowFullName, callback) 
   const originalExecute = pool.execute;
   pool.execute = async function (sql, params) {
     assert.match(sql, /LOWER\(TRIM\(users\.username\)\) = \? OR LOWER\(TRIM\(users\.email\)\) = \?/);
+    assert.match(sql, /GROUP BY users\.id, roles\.name/);
     if (allowFullName) assert.match(sql, /LOWER\(TRIM\(users\.full_name\)\) = \?/);
     else assert.doesNotMatch(sql, /LOWER\(TRIM\(users\.full_name\)\) = \?/);
     assert.deepEqual(params, allowFullName

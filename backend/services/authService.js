@@ -72,7 +72,7 @@ async function findLoginUserByIdentifier(identifier, options) {
      LEFT JOIN user_stores ON user_stores.user_id = users.id
      LEFT JOIN stores ON stores.id = user_stores.store_id
      WHERE ${identityConditions.join(" OR ")}
-     GROUP BY users.id
+     GROUP BY users.id, roles.name
      ORDER BY users.id ASC
      LIMIT 2`,
     identityParams
