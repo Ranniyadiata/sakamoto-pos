@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const storage = require("../backend/services/objectStorageService");
 const { runScheduledTask } = require("../backend/services/scheduledTaskService");
+const { __test: uploadMigration } = require("../scripts/migrate-local-uploads-to-blob");
 
 const root = path.join(__dirname, "..");
 
@@ -13,6 +14,15 @@ test("private Blob references accept safe scoped pathnames and reject traversal"
   assert.equal(storage.pathnameFromReference(reference), "transfer-evidence/12/8/a1b2.jpg");
   assert.equal(storage.pathnameFromReference("vercel-blob:../secrets.txt"), "");
   assert.throws(() => storage.normalizeBlobPath("transfer-evidence/../private/file.png"));
+});
+
+test("Vercel Blob auth supports OIDC without sending an empty static token", function () {
+  const env = fs.readFileSync(path.join(root, "backend", "config", "env.js"), "utf8");
+  const service = fs.readFileSync(path.join(root, "backend", "services", "objectStorageService.js"), "utf8");
+  assert.match(env, /BLOB_READ_WRITE_TOKEN or VERCEL_OIDC_TOKEN/);
+  assert.match(service, /function blobAuthOptions\(\)[\s\S]*?return token \? \{ token \} : \{\}/);
+  assert.match(service, /\.\.\.blobAuthOptions\(\)/);
+  assert.doesNotMatch(service, /token: env\.objectStorage\.readWriteToken/);
 });
 
 test("Vercel uploads bypass base64 request bodies and private reads keep authorization checks", function () {
@@ -32,6 +42,40 @@ test("Vercel uploads bypass base64 request bodies and private reads keep authori
   assert.match(evidence, /validatePrivateImage\(context\.blobPathname, prefix/);
   assert.match(reward, /getRedeemItemImageStorage/);
   assert.match(reward, /image_url = \?/);
+});
+
+test("legacy upload checks are read-only and require Blob credentials only when applying", function () {
+  const migration = fs.readFileSync(path.join(root, "scripts", "migrate-local-uploads-to-blob.js"), "utf8");
+  assert.match(migration, /if \(applyChanges && !storage\.isVercelBlobEnabled\(\)\)/);
+  assert.match(migration, /Read-only check; no Blob access or database writes performed/);
+  assert.match(migration, /if \(!applyChanges\) return/);
+  assert.match(migration, /await connection\.beginTransaction\(\)/);
+  assert.match(migration, /await connection\.rollback\(\)/);
+  assert.doesNotMatch(migration, /unlink\(|rm\(|deletePrivateObject\(/);
+});
+
+test("legacy media migration uploads missing Blobs but skips only verified existing objects", async function () {
+  const entry = { pathname: "transfer-evidence/legacy/a1b2.jpg", buffer: Buffer.from("image"), contentType: "image/jpeg" };
+  let uploads = 0;
+  await uploadMigration.ensureBlobExists(entry, {
+    get: async function () { return null; },
+    putPrivateBuffer: async function () { uploads += 1; }
+  });
+  assert.equal(uploads, 1);
+
+  let cancelled = 0;
+  await uploadMigration.ensureBlobExists(entry, {
+    get: async function () { return { statusCode: 200, stream: { cancel: async function () { cancelled += 1; } } }; },
+    putPrivateBuffer: async function () { uploads += 1; }
+  });
+  assert.equal(cancelled, 1);
+  assert.equal(uploads, 1);
+
+  await assert.rejects(uploadMigration.ensureBlobExists(entry, {
+    get: async function () { throw new Error("Blob API unavailable"); },
+    putPrivateBuffer: async function () { uploads += 1; }
+  }), /Blob API unavailable/);
+  assert.equal(uploads, 1);
 });
 
 test("scheduled invocations share a database advisory lock and deduplicate per warm instance", async function () {
@@ -61,12 +105,16 @@ test("scheduled invocations share a database advisory lock and deduplicate per w
   assert.equal(calls.connectionRelease, 1);
 });
 
-test("Vercel configuration schedules worker jobs and local startup remains guarded", function () {
+test("Vercel leaves recurring jobs to the external scheduler and local startup remains guarded", function () {
   const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   const server = fs.readFileSync(path.join(root, "server.js"), "utf8");
   const app = fs.readFileSync(path.join(root, "backend", "app.js"), "utf8");
-  assert.equal(config.crons.length, 4);
-  assert.match(config.crons.find((entry) => entry.path.endsWith("sessionCleanup")).schedule, /\*\/5/);
+  const includeFiles = config.functions["server.js"].includeFiles;
+  assert.equal(config.builds, undefined);
+  assert.equal(config.crons, undefined);
+  assert.match(includeFiles, /@sparticuz\/chromium\/bin/);
+  assert.match(includeFiles, /views/);
+  assert.doesNotMatch(includeFiles, /assets\/uploads/);
   assert.match(server, /if \(require\.main === module\)/);
   assert.doesNotMatch(app, /app\.listen\(/);
   assert.doesNotMatch(app, /startNotificationEmailDeliveryWorker\(\)/);

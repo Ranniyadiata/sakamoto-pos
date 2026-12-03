@@ -11,7 +11,9 @@ const rewardRoot = path.resolve(__dirname, "..", "assets", "uploads", "rewards")
 const evidenceRoot = path.resolve(__dirname, "..", "assets", "uploads", "transfer-evidence");
 
 async function main() {
-  if (!storage.isVercelBlobEnabled()) throw new Error("Set OBJECT_STORAGE_PROVIDER=vercel-blob and BLOB_READ_WRITE_TOKEN before migration.");
+  if (applyChanges && !storage.isVercelBlobEnabled()) {
+    throw new Error("Set OBJECT_STORAGE_PROVIDER=vercel-blob and connect Blob credentials before applying the migration.");
+  }
   const records = await collectReferences();
   const prepared = new Map();
   let missing = 0;
@@ -43,7 +45,8 @@ async function main() {
     validFiles: prepared.size,
     missingFiles: missing,
     invalidFiles: invalid,
-    databaseRowsWillBeUpdated: applyChanges ? "only after all referenced files validate and upload" : false
+    databaseRowsWillBeUpdated: applyChanges ? "only after all referenced files validate and upload" : false,
+    note: applyChanges ? undefined : "Read-only check; no Blob access or database writes performed."
   }));
   if (!applyChanges) return;
   if (missing || invalid || prepared.size !== records.length) {
@@ -105,18 +108,32 @@ function imageContentType(filePath, buffer) {
   return type;
 }
 
-async function ensureBlobExists(entry) {
+async function ensureBlobExists(entry, dependencies = {}) {
+  const getBlob = dependencies.get || get;
+  const putBuffer = dependencies.putPrivateBuffer || storage.putPrivateBuffer;
   try {
-    const existing = await get(entry.pathname, { access: "private", token: env.objectStorage.readWriteToken });
-    if (existing && existing.stream) await existing.stream.cancel();
-    return;
+    const existing = await getBlob(entry.pathname, {
+      access: "private",
+      ...(env.objectStorage.readWriteToken ? { token: env.objectStorage.readWriteToken } : {})
+    });
+    if (existing) {
+      if (existing.statusCode !== 200 || !existing.stream) {
+        throw new Error("Existing Blob could not be verified.");
+      }
+      await existing.stream.cancel().catch(() => {});
+      return;
+    }
   } catch (error) {
     if (!/not found|404/i.test(String(error && (error.code || error.message) || ""))) throw error;
   }
-  await storage.putPrivateBuffer(entry.pathname, entry.buffer, entry.contentType);
+  await putBuffer(entry.pathname, entry.buffer, entry.contentType);
 }
 
-main().catch(function (error) {
-  console.error("Upload migration failed:", error && error.message || "unknown error");
-  process.exitCode = 1;
-}).finally(async function () { await pool.end(); });
+if (require.main === module) {
+  main().catch(function (error) {
+    console.error("Upload migration failed:", error && error.message || "unknown error");
+    process.exitCode = 1;
+  }).finally(async function () { await pool.end(); });
+}
+
+module.exports.__test = { ensureBlobExists };

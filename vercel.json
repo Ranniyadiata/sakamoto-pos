@@ -1,18 +1,10 @@
 {
   "version": 2,
-  "builds": [
-    { "src": "server.js", "use": "@vercel/node" }
-  ],
-  "routes": [
-    { "src": "/(.*)", "dest": "server.js" }
-  ],
+  "framework": "express",
   "functions": {
-    "server.js": { "maxDuration": 60 }
-  },
-  "crons": [
-    { "path": "/api/cron/rewardExpiration", "schedule": "* * * * *" },
-    { "path": "/api/cron/emailDelivery", "schedule": "* * * * *" },
-    { "path": "/api/cron/sessionCleanup", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/apiUsageCleanup", "schedule": "0 * * * *" }
-  ]
+    "server.js": {
+      "maxDuration": 60,
+      "includeFiles": "{assets/css,assets/images,assets/js,assets/vendor,views,pwa,node_modules/@sparticuz/chromium/bin}/**"
+    }
+  }
 }

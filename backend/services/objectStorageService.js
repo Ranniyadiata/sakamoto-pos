@@ -7,6 +7,11 @@ const env = require("../config/env");
 const BLOB_REFERENCE_PREFIX = "vercel-blob:";
 const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+function blobAuthOptions() {
+  const token = env.objectStorage.readWriteToken;
+  return token ? { token } : {};
+}
+
 function isVercelBlobEnabled() {
   return env.objectStorage.provider === "vercel-blob";
 }
@@ -46,7 +51,7 @@ async function putPrivateBuffer(pathname, buffer, contentType) {
     access: "private",
     addRandomSuffix: false,
     contentType,
-    token: env.objectStorage.readWriteToken
+    ...blobAuthOptions()
   });
   return { pathname: result.pathname, contentType, size: buffer.length };
 }
@@ -59,7 +64,7 @@ async function getPrivateObject(pathname) {
     if (!filePath.startsWith(root + path.sep)) throw new Error("Invalid local upload path.");
     return { localPath: filePath };
   }
-  return get(key, { access: "private", token: env.objectStorage.readWriteToken });
+  return get(key, { access: "private", ...blobAuthOptions() });
 }
 
 async function deletePrivateObject(pathname) {
@@ -71,7 +76,7 @@ async function deletePrivateObject(pathname) {
     await fs.unlink(filePath).catch(() => {});
     return;
   }
-  await del(key, { token: env.objectStorage.readWriteToken });
+  await del(key, blobAuthOptions());
 }
 
 async function validatePrivateImage(pathname, expectedPrefix, maximumBytes) {

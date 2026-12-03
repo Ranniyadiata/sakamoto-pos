@@ -1,4 +1,5 @@
 const path = require("path");
+const { resolveDatabaseConfig, missingProductionDatabaseVariables } = require("./databaseEnv");
 require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
 
 const offlineApprovalTtlHours = Number(process.env.OFFLINE_APPROVAL_TTL_HOURS || 8);
@@ -13,11 +14,12 @@ const dbPoolConnectionLimit = Number(process.env.DB_POOL_CONNECTION_LIMIT || (pr
 if (!Number.isInteger(dbPoolConnectionLimit) || dbPoolConnectionLimit < 1 || dbPoolConnectionLimit > 20) {
   throw new Error("DB_POOL_CONNECTION_LIMIT must be an integer between 1 and 20.");
 }
-const databaseSslCa = String(process.env.DB_SSL_CA || "").replace(/\\n/g, "\n");
+const databaseConfig = resolveDatabaseConfig(process.env);
 
 const isProduction = process.env.NODE_ENV === "production";
 const objectStorageProvider = String(process.env.OBJECT_STORAGE_PROVIDER || (process.env.VERCEL === "1" ? "vercel-blob" : "local")).trim().toLowerCase();
 const blobReadWriteToken = String(process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+const vercelOidcToken = String(process.env.VERCEL_OIDC_TOKEN || "").trim();
 const cronSecret = String(process.env.CRON_SECRET || "");
 if (!["local", "vercel-blob"].includes(objectStorageProvider)) {
   throw new Error("OBJECT_STORAGE_PROVIDER must be either local or vercel-blob.");
@@ -25,15 +27,15 @@ if (!["local", "vercel-blob"].includes(objectStorageProvider)) {
 if (process.env.VERCEL === "1" && objectStorageProvider !== "vercel-blob") {
   throw new Error("Vercel deployments require OBJECT_STORAGE_PROVIDER=vercel-blob.");
 }
-if (objectStorageProvider === "vercel-blob" && !blobReadWriteToken) {
-  throw new Error("BLOB_READ_WRITE_TOKEN is required when OBJECT_STORAGE_PROVIDER=vercel-blob.");
+if (objectStorageProvider === "vercel-blob" && !blobReadWriteToken && !vercelOidcToken) {
+  throw new Error("Vercel Blob requires BLOB_READ_WRITE_TOKEN or VERCEL_OIDC_TOKEN.");
 }
 if (process.env.VERCEL === "1" && cronSecret.length < 32) {
   throw new Error("CRON_SECRET must be at least 32 characters in Vercel.");
 }
-const productionRequired = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME", "DB_SSL", "OFFLINE_APPROVAL_SIGNING_SECRET"];
 if (isProduction) {
-  const missing = productionRequired.filter((name) => !String(process.env[name] || "").trim());
+  const missing = missingProductionDatabaseVariables(process.env);
+  if (!String(process.env.OFFLINE_APPROVAL_SIGNING_SECRET || "").trim()) missing.push("OFFLINE_APPROVAL_SIGNING_SECRET");
   if (missing.length) throw new Error("Missing required production environment variables: " + missing.join(", "));
   if (String(process.env.OFFLINE_APPROVAL_SIGNING_SECRET).length < 32) {
     throw new Error("OFFLINE_APPROVAL_SIGNING_SECRET must be at least 32 characters in production.");
@@ -56,16 +58,7 @@ const env = {
   },
   cronSecret,
   corsOrigins,
-  database: {
-    host: process.env.DB_HOST || "localhost",
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "sakamoto",
-    ssl: process.env.DB_SSL === "1",
-    sslCa: databaseSslCa,
-    poolConnectionLimit: dbPoolConnectionLimit
-  },
+  database: Object.assign(databaseConfig, { poolConnectionLimit: dbPoolConnectionLimit }),
   sessionCookieName: process.env.SESSION_COOKIE_NAME || "sakamoto_session",
   offlineApproval: {
     signingSecret: process.env.OFFLINE_APPROVAL_SIGNING_SECRET || "",

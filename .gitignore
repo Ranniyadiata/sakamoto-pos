@@ -33,3 +33,5 @@ private/
 *.sqlite
 *.sqlite3
 *.sql.gz
+
+.vercel

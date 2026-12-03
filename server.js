@@ -1,3 +1,5 @@
+// Vercel's Express detector needs the framework import in this root entrypoint.
+const express = require("express");
 const app = require("./backend/app");
 
 module.exports = app;

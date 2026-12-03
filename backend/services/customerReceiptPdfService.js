@@ -42,10 +42,7 @@ function renderReceiptHtml(receipt, receiptConfiguration) {
   });
 }
 
-async function renderHtmlPdf(html) {
-  const chromePath = findChromeExecutable();
-  if (!chromePath) throw new Error("Google Chrome or Microsoft Edge is required to download receipt PDFs.");
-
+async function renderHtmlPdf(html, runtime) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sakamoto-receipt-pdf-"));
   const htmlPath = path.join(directory, "receipt.html");
   const pdfPath = path.join(directory, "receipt.pdf");
@@ -53,6 +50,12 @@ async function renderHtmlPdf(html) {
   fs.writeFileSync(htmlPath, htmlWithExactPrintLayout(html));
 
   try {
+    if (process.env.VERCEL === "1") {
+      return await renderServerlessHtmlPdf(pathToFileURL(htmlPath).href, runtime);
+    }
+
+    const chromePath = findChromeExecutable();
+    if (!chromePath) throw new Error("Google Chrome or Microsoft Edge is required to download receipt PDFs.");
     await runChromePdf(chromePath, htmlPath, pdfPath, userDataPath);
     if (!fs.existsSync(pdfPath)) throw new Error("The browser did not create the receipt PDF.");
     const pdf = fs.readFileSync(pdfPath);
@@ -62,6 +65,29 @@ async function renderHtmlPdf(html) {
     return pdf;
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+async function renderServerlessHtmlPdf(htmlUrl, runtime) {
+  const chromiumModule = runtime && runtime.chromium || require("@sparticuz/chromium");
+  const chromium = chromiumModule.default || chromiumModule;
+  const playwright = runtime && runtime.playwright || require("playwright-core");
+  const executablePath = await chromium.executablePath();
+  const browser = await playwright.chromium.launch({
+    args: chromium.args,
+    executablePath,
+    headless: true
+  });
+  try {
+    const page = await browser.newPage();
+    await page.goto(htmlUrl, { waitUntil: "load", timeout: CHROME_TIMEOUT_MS });
+    const pdf = Buffer.from(await page.pdf({ preferCSSPageSize: true }));
+    if (pdf.subarray(0, 5).toString("ascii") !== "%PDF-") {
+      throw new Error("The browser created an invalid receipt PDF.");
+    }
+    return pdf;
+  } finally {
+    await browser.close();
   }
 }
 
@@ -170,5 +196,5 @@ function pdfText(value) {
 
 module.exports = {
   downloadCustomerReceiptPdf,
-  __test: { renderCustomerReceiptPdf, renderReceiptHtml, htmlWithExactPrintLayout, extractPrintStyles, pdfText }
+  __test: { renderCustomerReceiptPdf, renderReceiptHtml, renderHtmlPdf, renderServerlessHtmlPdf, htmlWithExactPrintLayout, extractPrintStyles, pdfText }
 };

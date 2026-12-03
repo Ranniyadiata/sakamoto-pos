@@ -4,18 +4,21 @@
   "description": "Sakamoto POS backend",
   "main": "server.js",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "worker": "node scripts/worker.js",
     "build:blob-client": "node scripts/build-blob-client.js",
+    "migrate:uploads:check": "node scripts/migrate-local-uploads-to-blob.js",
+    "migrate:uploads:apply": "node scripts/migrate-local-uploads-to-blob.js --apply",
     "test": "node --test tests/*.test.js",
     "test:chatbot": "node --test tests/floating-ai-chatbot.test.js tests/sales-summary-rag-service.test.js tests/sales-summary-date-intent.test.js"
   },
   "dependencies": {
-    "@vercel/blob": "2.4.0",
+    "@sparticuz/chromium": "158.0.0",
+    "@vercel/blob": "2.9.0",
     "bcryptjs": "^2.4.3",
     "compression": "^1.8.2",
     "cors": "^2.8.5",
@@ -26,10 +29,16 @@
     "mysql2": "^3.11.5",
     "nodemailer": "^10.6.3",
     "pdfkit": "^0.17.2",
+    "playwright-core": "1.65.2",
     "qrcode-generator": "^2.0.4",
     "sharp": "^0.35.3"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "4.6.7"
+    }
   }
 }

@@ -2,6 +2,130 @@
 
 ## POS Management System
 
+```mermaid
+%%{init: {"flowchart": {"curve": "stepAfter", "nodeSpacing": 60, "rankSpacing": 100}}}%%
+flowchart LR
+  subgraph USERS["External Entities"]
+    direction TB
+    Owner[Owner]
+    Manager[Manager]
+    Cashier[Cashier]
+    Customer[Customer]
+    Supplier[Supplier]
+  end
+
+  subgraph PROCESSES["System Processes"]
+    direction TB
+    P1("1.0<br/>Authenticate User")
+    P2("2.0<br/>Manage Products")
+    P3("3.0<br/>Process Sales")
+    P4("4.0<br/>Manage Inventory")
+    P5("5.0<br/>Manage Employees")
+    P6("6.0<br/>Manage Loyalty")
+    P7("7.0<br/>Generate Reports")
+  end
+
+  subgraph STORES["Data Stores"]
+    direction TB
+    D1[(D1 User Accounts)]
+    D2[(D2 Product Catalog)]
+    D3[(D3 Transaction Records)]
+    D4[(D4 Branch Inventory)]
+    D5[(D5 Employee Records)]
+    D6[(D6 Loyalty Accounts)]
+    D7[(D7 Branches)]
+    D8[(D8 Discount Rules)]
+    D9[(D9 Suppliers)]
+    D10[(D10 Purchase Orders)]
+  end
+
+  Owner -->|Login| P1
+  Manager -->|Login| P1
+  Cashier -->|Login| P1
+  Customer -->|Login and registration| P1
+  P1 -->|Login or account status| Owner
+  P1 -->|Login status| Manager
+  P1 -->|Login status| Cashier
+  P1 -->|Account status| Customer
+  P1 -->|User account data| D1
+  D1 -->|Stored account data| P1
+  P5 -->|Employee account creation| P1
+
+  Owner -->|Product, discount and reward setup| P2
+  Manager -->|Product updates| P2
+  P2 -->|Product catalog| Owner
+  P2 -->|Branch product catalog| Manager
+  P2 -->|Product catalog and pricing| P3
+  P2 -->|Product records| D2
+  D2 -->|Product records| P2
+  P2 -->|Product branch assignments| D7
+  D7 -->|Branch list| P2
+  P2 -->|Discount rules| D8
+  D8 -->|Discount rules| P2
+  D9 -->|Supplier list| P2
+
+  Cashier -->|Sales, holds, refunds, voids and shift data| P3
+  Owner -->|Authorization PIN| P3
+  Manager -->|Authorization PIN| P3
+  P3 -->|Receipt, approval status and shift summary| Cashier
+  P3 -->|Sale and transaction updates| D3
+  D3 -->|Transaction history| P3
+  P3 -->|Stock deduction| D4
+  D4 -->|Current stock| P3
+  P3 -->|Discount lookup| D8
+  D8 -->|Applicable discounts| P3
+  P3 -->|Points earned| P6
+
+  Manager -->|Purchase orders, transfers, adjustments and counts| P4
+  Supplier -->|Supply information| P4
+  P4 -->|Inventory status| Manager
+  P4 -->|Purchase orders| Supplier
+  P4 -->|Stock movements| D4
+  D4 -->|Stock levels| P4
+  P4 -->|Stock updates| D2
+  P4 -->|Transfer branch request| D7
+  D7 -->|Branch information| P4
+  P4 -->|Supplier details request| D9
+  D9 -->|Supplier details| P4
+  P4 -->|Purchase order records| D10
+  D10 -->|Purchase order records| P4
+
+  Owner -->|Employee information| P5
+  Manager -->|Cashier management data| P5
+  P5 -->|Employee records| Owner
+  P5 -->|Employee data| D5
+  D5 -->|Employee records| P5
+  P5 -->|Branch assignments| D7
+  D7 -->|Current assignments| P5
+
+  Cashier -->|Customer lookup| P6
+  Customer -->|Reward redemption request| P6
+  P6 -->|Points, QR code, history and redemption status| Customer
+  P6 -->|Customer information| Cashier
+  P6 -->|Redemption details| D3
+  P6 -->|Point movements| D6
+  D6 -->|Balance and ledger| P6
+
+  Owner -->|Report filters| P7
+  Manager -->|Branch report filters| P7
+  P7 -->|Dashboard and business reports| Owner
+  P7 -->|Branch reports| Manager
+  D2 -->|Product data| P7
+  D3 -->|Transaction data| P7
+  D4 -->|Inventory data| P7
+  D5 -->|Employee sales data| P7
+  D6 -->|Loyalty data| P7
+  D7 -->|Branch data| P7
+  D8 -->|Discount data| P7
+  D9 -->|Supplier data| P7
+  D10 -->|Purchase order data| P7
+
+  classDef entity fill:#fff,stroke:#333,stroke-width:1.5px,color:#111
+  classDef process fill:#e8f0fe,stroke:#4a6fa5,stroke-width:2px,color:#111
+  class Owner,Manager,Cashier,Customer,Supplier entity
+  class P1,P2,P3,P4,P5,P6,P7 process
+```
+
 ---
 
 ## External Entities

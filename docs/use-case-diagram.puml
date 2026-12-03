@@ -1,0 +1,96 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #E8F0FE
+  BorderColor #A9C3EA
+}
+
+actor Owner
+actor Customer
+actor Manager
+actor Cashier
+
+Owner -[hidden]down- Customer
+Manager -[hidden]down- Cashier
+
+rectangle "SAKAMOTO POS SYSTEM" {
+  usecase "MANAGE PRODUCT" as UC_Product
+  usecase "MANAGE INVENTORY" as UC_Inventory
+  usecase "MANAGE STORE CONFIGURATION" as UC_StoreConfig
+  usecase "VIEW REPORTS" as UC_Reports
+  usecase "VIEW SHIFT SUMMARY" as UC_ShiftSummary
+  usecase "APPROVE RESTRICTED ACTIONS" as UC_Approval
+  usecase "USE POS AI ASSISTANT" as UC_AI
+  usecase "MANAGE CUSTOMER LIST" as UC_CustomerList
+  usecase "MANAGE EMPLOYEES\n(MANAGER + CASHIER)" as UC_Employees
+  usecase "MANAGE CASHIER ACCOUNTS ONLY" as UC_CashierAccounts
+  usecase "LOG IN" as UC_Login
+  usecase "REGISTER CUSTOMER ACCOUNT" as UC_Register
+  usecase "OPERATE POS" as UC_POS
+  usecase "MANAGE HELD ORDERS" as UC_HeldOrders
+  usecase "PROCESS RECEIPT ACTIONS" as UC_Receipts
+  usecase "APPLY CUSTOMER LOYALTY" as UC_Loyalty
+  usecase "VIEW CUSTOMER DASHBOARD" as UC_Dashboard
+  usecase "VIEW LOYALTY POINTS" as UC_Points
+  usecase "VIEW QR CODE" as UC_QR
+  usecase "REDEEM REWARDS" as UC_Rewards
+
+  UC_Product -[hidden]down- UC_Inventory
+  UC_Inventory -[hidden]down- UC_StoreConfig
+  UC_StoreConfig -[hidden]down- UC_Reports
+  UC_Reports -[hidden]down- UC_ShiftSummary
+  UC_ShiftSummary -[hidden]down- UC_Approval
+  UC_Approval -[hidden]down- UC_AI
+  UC_AI -[hidden]down- UC_CustomerList
+  UC_CustomerList -[hidden]down- UC_Employees
+  UC_Employees -[hidden]down- UC_CashierAccounts
+  UC_CashierAccounts -[hidden]down- UC_Login
+  UC_Login -[hidden]down- UC_Register
+  UC_Register -[hidden]down- UC_POS
+  UC_POS -[hidden]down- UC_HeldOrders
+  UC_HeldOrders -[hidden]down- UC_Receipts
+  UC_Receipts -[hidden]down- UC_Loyalty
+  UC_Loyalty -[hidden]down- UC_Dashboard
+  UC_Dashboard -[hidden]down- UC_Points
+  UC_Points -[hidden]down- UC_QR
+  UC_QR -[hidden]down- UC_Rewards
+}
+
+Owner -right- UC_Product
+Owner -right- UC_Inventory
+Owner -right- UC_StoreConfig
+Owner -right- UC_Reports
+Owner -right- UC_Approval
+Owner -right- UC_AI
+Owner -right- UC_CustomerList
+Owner -right- UC_Employees
+Owner -right- UC_Login
+
+UC_Product -right- Manager
+UC_Inventory -right- Manager
+UC_StoreConfig -right- Manager
+UC_Reports -right- Manager
+UC_Approval -right- Manager
+UC_AI -right- Manager
+UC_CustomerList -right- Manager
+UC_Employees -right- Manager
+UC_CashierAccounts -right- Manager
+UC_Login -right- Manager
+
+UC_ShiftSummary -right- Cashier
+UC_Approval -right- Cashier
+UC_AI -right- Cashier
+UC_Login -right- Cashier
+UC_POS -right- Cashier
+UC_HeldOrders -right- Cashier
+UC_Receipts -right- Cashier
+UC_Loyalty -right- Cashier
+
+Customer -right- UC_Login
+Customer -right- UC_Register
+Customer -right- UC_Dashboard
+Customer -right- UC_Points
+Customer -right- UC_QR
+Customer -right- UC_Rewards
+@enduml
