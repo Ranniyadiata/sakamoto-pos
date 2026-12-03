@@ -1792,7 +1792,7 @@ async function ensureCashierTransactionTablesWithRetry() {
   const maxAttempts = 4;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      await ensureCashierTransactionTablesInternal();
+      await ensureCashierTransactionTablesWithPersistentGuard();
       return;
     } catch (error) {
       if (!isTransientSchemaLockError(error) || attempt === maxAttempts) throw error;
@@ -1800,6 +1800,53 @@ async function ensureCashierTransactionTablesWithRetry() {
         setTimeout(resolve, Math.min(250 * (2 ** (attempt - 1)), 1500));
       });
     }
+  }
+}
+
+// Keep this key in sync with changes to ensureCashierTransactionTablesInternal.
+// The persistent marker prevents all Vercel cold starts from replaying dozens
+// of DDL statements and data backfills on every request.
+const CASHIER_TRANSACTION_SCHEMA_KEY = "cashier-transaction-schema-2026-12-04";
+const CASHIER_TRANSACTION_SCHEMA_LOCK = "sakamoto:cashier-schema-init";
+
+async function ensureCashierTransactionTablesWithPersistentGuard() {
+  const connection = await pool.getConnection();
+  let lockAcquired = false;
+  try {
+    const [lockRows] = await connection.execute("SELECT GET_LOCK(?, 1) AS acquired", [CASHIER_TRANSACTION_SCHEMA_LOCK]);
+    lockAcquired = Number(lockRows[0] && lockRows[0].acquired) === 1;
+    if (!lockAcquired) {
+      const error = new Error("Cashier database schema initialization is already running.");
+      error.code = "ER_LOCK_WAIT_TIMEOUT";
+      throw error;
+    }
+
+    await connection.execute(
+      `CREATE TABLE IF NOT EXISTS sakamoto_app_initialization_state (
+        schema_key VARCHAR(64) NOT NULL PRIMARY KEY,
+        completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`
+    );
+    const [markerRows] = await connection.execute(
+      "SELECT schema_key FROM sakamoto_app_initialization_state WHERE schema_key = ? LIMIT 1",
+      [CASHIER_TRANSACTION_SCHEMA_KEY]
+    );
+    if (markerRows.length) return;
+
+    await ensureCashierTransactionTablesInternal();
+    await connection.execute(
+      "INSERT INTO sakamoto_app_initialization_state (schema_key) VALUES (?) ON DUPLICATE KEY UPDATE completed_at = CURRENT_TIMESTAMP",
+      [CASHIER_TRANSACTION_SCHEMA_KEY]
+    );
+  } finally {
+    if (lockAcquired) {
+      try {
+        await connection.execute("SELECT RELEASE_LOCK(?)", [CASHIER_TRANSACTION_SCHEMA_LOCK]);
+      } catch (_error) {
+        // Closing the connection also releases the advisory lock.
+      }
+    }
+    connection.release();
   }
 }
 
