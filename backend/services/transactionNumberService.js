@@ -72,10 +72,39 @@ function receiptNumberWithoutNbspSql(column) {
     ", '&#xA0;', ''), '&#xa0;', ''), '&#160;', ''), '&nbsp;', ''), CONVERT(X'C2A0' USING utf8mb4), '')";
 }
 
+function legacyRefundSequenceRows(refundReferences) {
+  const sequences = new Map();
+  (Array.isArray(refundReferences) ? refundReferences : []).forEach(function (reference) {
+    const match = /^RF-(\d{2})(\d{2})(\d{2})-(\d{3,})$/i.exec(String(reference || "").trim());
+    if (!match) return;
+
+    const shortYear = Number(match[1]);
+    const year = shortYear <= 69 ? 2000 + shortYear : 1900 + shortYear;
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const sequence = Number(match[4]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (!Number.isSafeInteger(sequence) || sequence < 1 ||
+        date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      return;
+    }
+
+    const sequenceDate = String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    sequences.set(sequenceDate, Math.max(sequences.get(sequenceDate) || 0, sequence));
+  });
+
+  return Array.from(sequences, function (entry) {
+    return { sequenceDate: entry[0], lastSequence: entry[1] };
+  }).sort(function (a, b) {
+    return a.sequenceDate.localeCompare(b.sequenceDate);
+  });
+}
+
 module.exports = {
   businessDateParts,
   nextReceiptNumber,
   nextTransactionNumber,
   normalizeReceiptNumber,
-  receiptNumberWithoutNbspSql
+  receiptNumberWithoutNbspSql,
+  legacyRefundSequenceRows
 };

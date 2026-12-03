@@ -1,5 +1,5 @@
 const pool = require("../config/database");
-const { receiptNumberWithoutNbspSql } = require("./transactionNumberService");
+const { receiptNumberWithoutNbspSql, legacyRefundSequenceRows } = require("./transactionNumberService");
 
 let cashierTransactionTablesPromise = null;
 let employeeTablesPromise = null;
@@ -1789,7 +1789,7 @@ function ensureCashierTransactionTables() {
 }
 
 async function ensureCashierTransactionTablesWithRetry() {
-  const maxAttempts = 3;
+  const maxAttempts = 4;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       await ensureCashierTransactionTablesInternal();
@@ -1797,7 +1797,7 @@ async function ensureCashierTransactionTablesWithRetry() {
     } catch (error) {
       if (!isTransientSchemaLockError(error) || attempt === maxAttempts) throw error;
       await new Promise(function (resolve) {
-        setTimeout(resolve, attempt * 40);
+        setTimeout(resolve, Math.min(250 * (2 ** (attempt - 1)), 1500));
       });
     }
   }
@@ -1807,6 +1807,7 @@ function isTransientSchemaLockError(error) {
   if (!error) return false;
   return error.code === "ER_LOCK_DEADLOCK" ||
     error.code === "ER_LOCK_WAIT_TIMEOUT" ||
+    Number(error.errno || 0) === 8028 ||
     Number(error.errno || 0) === 1213 ||
     Number(error.errno || 0) === 1205;
 }
@@ -2279,28 +2280,25 @@ async function ensureCashierTransactionTablesInternal() {
       INDEX idx_refund_audit_created (created_at)
     )`
   );
-  await pool.execute(
-    `INSERT INTO pos_transaction_number_sequences (sequence_date, number_prefix, last_sequence)
-     SELECT sequence_date,
-            'RF',
-            MAX(sequence_number)
-     FROM (
-       SELECT CASE
-                WHEN refund_reference REGEXP '^RF-[0-9]{6}-[0-9]{3,}$'
-                THEN STR_TO_DATE(SUBSTRING(refund_reference, 4, 6), '%y%m%d')
-                ELSE NULL
-              END AS sequence_date,
-              CASE
-                WHEN refund_reference REGEXP '^RF-[0-9]{6}-[0-9]{3,}$'
-                THEN CAST(SUBSTRING_INDEX(refund_reference, '-', -1) AS UNSIGNED)
-                ELSE NULL
-              END AS sequence_number
-       FROM cashier_refund_audit_entries
-     ) refund_sequences
-     WHERE sequence_date IS NOT NULL
-     GROUP BY sequence_date
-     ON DUPLICATE KEY UPDATE last_sequence = GREATEST(last_sequence, VALUES(last_sequence))`
+  const [refundReferenceRows] = await pool.execute(
+    "SELECT refund_reference FROM cashier_refund_audit_entries WHERE refund_reference LIKE 'RF-%'"
   );
+  const refundSequenceRows = legacyRefundSequenceRows(refundReferenceRows.map(function (row) {
+    return row.refund_reference;
+  }));
+  if (refundSequenceRows.length) {
+    const values = refundSequenceRows.map(function () { return "(?, 'RF', ?)"; }).join(", ");
+    const params = [];
+    refundSequenceRows.forEach(function (row) {
+      params.push(row.sequenceDate, row.lastSequence);
+    });
+    await pool.execute(
+      `INSERT INTO pos_transaction_number_sequences (sequence_date, number_prefix, last_sequence)
+       VALUES ${values}
+       ON DUPLICATE KEY UPDATE last_sequence = GREATEST(last_sequence, VALUES(last_sequence))`,
+      params
+    );
+  }
 }
 
 async function normalizeTransferInventoryHistoryReasons() {
