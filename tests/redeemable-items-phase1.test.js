@@ -120,6 +120,17 @@ test("redeem item edits validate inventory only when the saved reward is enabled
   assert.match(service, /MIN\(product_store_inventory\.in_stock\) > 0/);
 });
 
+test("reward-linked inventory products are excluded from new reward choices and duplicate links are rejected", () => {
+  const service = read("backend/services/redeemItemService.js");
+  const page = read("assets/js/redeemable-items-page.js");
+
+  assert.match(service, /LEFT JOIN redeem_items linked_reward[\s\S]*?linked_reward\.is_active = 1[\s\S]*?linked_reward\.id <> \?[\s\S]*?linked_reward\.id IS NULL/);
+  assert.match(service, /async function assertRewardProductNotLinked\([\s\S]*?SELECT id FROM products WHERE id = \? FOR UPDATE[\s\S]*?SELECT id FROM redeem_items[\s\S]*?product_id = \? AND is_active = 1 AND id <> \?[\s\S]*?already linked to a loyalty reward/);
+  assert.match(service, /assertRewardProductNotLinked\(connection, item\.productId, 0\)/);
+  assert.match(service, /assertRewardProductNotLinked\(connection, item\.productId, itemId\)/);
+  assert.match(page, /excludeRedeemItemId: editingItemId \|\| 0/);
+});
+
 test("redeem item APIs keep the legacy typo route available for cached clients", () => {
   const productApi = read("backend/api/shared/productManagementApi.js");
   const ownerRoutes = read("backend/routes/ownerRoutes.js");

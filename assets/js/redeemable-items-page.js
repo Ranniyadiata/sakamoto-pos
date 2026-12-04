@@ -506,7 +506,8 @@
         const result = await window.SakamotoApi.getEligibleRedeemProducts({
           search: settings.search || "",
           page: pageNumber,
-          pageSize: 20
+          pageSize: 20,
+          excludeRedeemItemId: editingItemId || 0
         });
         if (requestSeq !== productSearchSeq) return;
         const nextProducts = result.products || result.eligibleProducts || result.eligible_products || [];

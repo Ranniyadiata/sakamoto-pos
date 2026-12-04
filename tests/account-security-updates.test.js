@@ -137,6 +137,7 @@ test("PIN updates require current PIN, replace the hash, audit, and email confir
   const api = read("backend/api/shared/profileApi.js");
   const authorization = read("backend/services/authorizationService.js");
   const shiftSummary = read("backend/services/shiftSummaryService.js");
+  const workspace = read("assets/js/role-workspace.js");
 
   assert.match(api, /Current PIN is required/);
   assert.match(api, /New PIN must be different from the current PIN/);
@@ -152,6 +153,8 @@ test("PIN updates require current PIN, replace the hash, audit, and email confir
   assert.match(authorization, /bcrypt\.compare\(pin, candidate\.authorization_pin_hash\)/);
   assert.match(shiftSummary, /resolveAuthorizedApproverByPin/);
   assert.doesNotMatch(shiftSummary, /bcrypt\.compare\(pin, user\.authorization_pin_hash\)/);
+  assert.match(workspace, /if \(!navigator\.onLine\) \{[\s\S]*?PIN Change Unavailable[\s\S]*?Reconnect to update it/);
+  assert.match(workspace, /if \(!navigator\.onLine\) \{[\s\S]*?Reconnect to reset it/);
 });
 
 test("forgot PIN emails an expiring hashed temporary PIN before activation", function () {

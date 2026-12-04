@@ -1994,6 +1994,15 @@
       });
       document.addEventListener("keydown", onPinKeydown);
       forgotPinButton.addEventListener("click", async function () {
+        if (!navigator.onLine) {
+          await openProfilePinConfirmDialog({
+            title: "PIN Change Unavailable",
+            message: "You cannot reset your Authorization PIN while the POS is offline. Your current synchronized PIN remains available for offline authorization. Reconnect to update or reset it.",
+            confirmText: "Got it",
+            alertOnly: true
+          });
+          return;
+        }
         const confirmed = await openProfilePinConfirmDialog({
           title: "Reset Authorization PIN?",
           message: "A temporary PIN will be sent to your registered email address. It expires in 15 minutes and can be used in the Current PIN field if you do not remember your current PIN.",
@@ -2016,7 +2025,9 @@
           form.elements.currentPin.value = "";
           form.elements.currentPin.focus();
         } catch (error) {
-          errorNode.textContent = error.message || "Unable to reset Authorization PIN.";
+          errorNode.textContent = !navigator.onLine
+            ? "PIN Change Unavailable. Your current synchronized PIN remains available for offline authorization. Reconnect to reset it."
+            : error.message || "Unable to reset Authorization PIN.";
           errorNode.classList.remove("success");
           errorNode.hidden = false;
         } finally {
@@ -2026,6 +2037,11 @@
       });
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
+        if (!navigator.onLine) {
+          errorNode.textContent = "PIN Change Unavailable. Your current synchronized PIN remains available for offline authorization. Reconnect to update it.";
+          errorNode.hidden = false;
+          return;
+        }
         const currentPin = form.elements.currentPin.value.trim();
         const newPin = form.elements.newPin.value.trim();
         const confirmPin = form.elements.confirmPin.value.trim();
@@ -2064,7 +2080,9 @@
             alertOnly: true
           });
         } catch (error) {
-          errorNode.textContent = error.message || "Unable to update Authorization PIN.";
+          errorNode.textContent = !navigator.onLine
+            ? "PIN Change Unavailable. Your current synchronized PIN remains available for offline authorization. Reconnect to update it."
+            : error.message || "Unable to update Authorization PIN.";
           errorNode.hidden = false;
           submit.disabled = false;
           submit.textContent = "Save PIN";

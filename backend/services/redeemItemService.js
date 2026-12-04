@@ -133,6 +133,7 @@ async function listEligibleRedeemProducts(query) {
   await ensureRedeemItemsTable();
   const pagination = normalizeProductPagination(query || {});
   const search = nullableText(query.search || query.q || query.query);
+  const excludeRedeemItemId = nullablePositiveInteger(query.excludeRedeemItemId || query.exclude_redeem_item_id) || 0;
   const filters = [];
   const params = [];
   if (search) {
@@ -146,15 +147,20 @@ async function listEligibleRedeemProducts(query) {
     return emptyEligibleProductResult(pagination);
   }
 
-  const countParams = params.concat([activeBranchCount]);
+  const countParams = [excludeRedeemItemId].concat(params, [activeBranchCount]);
   const [[countRow]] = await pool.execute(
     `SELECT COUNT(*) AS total
      FROM (
        SELECT products.id
        FROM products
+       LEFT JOIN redeem_items linked_reward
+         ON linked_reward.product_id = products.id
+        AND linked_reward.is_active = 1
+        AND linked_reward.id <> ?
        JOIN product_store_inventory ON product_store_inventory.product_id = products.id
        JOIN stores ON stores.id = product_store_inventory.store_id AND stores.is_active = 1
        ${where}
+       AND linked_reward.id IS NULL
        GROUP BY products.id
        HAVING COUNT(DISTINCT stores.id) = ? AND MIN(product_store_inventory.in_stock) > 0
      ) eligible_products`,
@@ -167,14 +173,19 @@ async function listEligibleRedeemProducts(query) {
             MIN(product_store_inventory.in_stock) AS lowest_branch_stock,
             COUNT(DISTINCT stores.id) AS branch_count
      FROM products
+     LEFT JOIN redeem_items linked_reward
+       ON linked_reward.product_id = products.id
+      AND linked_reward.is_active = 1
+      AND linked_reward.id <> ?
      JOIN product_store_inventory ON product_store_inventory.product_id = products.id
      JOIN stores ON stores.id = product_store_inventory.store_id AND stores.is_active = 1
      ${where}
+     AND linked_reward.id IS NULL
      GROUP BY products.id, products.name, products.barcode, products.product_code
      HAVING COUNT(DISTINCT stores.id) = ? AND MIN(product_store_inventory.in_stock) > 0
      ORDER BY products.name ASC, products.id ASC
      LIMIT ${pagination.pageSize} OFFSET ${pagination.offset}`,
-    params.concat([activeBranchCount])
+    [excludeRedeemItemId].concat(params, [activeBranchCount])
   );
 
   const products = rows.map(mapEligibleProductRow);
@@ -313,6 +324,7 @@ async function saveRedeemItem(body, user) {
   try {
     await ensureRedeemItemsTable();
     await connection.beginTransaction();
+    await assertRewardProductNotLinked(connection, item.productId, 0);
 
     const [result] = await connection.execute(
       `INSERT INTO redeem_items
@@ -348,6 +360,7 @@ async function updateRedeemItem(id, body, user) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+    await assertRewardProductNotLinked(connection, item.productId, itemId);
     const [result] = await connection.execute(
       `UPDATE redeem_items
        SET item_name = ?, product_id = ?, item_code = ?, barcode = ?, image_url = ?, required_points = ?, stock_limit = ?,
@@ -363,6 +376,26 @@ async function updateRedeemItem(id, body, user) {
     throw error;
   } finally {
     connection.release();
+  }
+}
+
+async function assertRewardProductNotLinked(connection, productId, excludeRedeemItemId) {
+  // Serialize reward-link creation for this product so concurrent requests cannot
+  // create duplicate active rewards for the same inventory item.
+  const [productRows] = await connection.execute(
+    "SELECT id FROM products WHERE id = ? FOR UPDATE",
+    [productId]
+  );
+  if (!productRows.length) throw httpError(400, "Selected inventory product was not found.");
+
+  const [linkedRows] = await connection.execute(
+    `SELECT id FROM redeem_items
+     WHERE product_id = ? AND is_active = 1 AND id <> ?
+     LIMIT 1`,
+    [productId, excludeRedeemItemId]
+  );
+  if (linkedRows.length) {
+    throw httpError(409, "This inventory item is already linked to a loyalty reward.");
   }
 }
 

@@ -43,7 +43,7 @@ test("eligible reward inventory pagination uses TiDB-compatible validated LIMIT 
   assert.equal(calls.length, 3);
   assert.match(calls[2].sql, /LIMIT 20 OFFSET 20$/);
   assert.doesNotMatch(calls[2].sql, /LIMIT \? OFFSET \?/);
-  assert.deepEqual(calls[2].params, ["%coffee%", "%coffee%", "%coffee%", 2]);
+  assert.deepEqual(calls[2].params, [0, "%coffee%", "%coffee%", "%coffee%", 2]);
   assert.equal(result.products[0].name, "Coffee");
   assert.equal(result.pagination.page, 2);
 });

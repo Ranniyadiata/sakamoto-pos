@@ -670,6 +670,10 @@ test("offline POS wiring limits actions and retains server-side branch and crede
   const server = read("backend/services/offlineApprovalService.js");
 
   assert.match(dashboard, /actionType: request\.actionType/);
+  assert.match(dashboard, /data-prepare-offline-authorization/);
+  assert.match(dashboard, /prepareOfflineCredential: true/);
+  assert.match(dashboard, /issueOfflineApprovalCredential\(\{[\s\S]*?username: username,[\s\S]*?pin: pin,[\s\S]*?registerId: window\.SakamotoOfflineSales\.getRegisterId\(\)/);
+  assert.match(dashboard, /Offline access must be prepared while the POS is online/);
   assert.match(dashboard, /bindSaleApproval\(offlineApprovalId, sale\.id\)/);
   assert.match(dashboard, /resolveAuthorizationId\(offlineApprovalId\)/);
   assert.match(shiftPage, /setOfflineReportMode\(\)/);
@@ -680,11 +684,23 @@ test("offline POS wiring limits actions and retains server-side branch and crede
   assert.match(server, /ACTION_DISCOUNT && !discountReferenceValid/);
   assert.match(dashboard, /reasonRequired: true/);
   assert.match(dashboard, /Offline manager approval is pending sync/);
-  assert.match(dashboard, /offline Manager\/Owner approval\(s\) are pending sync/);
+  assert.match(dashboard, /offline Manager\/Owner approval\(s\) pending:/);
   assert.doesNotMatch(dashboard, /Offline void authorization is ready on this register until/);
   assert.match(dashboard, /Offline void was not prepared:/);
   assert.match(dashboard, /Offline void was not prepared:/);
   assert.match(server, /new Date\(now \+ env\.offlineApproval\.ttlMs\)/);
   assert.match(dashboard, /ACTION_VOID_SALE|Void Sale/);
   assert.match(server, /actionExpiresAt/);
+});
+
+test("offline PIN cache uses a salted verifier, encrypted credential, and retry lockout", function () {
+  const source = read("assets/js/offline-approvals.js");
+
+  assert.match(source, /const PIN_ITERATIONS = 600000/);
+  assert.match(source, /const salt = randomBytes\(16\)/);
+  assert.match(source, /PBKDF2/);
+  assert.match(source, /AES-GCM/);
+  assert.match(source, /const MAX_ATTEMPTS = 5/);
+  assert.match(source, /const LOCK_MS = 15 \* 60 \* 1000/);
+  assert.doesNotMatch(source, /pin:\s*normalizedPin/);
 });
