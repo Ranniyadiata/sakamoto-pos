@@ -46,6 +46,12 @@ test("pwa assets are injected into html once", function () {
   assert.equal(injectPwaAssets(injected), injected);
 });
 
+test("landing page stylesheet resolves when opened at the root URL", function () {
+  const html = read("views/landing/index.html");
+  assert.match(html, /href="\/views\/landing\/style\.css\?v=landing-css-root-path-1"/);
+  assert.ok(fs.existsSync(path.join(root, "views", "landing", "style.css")));
+});
+
 test("report page script and stylesheet URLs use file versions without changing other pages", async function () {
   const pagePath = path.join(root, "views", "owner", "reports", "sales-summary.html");
   const reportHtml = read("views/owner/reports/sales-summary.html");
