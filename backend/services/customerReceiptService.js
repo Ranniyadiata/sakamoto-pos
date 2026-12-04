@@ -94,8 +94,8 @@ async function listCustomerReceipts(user, query) {
      ${joins}
      ${where}
      ORDER BY cashier_transactions.created_at DESC, cashier_transactions.id DESC
-     LIMIT ? OFFSET ?`,
-    [retentionMonths].concat(params, [limit, offset])
+     LIMIT ${limit} OFFSET ${offset}`,
+    [retentionMonths].concat(params)
   );
 
   return {

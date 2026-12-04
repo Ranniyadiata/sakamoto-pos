@@ -100,8 +100,10 @@ test("customer receipts list includes new completed transactions for the authent
   assert.match(sqlCalls[1].sql, /status IN \('Completed', 'Paid', 'Partially Refunded', 'Refunded'\)/);
   assert.match(sqlCalls[1].sql, /DATE_ADD\(cashier_transactions\.created_at, INTERVAL \? MONTH\)/);
   assert.match(sqlCalls[1].sql, /ORDER BY cashier_transactions\.created_at DESC, cashier_transactions\.id DESC/);
+  assert.match(sqlCalls[1].sql, /LIMIT 10 OFFSET 0$/);
+  assert.doesNotMatch(sqlCalls[1].sql, /LIMIT \? OFFSET \?/);
   assert.deepEqual(sqlCalls[0].params, [42, 42, 42, 3]);
-  assert.deepEqual(sqlCalls[1].params, [3, 42, 42, 42, 3, 10, 0]);
+  assert.deepEqual(sqlCalls[1].params, [3, 42, 42, 42, 3]);
   assert.equal(result.receipts[0].receiptNumber, "POS-261119-000027");
   assert.equal(result.receipts[0].branch, "Main branch");
   assert.equal(result.receipts[0].totalAmount, 50);
