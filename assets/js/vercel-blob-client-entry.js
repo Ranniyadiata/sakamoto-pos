@@ -1,7 +1,7 @@
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 
 window.SakamotoPrivateBlobUpload = function (pathname, file, handleUploadUrl, clientPayload, headers) {
-  return upload(pathname, file, {
+  return uploadPresigned(pathname, file, {
     access: "private",
     handleUploadUrl,
     clientPayload,

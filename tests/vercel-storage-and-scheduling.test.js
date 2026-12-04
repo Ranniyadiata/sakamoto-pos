@@ -52,6 +52,7 @@ test("Vercel uploads bypass base64 request bodies and private reads keep authori
   const blobClient = fs.readFileSync(path.join(root, "assets", "js", "vercel-blob-client-entry.js"), "utf8");
   const transfer = fs.readFileSync(path.join(root, "assets", "js", "transfer-receiving-page.js"), "utf8");
   const uploadRoute = fs.readFileSync(path.join(root, "backend", "api", "shared", "blobUploadApi.js"), "utf8");
+  const blobClientEntry = fs.readFileSync(path.join(root, "assets", "js", "vercel-blob-client-entry.js"), "utf8");
   const evidence = fs.readFileSync(path.join(root, "backend", "services", "transferOrderService.js"), "utf8");
   const reward = fs.readFileSync(path.join(root, "backend", "services", "redeemItemService.js"), "utf8");
   assert.match(api, /SakamotoPrivateBlobUpload\([\s\S]*?"\/api\/shared\/uploads\/client"/);
@@ -60,13 +61,17 @@ test("Vercel uploads bypass base64 request bodies and private reads keep authori
   assert.match(api, /directUploads !== true[\s\S]*?return ""/);
   assert.doesNotMatch(transfer, /function fileToDataUrl/);
   assert.match(uploadRoute, /requireAuth/);
-  assert.match(uploadRoute, /onBeforeGenerateToken/);
+  assert.match(uploadRoute, /handleUploadPresigned/);
+  assert.match(uploadRoute, /issueSignedToken\([\s\S]*?operations:\s*\["put"\]/);
+  assert.match(uploadRoute, /webhookPublicKey:\s*env\.objectStorage\.webhookPublicKey/);
+  assert.match(uploadRoute, /\[blob-upload\] request failed/);
   assert.match(uploadRoute, /maximumSizeInBytes: MAX_IMAGE_BYTES/);
   assert.match(uploadRoute, /getTransferOrder\(transferId, user\)/);
   assert.match(evidence, /!canAccessTransfer\(rows\[0\], user\)/);
   assert.match(evidence, /validatePrivateImage\(context\.blobPathname, prefix/);
   assert.match(reward, /getRedeemItemImageStorage/);
   assert.match(reward, /image_url = \?/);
+  assert.match(blobClientEntry, /uploadPresigned\(/);
 });
 
 test("legacy upload checks are read-only and require Blob credentials only when applying", function () {

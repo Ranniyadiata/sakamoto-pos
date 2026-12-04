@@ -54,7 +54,9 @@ const env = {
   isProduction,
   objectStorage: {
     provider: objectStorageProvider,
-    readWriteToken: blobReadWriteToken
+    readWriteToken: blobReadWriteToken,
+    storeId: String(process.env.BLOB_STORE_ID || "").trim(),
+    webhookPublicKey: String(process.env.BLOB_WEBHOOK_PUBLIC_KEY || "").trim()
   },
   cronSecret,
   corsOrigins,

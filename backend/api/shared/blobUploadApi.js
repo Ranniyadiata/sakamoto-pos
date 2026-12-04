@@ -1,5 +1,6 @@
 const express = require("express");
-const { handleUpload } = require("@vercel/blob/client");
+const { handleUploadPresigned } = require("@vercel/blob/client");
+const { issueSignedToken } = require("@vercel/blob");
 const { requireAuth } = require("../../middleware/authMiddleware");
 const { allowRoles } = require("../../middleware/roleMiddleware");
 const env = require("../../config/env");
@@ -34,20 +35,23 @@ router.post("/client", function (req, res, next) {
 
 async function handleBlobUpload(req, res, next) {
   try {
-    const result = await handleUpload({
+    const result = await handleUploadPresigned({
       body: req.body || {},
       request: req,
-      onBeforeGenerateToken: async function (pathname, clientPayload) {
+      getSignedToken: async function (pathname, clientPayload) {
         if (!req.user) throw httpError(401, "Authentication is required for uploads.");
         const request = parseClientPayload(clientPayload);
         const scope = await authorizeUpload(request, pathname, req.user);
-        return {
+        const token = await issueSignedToken({
+          pathname,
+          operations: ["put"],
           allowedContentTypes: IMAGE_CONTENT_TYPES,
           maximumSizeInBytes: MAX_IMAGE_BYTES,
-          addRandomSuffix: false,
-          tokenPayload: JSON.stringify(scope)
-        };
+          storeId: env.objectStorage.storeId || undefined
+        });
+        return { token, urlOptions: { tokenPayload: JSON.stringify(scope) } };
       },
+      webhookPublicKey: env.objectStorage.webhookPublicKey || undefined,
       onUploadCompleted: async function (event) {
         let token;
         try { token = JSON.parse(event.tokenPayload || "{}"); }
@@ -61,6 +65,13 @@ async function handleBlobUpload(req, res, next) {
     });
     res.set("Cache-Control", "private, no-store").json(result);
   } catch (error) {
+    console.error("[blob-upload] request failed", {
+      method: req.method,
+      path: req.path,
+      status: Number(error && error.status) || 500,
+      name: error && error.name || "Error",
+      code: error && error.code || null
+    });
     next(error);
   }
 }
