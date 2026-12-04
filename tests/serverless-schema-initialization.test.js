@@ -24,7 +24,9 @@ test("checkout schema dependencies use persistent completion markers across serv
   assert.match(schema, /SELECT GET_LOCK\(\?, 10\) AS acquired/);
   assert.match(database, /mysql\.createPool\(Object\.assign\(\{\}, databaseConnectionOptions,/);
   assert.match(database, /pool\.createDedicatedConnection = function \(\) \{\s*return mysql\.createConnection\(databaseConnectionOptions\);/);
-  assert.match(schema, /typeof pool\.createDedicatedConnection === "function"\s*\? await pool\.createDedicatedConnection\(\)/);
+  assert.match(schema, /const usesDedicatedConnection = typeof pool\.createDedicatedConnection === "function"/);
+  assert.match(schema, /if \(usesDedicatedConnection && typeof connection\.end === "function"\)\s*\{\s*await connection\.end\(\)\.catch/);
+  assert.match(schema, /const connection = usesDedicatedConnection\s*\? await pool\.createDedicatedConnection\(\)/);
   assert.match(productService, /await ensureInventoryBatches\(\);[\s\S]*?await ensureDiscountsTable\(\);[\s\S]*?await ensureEmployeeTables\(\);[\s\S]*?if \(uniqueRewardRedemptionCodes\.length\) await ensureCustomerLoyaltyTables\(\);/);
   assert.doesNotMatch(productService, /await ensureEmployeeTables\(\);\s*await ensureCustomerLoyaltyTables\(\);/);
 });

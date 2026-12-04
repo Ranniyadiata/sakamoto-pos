@@ -1928,7 +1928,8 @@ async function ensureCashierTransactionTablesWithPersistentGuard() {
 }
 
 async function ensurePersistentSchemaInitialization(schemaKey, lockName, initializer) {
-  const connection = typeof pool.createDedicatedConnection === "function"
+  const usesDedicatedConnection = typeof pool.createDedicatedConnection === "function";
+  const connection = usesDedicatedConnection
     ? await pool.createDedicatedConnection()
     : await pool.getConnection();
   let lockAcquired = false;
@@ -1964,10 +1965,10 @@ async function ensurePersistentSchemaInitialization(schemaKey, lockName, initial
         // Closing the connection also releases the advisory lock.
       }
     }
-    if (typeof connection.release === "function") {
-      connection.release();
-    } else if (typeof connection.end === "function") {
+    if (usesDedicatedConnection && typeof connection.end === "function") {
       await connection.end().catch(function () {});
+    } else {
+      connection.release();
     }
   }
 }
