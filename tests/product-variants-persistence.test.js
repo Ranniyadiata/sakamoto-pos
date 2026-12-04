@@ -299,6 +299,42 @@ test("saving variants applies item availability without changing recorded branch
   assert.deepEqual(saved.map((variant) => variant.stocks), [{ "2": 13 }]);
 });
 
+test("system-generated variant products receive a reserved barcode for each variant", async () => {
+  const statements = [];
+  const reservations = new Set(["200001"]);
+  const saved = await productService.__test.syncProductVariants({
+    async execute(sql, params) {
+      statements.push({ sql, params });
+      if (/SELECT product_variants\.id/.test(sql)) return [[]];
+      if (/FROM products/.test(sql)) return [[{ barcode: "200001", product_code: null }]];
+      if (/FROM product_barcode_reservations/.test(sql)) {
+        return [Array.from(reservations).map(function (barcode) { return { barcode }; })];
+      }
+      if (/SELECT barcode FROM product_variants/.test(sql)) return [[]];
+      if (/INSERT INTO product_barcode_reservations/.test(sql)) {
+        reservations.add(params[0]);
+        return [{ affectedRows: 1 }];
+      }
+      if (/INSERT INTO product_variants/.test(sql)) return [{ insertId: 45 }];
+      return [{ affectedRows: 1 }];
+    },
+    async query() { return [[], []]; }
+  }, 4, {
+    variantsProvided: true,
+    autoGenerateBarcode: true,
+    hasVariants: true,
+    isAvailable: true,
+    variants: [{ id: null, name: "Small", barcode: null, price: 15, storeStocks: [] }]
+  }, [], { id: 7 });
+
+  assert.equal(saved[0].id, 45);
+  assert.equal(saved[0].barcode, "200002");
+  assert.deepEqual(Array.from(reservations), ["200001", "200002"]);
+  assert.ok(statements.some(function (entry) {
+    return /UPDATE product_barcode_reservations/.test(entry.sql) && entry.params[1] === "200002";
+  }));
+});
+
 test("saving a disabled item synchronizes availability in all registered branches", async () => {
   const statements = [];
   await productService.__test.syncProductVariants({

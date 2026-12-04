@@ -15,7 +15,7 @@ const { createBarcodeScannerDetector } = require("../assets/js/barcode-scanner-d
 const productService = require("../backend/services/productService");
 const root = path.resolve(__dirname, "..");
 
-function createConnection(products, reservedBarcodes, raceBarcodes) {
+function createConnection(products, reservedBarcodes, raceBarcodes, variants) {
   const reservations = reservedBarcodes || new Set();
   const simulatedConcurrentClaims = raceBarcodes || new Set();
   return {
@@ -25,6 +25,9 @@ function createConnection(products, reservedBarcodes, raceBarcodes) {
         return [products.map(function (product) {
           return { barcode: product.barcode ?? null, product_code: product.product_code ?? null };
         })];
+      }
+      if (sql.includes("FROM product_variants")) {
+        return [(variants || []).map(function (variant) { return { barcode: variant.barcode ?? null }; })];
       }
       if (sql.includes("FROM product_barcode_reservations")) {
         return [Array.from(reservations).map(function (barcode) { return { barcode }; })];
@@ -127,6 +130,28 @@ test("allocator skips product barcodes and product codes already assigned", asyn
 
   assert.equal(barcode, "200003");
   assert.deepEqual(Array.from(connection.reservations), ["200003"]);
+});
+
+test("allocator skips barcodes already assigned to product variants", async function () {
+  const connection = createConnection([], undefined, undefined, [{ barcode: "200001" }, { barcode: "4801234567890" }]);
+  const barcode = await reserveUniqueBarcode(connection, null, { startBarcode: "200001" });
+
+  assert.equal(barcode, "200002");
+  assert.deepEqual(Array.from(connection.reservations), ["200002"]);
+});
+
+test("barcode creation page supports variant barcode labels and the cashier variant scan path", function () {
+  const pageSource = fs.readFileSync(path.join(root, "assets/js/add-item-page.js"), "utf8");
+  const apiSource = fs.readFileSync(path.join(root, "assets/js/add-item-api.js"), "utf8");
+  const cashierSource = fs.readFileSync(path.join(root, "views/cashier/dashboard.html"), "utf8");
+  const serviceSource = fs.readFileSync(path.join(root, "backend/services/productService.js"), "utf8");
+
+  assert.match(pageSource, /isProductEntryPage \|\| isBarcodeCreationPage \? \[/);
+  assert.match(apiSource, /const variantsEnabled = Boolean\(page\.querySelector\("\[data-variants-enabled\]"\)\?\.checked\)/);
+  assert.match(serviceSource, /product\.autoGenerateBarcode && product\.hasVariants && needsGeneratedBarcode\(variant\.barcode\)/);
+  assert.match(serviceSource, /variantLabels: variantRows\.map/);
+  assert.match(apiSource, /printAllGeneratedBarcodes\(\)/);
+  assert.match(cashierSource, /variant\.barcode \|\| ""/);
 });
 
 test("duplicate reservations retry until a free candidate is reserved", async function () {
@@ -252,7 +277,7 @@ test("barcode management delegates generated assignment to the server", function
   assert.doesNotMatch(page, /function generateBarcode\(\)|Math\.random\(\)/);
 
   const cashier = fs.readFileSync(path.join(root, "views/cashier/dashboard.html"), "utf8");
-  assert.match(cashier, /String\(item\.barcode \|\| ""\)\.toLowerCase\(\) === normalized/);
+  assert.match(cashier, /String\(variant\.barcode \|\| ""\)\.toLowerCase\(\) === normalized/);
 });
 
 test("unique-index bootstrap checks duplicates and only accepts a single-column unique barcode index", function () {
@@ -267,7 +292,10 @@ test("unique-index bootstrap checks duplicates and only accepts a single-column 
 test("saved barcode label branch query is compatible with TiDB DISTINCT ordering rules", async function () {
   let branchQuery = "";
   const label = await productService.__test.loadBarcodeLabelData({
-    async execute() {
+    async execute(sql) {
+      if (/FROM product_variants/.test(sql)) {
+        return [[{ id: 3, variant_name: "Small", barcode: "200002", selling_price: 15 }]];
+      }
       return [[{ id: 12, name: "Test product", barcode: "200001", price: 25, expiration_date: null }]];
     },
     async query(sql) {
@@ -280,4 +308,12 @@ test("saved barcode label branch query is compatible with TiDB DISTINCT ordering
   assert.doesNotMatch(branchQuery, /SELECT\s+DISTINCT/i);
   assert.match(branchQuery, /ORDER BY stores\.id ASC/);
   assert.equal(label.storeName, "Main branch, Second branch");
+  assert.deepEqual(label.variantLabels, [{
+    id: 3,
+    variantName: "Small",
+    productName: "Test product - Small",
+    barcode: "200002",
+    price: 15,
+    expirationDate: null
+  }]);
 });

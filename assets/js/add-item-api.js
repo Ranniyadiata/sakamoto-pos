@@ -279,6 +279,7 @@
     const categoryModalMessage = categoryModal.querySelector("[data-category-modal-message]");
     const saveNewCategoryButton = categoryModal.querySelector("[data-save-new-category]");
     let loadedCategories = [];
+    let generatedBarcodeLabels = [];
 
     if (!barcodeCreationMode) {
       focusBarcodeField();
@@ -1172,7 +1173,8 @@
             generatedBarcode,
             barcodeBranchName,
             barcodeLabel,
-            saveResult && saveResult.registeredToBranches
+            saveResult && saveResult.registeredToBranches,
+            barcodeLabel && barcodeLabel.variantLabels
           );
         }
       } catch (error) {
@@ -1195,8 +1197,7 @@
       const hasBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]")) ||
         page.dataset.branchSellingPriceLayout === "true";
       const variantConversion = Boolean(options && options.variantConversion);
-      const variantsEnabled = !barcodeCreationMode &&
-        Boolean(page.querySelector("[data-variants-enabled]")?.checked);
+      const variantsEnabled = Boolean(page.querySelector("[data-variants-enabled]")?.checked);
       const savedVariantInventoryEdit = isEditMode &&
         page.dataset.hasSavedVariants === "true" &&
         variantsEnabled;
@@ -1661,6 +1662,7 @@
 
     function showError(message) {
       setStatus(message);
+      generatedBarcodeLabels = [];
       successModal.querySelector("#save-confirmation-title").textContent = "Unable to save item";
       successMessage.textContent = message;
       successModal.classList.remove("barcode-success-modal");
@@ -1702,35 +1704,39 @@
       }
     }
 
-    function showSuccess(itemName, generatedBarcode, storeName, barcodeLabel, registeredToBranches) {
+    function showSuccess(itemName, generatedBarcode, storeName, barcodeLabel, registeredToBranches, variantLabels) {
       if (barcodeCreationMode) {
         const savedBarcode = barcodeLabel && barcodeLabel.barcode || generatedBarcode || "";
         const savedProductName = barcodeLabel && barcodeLabel.productName || itemName || "";
         const savedBranchName = barcodeLabel && barcodeLabel.storeName || storeName || "";
         const savedPrice = barcodeLabel && barcodeLabel.price;
         const savedExpirationDate = barcodeLabel && barcodeLabel.expirationDate;
-        setStatus("Item successfully added. Barcode generated.");
+        generatedBarcodeLabels = [{
+          barcode: savedBarcode,
+          productName: savedProductName,
+          storeName: savedBranchName,
+          price: savedPrice,
+          expirationDate: savedExpirationDate
+        }].concat(Array.isArray(variantLabels) ? variantLabels.map(function (label) {
+          return Object.assign({}, label, { storeName: savedBranchName });
+        }) : []).filter(function (label) { return Boolean(label.barcode); });
+        setStatus("Item successfully added. " + generatedBarcodeLabels.length + " barcode label(s) generated.");
         successModal.querySelector("#save-confirmation-title").textContent = "Barcode Generated Successfully";
         successModal.classList.add("barcode-success-modal");
-        successMessage.innerHTML =
-          '<div class="barcode-success-preview">' +
-            '<canvas class="barcode-success-canvas" data-generated-barcode-label role="img" aria-label="Generated barcode label"></canvas>' +
-            '<p class="barcode-success-error" data-barcode-render-error hidden></p>' +
-          '</div>';
+        successMessage.innerHTML = generatedBarcodeLabels.map(function (label, index) {
+          return '<div class="barcode-success-preview"><strong>' + escapeHtml(label.productName || savedProductName) +
+            '</strong><canvas class="barcode-success-canvas" data-generated-barcode-label="' + index +
+            '" role="img" aria-label="Generated barcode label"></canvas><p class="barcode-success-error" data-barcode-render-error hidden></p></div>';
+        }).join("");
         successModal.dataset.generatedBarcode = savedBarcode;
         successModal.dataset.generatedProduct = savedProductName;
         successModal.dataset.generatedBranch = savedBranchName;
         successModal.dataset.generatedPrice = savedPrice === null || savedPrice === undefined ? "" : String(savedPrice);
         successModal.dataset.generatedExpirationDate = savedExpirationDate || "";
-        const barcodeCanvas = successMessage.querySelector("[data-generated-barcode-label]");
-        const barcodeError = successMessage.querySelector("[data-barcode-render-error]");
-        renderBarcodeLabel(barcodeCanvas, {
-          barcode: savedBarcode,
-          storeName: savedBranchName,
-          productName: savedProductName,
-          price: savedPrice,
-          expirationDate: savedExpirationDate
-        }, barcodeError);
+        successMessage.querySelectorAll("[data-generated-barcode-label]").forEach(function (barcodeCanvas) {
+          const label = generatedBarcodeLabels[Number(barcodeCanvas.dataset.generatedBarcodeLabel)];
+          renderBarcodeLabel(barcodeCanvas, label, barcodeCanvas.parentElement.querySelector("[data-barcode-render-error]"));
+        });
         if (downloadBarcodeButton) downloadBarcodeButton.hidden = false;
         if (printBarcodeButton) printBarcodeButton.hidden = false;
         if (closeActionButton) closeActionButton.hidden = false;
@@ -1759,6 +1765,10 @@
     }
 
     function printGeneratedBarcode() {
+      if (generatedBarcodeLabels.length > 1) {
+        printAllGeneratedBarcodes();
+        return;
+      }
       const barcode = successModal.dataset.generatedBarcode || barcodeInput.value || "";
       if (!barcode) return;
       const productName = successModal.dataset.generatedProduct || value(page, "#item-name") || "Product";
@@ -1800,7 +1810,43 @@
       printWindow.document.close();
     }
 
+    function printAllGeneratedBarcodes() {
+      const labels = generatedBarcodeLabels.filter(function (label) { return Boolean(label.barcode); });
+      const printWindow = window.open("", "_blank", "width=800,height=700");
+      if (!printWindow || !labels.length) return;
+      const cards = labels.map(function (label, index) {
+        return '<section class="label"><strong>' + escapeHtml(label.storeName || "Sakamoto Convenience Store") +
+          '</strong><h2>' + escapeHtml(label.productName || "Product") + '</h2><svg id="code-' + index + '"></svg><p>' +
+          escapeHtml(label.barcode) + '</p><small>Price: ' + escapeHtml(formatBarcodePrice(label.price)) +
+          ' | Exp. Date: ' + escapeHtml(formatBarcodeExpirationDate(label.expirationDate)) + '</small></section>';
+      }).join("");
+      const labelsJson = JSON.stringify(labels).replace(/</g, "\\u003c");
+      const jsBarcodeSrc = window.location.origin + "/assets/vendor/jsbarcode/JsBarcode.all.min.js";
+      const renderScript = "var labels=" + labelsJson + ";labels.forEach(function(label,index){var code=String(label.barcode||'');JsBarcode('#code-'+index,code,{format:/^\\d{13}$/.test(code)?'EAN13':'CODE128',width:2,height:92,displayValue:false,margin:0});});window.addEventListener('load',function(){window.print();});";
+      printWindow.document.write('<!doctype html><html><head><title>Print Barcode Labels</title><style>body{font:14px Arial,sans-serif;padding:18px}.label{border:1px solid #111;text-align:center;width:340px;padding:18px;margin:0 auto 12mm;break-inside:avoid}.label h2{font-size:17px}.label svg{display:block;width:300px;height:100px;margin:auto}.label p{font-size:16px;font-weight:bold;margin:4px}.label small{color:#555}@media print{body{padding:0}}</style></head><body>' + cards + '<scr' + 'ipt src="' + escapeHtml(jsBarcodeSrc) + '"></scr' + 'ipt><scr' + 'ipt>' + renderScript + '</scr' + 'ipt></body></html>');
+      printWindow.document.close();
+    }
+
     function downloadGeneratedBarcodeImage() {
+      if (generatedBarcodeLabels.length > 1) {
+        generatedBarcodeLabels.forEach(function (label, index) {
+          if (!label.barcode) return;
+          const canvas = document.createElement("canvas");
+          renderBarcodeLabel(canvas, label, null, function () {
+            window.setTimeout(function () {
+              const filename = (label.productName || "barcode").toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "-" + label.barcode + ".png";
+              const download = document.createElement("a");
+              download.href = canvas.toDataURL("image/png");
+              download.download = filename;
+              document.body.appendChild(download);
+              download.click();
+              download.remove();
+            }, index * 350);
+          });
+        });
+        return;
+      }
       const barcode = successModal.dataset.generatedBarcode || "";
       if (!barcode) return;
       const canvas = document.createElement("canvas");

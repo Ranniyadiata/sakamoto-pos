@@ -27,13 +27,13 @@ test("item-level availability controls every variant in each registered branch",
   assert.doesNotMatch(addItemPage, /variantAvailableInStore|variant\.availability/);
 });
 
-test("Product Variants UI appears after Basic Item Details on the product entry page", () => {
+test("Product Variants UI appears after Basic Item Details on product and barcode creation pages", () => {
   assert.match(addItemPage, /endsWith\("\/add-items\/add-items\.html"\)/);
   assert.match(addItemPage, /const showProductExpirationDate = !isProductEntryPage \|\|[\s\S]*get\("mode"\) === "edit"/);
   assert.match(addItemPage, /\.\.\.\(showProductExpirationDate \? \[[\s\S]*id="expiration-date" type="date" required/);
   assert.match(
     addItemPage,
-    /aria-label="Basic Item Details"[\s\S]*isProductEntryPage \? \[[\s\S]*aria-label="Product Variants"[\s\S]*aria-label="Inventory"/
+    /aria-label="Basic Item Details"[\s\S]*isProductEntryPage \|\| isBarcodeCreationPage \? \[[\s\S]*aria-label="Product Variants"[\s\S]*aria-label="Inventory"/
   );
   assert.match(addItemPage, /This product has variants/);
   assert.match(addItemPage, /item availability checkbox above controls all variants in registered branches/);

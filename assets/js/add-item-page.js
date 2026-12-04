@@ -90,7 +90,7 @@
           '</div>',
         '</section>',
 
-        ...(isProductEntryPage ? [
+        ...(isProductEntryPage || isBarcodeCreationPage ? [
           '<section class="form-card product-variants-card" aria-label="Product Variants" data-product-variants>',
             '<div class="section-heading">',
               '<h2>Product Variants</h2>',

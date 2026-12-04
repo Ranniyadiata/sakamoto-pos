@@ -2483,7 +2483,7 @@ async function upsertProductStoreStocks(connection, productId, storeStocks) {
   }
 }
 
-async function syncProductVariants(connection, productId, product, storeIds) {
+async function syncProductVariants(connection, productId, product, storeIds, user) {
   if (!product.variantsProvided) return null;
   const isAvailable = productAvailabilityValue(product);
   const [existingRows] = await connection.execute(
@@ -2530,6 +2530,9 @@ async function syncProductVariants(connection, productId, product, storeIds) {
   const savedVariants = [];
   for (let index = 0; index < product.variants.length; index += 1) {
     const variant = product.variants[index];
+    if (product.autoGenerateBarcode && product.hasVariants && needsGeneratedBarcode(variant.barcode)) {
+      variant.barcode = await reserveUniqueBarcode(connection, nullablePositiveId(user?.id));
+    }
     let variantId = variant.id;
     if (variantId === null) {
       const [result] = await connection.execute(
@@ -2566,6 +2569,9 @@ async function syncProductVariants(connection, productId, product, storeIds) {
       );
     }
     variant.id = variantId;
+    if (product.autoGenerateBarcode && product.hasVariants) {
+      await markBarcodeReservationUsed(connection, variant.barcode, productId);
+    }
     savedVariants.push({
       id: variantId,
       name: variant.name,
@@ -2683,7 +2689,7 @@ async function saveProduct(body, user) {
     const productId = await resolveProductId(connection, result.insertId, product);
     await syncProductStores(connection, productId, product);
     await initializeProductStoreStocks(connection, productId, product);
-    const savedVariants = await syncProductVariants(connection, productId, product, targetStoreIds);
+    const savedVariants = await syncProductVariants(connection, productId, product, targetStoreIds, user);
     await recordInitialProductBatches(connection, productId, product.initialBatches);
     if (product.hasVariants) await syncProductVariantBranchTotals(connection, productId, targetStoreIds);
     if (result.insertId && product.autoGenerateBarcode) {
@@ -2728,6 +2734,13 @@ async function loadBarcodeLabelData(connection, productId, storeIds) {
   );
   const product = productRows[0];
   if (!product) throw httpError(500, "Saved barcode product could not be loaded.");
+  const [variantRows] = await connection.execute(
+    `SELECT id, variant_name, barcode, selling_price
+     FROM product_variants
+     WHERE product_id = ? AND barcode IS NOT NULL AND barcode <> ''
+     ORDER BY sort_order, id`,
+    [productId]
+  );
 
   let storeName = "";
   if (storeIds && storeIds.length) {
@@ -2755,7 +2768,17 @@ async function loadBarcodeLabelData(connection, productId, storeIds) {
     productName: product.name,
     barcode: product.barcode,
     price: product.price === null ? null : Number(product.price),
-    expirationDate: formatDateOnly(product.expiration_date)
+    expirationDate: formatDateOnly(product.expiration_date),
+    variantLabels: variantRows.map(function (variant) {
+      return {
+        id: Number(variant.id),
+        variantName: variant.variant_name,
+        productName: product.name + " - " + variant.variant_name,
+        barcode: variant.barcode,
+        price: Number(variant.selling_price),
+        expirationDate: formatDateOnly(product.expiration_date)
+      };
+    })
   };
 }
 
@@ -3288,7 +3311,7 @@ async function updateProduct(id, body, user) {
       product,
       targetStoreIds
     );
-    const savedVariants = await syncProductVariants(connection, productId, product, targetStoreIds);
+    const savedVariants = await syncProductVariants(connection, productId, product, targetStoreIds, user);
     if (isVariantConversion) {
       await archiveVariantConversionBatches(connection, productId, product, user, conversion);
       await recordInitialProductBatches(connection, productId, product.initialBatches);

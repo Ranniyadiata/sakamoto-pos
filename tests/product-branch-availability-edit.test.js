@@ -108,7 +108,7 @@ test("product edits retain branch access validation and never remove existing as
   assert.ok(updateSource.indexOf("resolveProductTargetStoreIds(connection, product, user)") <
     updateSource.indexOf("ensureProductBranchAssociations("));
   assert.match(updateSource, /assertProductStoreAccess\(connection, productId, user\)/);
-  assert.match(updateSource, /const savedVariants = await syncProductVariants\(connection, productId, product, targetStoreIds\)/);
+  assert.match(updateSource, /const savedVariants = await syncProductVariants\(connection, productId, product, targetStoreIds, user\)/);
   assert.doesNotMatch(helperSource, /DELETE FROM product_stores|UPDATE product_store_inventory/);
 });
 

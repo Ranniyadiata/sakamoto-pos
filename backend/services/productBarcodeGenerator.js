@@ -23,6 +23,9 @@ async function reserveUniqueBarcode(connection, reservedBy, options) {
   const [reservationRows] = await connection.execute(
     "SELECT barcode FROM product_barcode_reservations"
   );
+  const [variantRows] = await connection.execute(
+    "SELECT barcode FROM product_variants WHERE barcode IS NOT NULL AND barcode <> ''"
+  );
   const occupied = new Set();
   (settings.excludeBarcodes || []).forEach(function (barcode) {
     occupied.add(String(barcode ?? "").trim());
@@ -32,6 +35,9 @@ async function reserveUniqueBarcode(connection, reservedBy, options) {
     if (row.product_code !== null && row.product_code !== undefined) occupied.add(String(row.product_code).trim());
   });
   reservationRows.forEach(function (row) {
+    if (row.barcode !== null && row.barcode !== undefined) occupied.add(String(row.barcode).trim());
+  });
+  variantRows.forEach(function (row) {
     if (row.barcode !== null && row.barcode !== undefined) occupied.add(String(row.barcode).trim());
   });
 
