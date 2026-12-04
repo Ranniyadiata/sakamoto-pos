@@ -55,6 +55,10 @@ test("Product Variants UI appears after Basic Item Details on product and barcod
   assert.match(addItemPage, /\.\.\.\(!isProductEntryPage \? \[[\s\S]*aria-label="Pricing"[\s\S]*<label for="primary-supplier">Primary supplier<\/label>[\s\S]*\] : \[\]\)/);
 });
 
+test("Barcode Creation branch table is inserted after Product Variants", () => {
+  assert.match(addItemApi, /const barcodeVariantsAnchor = page\.dataset\.barcodeCreationMode === "true"\s*\? page\.querySelector\("\[data-product-variants\]"\)\s*:\s*null;[\s\S]*const tableAnchor = barcodeVariantsAnchor \|\| tableInventoryCard/);
+});
+
 test("variant controls support validation, editing, deletion, and batch-managed stock", () => {
   assert.match(addItemPage, /if \(!name\) \{[\s\S]*Enter a variant name\./);
   assert.match(addItemPage, /priceInput\.value\.trim\(\) === "" \|\| !Number\.isFinite\(price\) \|\| price < 0/);

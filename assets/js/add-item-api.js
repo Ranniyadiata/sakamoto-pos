@@ -3574,7 +3574,10 @@
         '<p class="store-selection-help">Optimal stock is the target quantity for each branch. Stock below this level will be flagged as below target.</p>',
         '<span data-store-summary hidden>All Branches</span>'
       ].join("");
-      const tableAnchor = tableInventoryCard ||
+      const barcodeVariantsAnchor = page.dataset.barcodeCreationMode === "true"
+        ? page.querySelector("[data-product-variants]")
+        : null;
+      const tableAnchor = barcodeVariantsAnchor || tableInventoryCard ||
         page.querySelector('.form-card[aria-label="Basic Item Details"]') ||
         page.querySelector('.form-card[aria-label="Barcode"]');
       if (tableAnchor) tableAnchor.insertAdjacentElement("afterend", tableCard);
