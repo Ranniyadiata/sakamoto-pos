@@ -1943,76 +1943,43 @@ async function listCustomerRewards(pointsBalance, options) {
   const filters = ["is_active = 1", "is_available = 1"];
   const settings = options || {};
   const customerAccountId = nullablePositiveId(settings.customerAccountId || settings.customer_account_id);
-  const selectActiveClaim = customerAccountId
-    ? `, active_claim.id AS active_claim_id,
-        active_claim.customer_account_id AS active_claim_customer_account_id,
-        active_claim.user_id AS active_claim_user_id,
-        active_claim.redeem_item_id AS active_claim_redeem_item_id,
-        active_claim.reward_name AS active_claim_reward_name,
-        active_claim.reward_image_url AS active_claim_reward_image_url,
-        active_claim.points_used AS active_claim_points_used,
-        active_claim.balance_after AS active_claim_balance_after,
-        active_claim.redemption_code AS active_claim_redemption_code,
-        active_claim.qr_token AS active_claim_qr_token,
-        active_claim.qr_payload AS active_claim_qr_payload,
-        active_claim.qr_svg AS active_claim_qr_svg,
-        active_claim.status AS active_claim_status,
-        active_claim.ledger_id AS active_claim_ledger_id,
-        active_claim.claimed_at AS active_claim_claimed_at,
-        active_claim.cancelled_at AS active_claim_cancelled_at,
-        active_claim.expires_at AS active_claim_expires_at,
-        active_claim.created_at AS active_claim_created_at,
-        active_claim.updated_at AS active_claim_updated_at`
-    : "";
-  const joinActiveClaim = customerAccountId
-    ? ` LEFT JOIN customer_reward_claims_live active_claim
-          ON active_claim.id = (
-            SELECT pending_claim.id
-            FROM customer_reward_claims_live pending_claim
-            WHERE pending_claim.customer_account_id = ?
-              AND pending_claim.redeem_item_id = redeem_items.id
-              AND pending_claim.status = 'pending_claim'
-            ORDER BY pending_claim.created_at DESC, pending_claim.id DESC
-            LIMIT 1
-          )`
-    : "";
-  const params = customerAccountId ? [customerAccountId] : [];
   const [rows] = await pool.execute(
     `SELECT redeem_items.id, redeem_items.item_name, redeem_items.product_id, redeem_items.item_code, redeem_items.barcode,
             redeem_items.image_url, redeem_items.required_points, redeem_items.stock_limit,
             redeem_items.store_id, redeem_items.store_name, redeem_items.is_available
-            ${selectActiveClaim}
      FROM redeem_items
-     ${joinActiveClaim}
      WHERE ${filters.join(" AND ")}
-     ORDER BY required_points ASC, item_name ASC`,
-    params
+     ORDER BY required_points ASC, item_name ASC`
   );
+
+  // TiDB does not support a correlated subquery in a JOIN ON condition.
+  // Fetch pending claims separately in newest-first order, then attach the
+  // first claim for each reward to preserve the existing latest-claim behavior.
+  const activeClaimsByReward = new Map();
+  if (customerAccountId && rows.length) {
+    const [activeClaims] = await pool.execute(
+      `SELECT id, customer_account_id, user_id, redeem_item_id, reward_name, reward_image_url,
+              points_used, balance_after, redemption_code, qr_token, qr_payload, qr_svg, status,
+              ledger_id, claimed_at, cancelled_at, expires_at, created_at, updated_at
+       FROM customer_reward_claims_live
+       WHERE customer_account_id = ? AND status = 'pending_claim'
+       ORDER BY created_at DESC, id DESC`,
+      [customerAccountId]
+    );
+    activeClaims.forEach(function (claim) {
+      const rewardId = Number(claim.redeem_item_id || 0);
+      if (rewardId > 0 && !activeClaimsByReward.has(rewardId)) {
+        activeClaimsByReward.set(rewardId, claim);
+      }
+    });
+  }
+
   const balance = Number(pointsBalance || 0);
   return rows.map(function (row) {
     const requiredPoints = Number(row.required_points || 0);
     const description = rewardDescription(row);
-    const activeClaim = row.active_claim_id ? formatRewardClaimRow({
-      id: row.active_claim_id,
-      customer_account_id: row.active_claim_customer_account_id,
-      user_id: row.active_claim_user_id,
-      redeem_item_id: row.active_claim_redeem_item_id,
-      reward_name: row.active_claim_reward_name,
-      reward_image_url: row.active_claim_reward_image_url,
-      points_used: row.active_claim_points_used,
-      balance_after: row.active_claim_balance_after,
-      redemption_code: row.active_claim_redemption_code,
-      qr_token: row.active_claim_qr_token,
-      qr_payload: row.active_claim_qr_payload,
-      qr_svg: row.active_claim_qr_svg,
-      status: row.active_claim_status,
-      ledger_id: row.active_claim_ledger_id,
-      claimed_at: row.active_claim_claimed_at,
-      cancelled_at: row.active_claim_cancelled_at,
-      expires_at: row.active_claim_expires_at,
-      created_at: row.active_claim_created_at,
-      updated_at: row.active_claim_updated_at
-    }) : null;
+    const activeClaimRow = activeClaimsByReward.get(Number(row.id));
+    const activeClaim = activeClaimRow ? formatRewardClaimRow(activeClaimRow) : null;
     return {
       id: Number(row.id),
       name: row.item_name || "",

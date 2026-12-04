@@ -131,12 +131,17 @@ test("customer reward detail states are scoped per current customer and reward",
 test("customer reward detail uses only active pending claims for reward state", () => {
   const dashboard = read("views/customer/dashboard.html");
   const service = read("backend/services/customerLoyaltyService.js");
+  const rewardListService = service.slice(
+    service.indexOf("async function listCustomerRewards"),
+    service.indexOf("function redeemItemSummary")
+  );
 
   assert.match(service, /listCustomerRewardClaims\(Number\(customer\.loyalty_id\), \{ activeOnly: true \}\)/);
   assert.match(service, /customerAccountId: Number\(customer\.loyalty_id\)/);
   assert.match(service, /activeClaim/);
-  assert.match(service, /pending_claim\.redeem_item_id = redeem_items\.id/);
-  assert.match(service, /status = 'pending_claim'/);
+  assert.match(rewardListService, /WHERE customer_account_id = \? AND status = 'pending_claim'\s+ORDER BY created_at DESC, id DESC/);
+  assert.match(rewardListService, /activeClaimsByReward\.set\(rewardId, claim\)/);
+  assert.doesNotMatch(rewardListService, /ON\s+active_claim\.id\s*=\s*\(\s*SELECT/);
   assert.match(service, /Reward QR Code is already pending cashier validation/);
   assert.match(dashboard, /function activeClaimForReward/);
   assert.match(dashboard, /reward && \(reward\.activeClaim \|\| reward\.active_claim\)/);
