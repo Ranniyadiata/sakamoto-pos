@@ -145,7 +145,7 @@ test("discount branch choices render from the branch list without a missing vari
   ).runInNewContext({
     storeList,
     storeAllOptionMarkup: function () { return ""; },
-    branches: [{ id: 4, name: "Main Branch" }],
+    stores: [{ id: 4, name: "Main Branch" }],
     escapeHtml: function (value) { return String(value); },
     syncBranchSelectionState: function () {}
   });

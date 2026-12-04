@@ -217,8 +217,8 @@
     }
 
     function renderBranchOptions() {
-      storeList.innerHTML = storeAllOptionMarkup() + (branches.length
-        ? branches.map((branch) => '<label class="store-option" data-store-row><input type="checkbox" value="' + escapeHtml(branch.id) + '" data-store-option data-store-name="' + escapeHtml(branch.name) + '"><span>' + escapeHtml(branch.name) + '</span></label>').join("")
+      storeList.innerHTML = storeAllOptionMarkup() + (stores.length
+        ? stores.map((branch) => '<label class="store-option" data-store-row><input type="checkbox" value="' + escapeHtml(branch.id) + '" data-store-option data-store-name="' + escapeHtml(branch.name) + '"><span>' + escapeHtml(branch.name) + '</span></label>').join("")
         : '<span class="store-empty">No branches added yet.</span>');
       storeList.querySelector("[data-all-stores]").addEventListener("change", syncBranchSelectionState);
       storeList.querySelectorAll("[data-store-option]").forEach((checkbox) => {
