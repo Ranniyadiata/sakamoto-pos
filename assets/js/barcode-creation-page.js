@@ -25,6 +25,9 @@
     }
 
     function refineBarcodeCreationForm() {
+      const legacyInventoryCard = page.querySelector('.form-card[aria-label="Inventory"]');
+      if (legacyInventoryCard) legacyInventoryCard.remove();
+
       const pageHeading = page.querySelector(".page-title h1");
       if (pageHeading) pageHeading.textContent = "Create Barcode";
 

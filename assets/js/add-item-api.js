@@ -1192,7 +1192,8 @@
 
     function validateRequiredFields(options) {
       clearRequiredWarnings();
-      const hasBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]"));
+      const hasBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]")) ||
+        page.dataset.branchSellingPriceLayout === "true";
       const variantConversion = Boolean(options && options.variantConversion);
       const variantsEnabled = !barcodeCreationMode &&
         Boolean(page.querySelector("[data-variants-enabled]")?.checked);
@@ -1497,7 +1498,7 @@
             ["low-stock", "Low stock"],
             ["optimal-stock", "Optimal stock"]
           ];
-      if (page.querySelector("[data-product-variants]")) {
+      if (page.querySelector("[data-product-variants]") || page.dataset.branchSellingPriceLayout === "true") {
         const priceEntryIndex = requiredEntries.findIndex(function (entry) {
           return entry[0] === "price";
         });
@@ -2189,7 +2190,7 @@
           updateStoreInventoryPanel(page, panel);
         });
       }
-      if (page.querySelector("[data-product-variants]") && values.price) {
+      if ((page.querySelector("[data-product-variants]") || page.dataset.branchSellingPriceLayout === "true") && values.price) {
         page.querySelectorAll("[data-store-row]").forEach(function (row) {
           const checkbox = row.querySelector("[data-store-option]");
           const priceInput = row.querySelector('[data-store-field="price"]');
@@ -2861,7 +2862,8 @@
       const storeList = page.querySelector("[data-store-list]");
       const allStoresCheckbox = page.querySelector("[data-all-stores]");
       if (!storeList || !window.SakamotoApi.getStores) return;
-      const includeBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]"));
+      const includeBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]")) ||
+        page.dataset.branchSellingPriceLayout === "true";
       const includeBranchManualCost = !includeBranchSellingPrice;
       const includeBranchLowStock = !includeBranchSellingPrice;
       const includeBranchInStock = !includeBranchSellingPrice;
@@ -3012,7 +3014,8 @@
       }).filter(Boolean)
       : [];
     const storeStocks = collectStoreStocks(page);
-    const hasBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]"));
+    const hasBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]")) ||
+      page.dataset.branchSellingPriceLayout === "true";
     const hasVariants = Boolean(page.querySelector("[data-variants-enabled]")?.checked);
     const variants = page.getProductVariants ? page.getProductVariants() : [];
     const conversionMode = isEditMode && page.dataset.variantConversionMode === "true" && hasVariants;
@@ -3481,14 +3484,15 @@
 
   function renderBranchSelection(page) {
     if (page.querySelector("[data-store-selection-card]")) return;
-    const includeBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]"));
+    const includeBranchSellingPrice = Boolean(page.querySelector("[data-product-variants]")) ||
+      page.dataset.branchSellingPriceLayout === "true";
     const includeBranchManualCost = !includeBranchSellingPrice;
     const includeBranchLowStock = !includeBranchSellingPrice;
     const includeBranchInStock = !includeBranchSellingPrice;
     const storeColumnCount = 3 + Number(includeBranchSellingPrice) + Number(includeBranchInStock) +
       Number(includeBranchManualCost) + Number(includeBranchLowStock);
     const tableInventoryCard = page.querySelector('.form-card[aria-label="Inventory"]');
-    if (tableInventoryCard) {
+    if (tableInventoryCard || includeBranchSellingPrice) {
       const tableCard = document.createElement("section");
       tableCard.className = "form-card store-selection-card";
       tableCard.setAttribute("aria-label", "Branch selection");
@@ -3524,7 +3528,10 @@
         '<p class="store-selection-help">Optimal stock is the target quantity for each branch. Stock below this level will be flagged as below target.</p>',
         '<span data-store-summary hidden>All Branches</span>'
       ].join("");
-      tableInventoryCard.insertAdjacentElement("beforebegin", tableCard);
+      const tableAnchor = tableInventoryCard ||
+        page.querySelector('.form-card[aria-label="Basic Item Details"]') ||
+        page.querySelector('.form-card[aria-label="Barcode"]');
+      if (tableAnchor) tableAnchor.insertAdjacentElement("afterend", tableCard);
       syncBranchSellingPriceVisibility(page);
       bindBranchSelection(page);
       renderBranchInventory(page, tableCard);
@@ -3572,7 +3579,9 @@
   }
 
   function renderBranchInventory(page, storeCard) {
-    if (page.querySelector("[data-branch-inventory]") || !page.querySelector("[data-product-variants]")) return;
+    const supportsSingleItemBranchInventory = page.dataset.barcodeCreationMode === "true";
+    if (page.querySelector("[data-branch-inventory]") ||
+        (!page.querySelector("[data-product-variants]") && !supportsSingleItemBranchInventory)) return;
     const card = document.createElement("section");
     card.className = "form-card branch-inventory-card";
     card.setAttribute("aria-label", "Branch Inventory");

@@ -8,6 +8,7 @@
     const isBarcodeCreationPage = currentPath.endsWith("/barcode-creation.html");
     const isProductEntryPage = currentPath.endsWith("/add-items/add-items.html");
     const usesAddItemsInventoryLayout = isProductEntryPage || isBarcodeCreationPage;
+    if (isBarcodeCreationPage) page.dataset.branchSellingPriceLayout = "true";
     const showProductExpirationDate = !isProductEntryPage ||
       new URLSearchParams(window.location.search).get("mode") === "edit";
     const itemListHref = isManager ? "../Item-list.html" : "../item-list.html";
@@ -140,25 +141,27 @@
         ] : []),
 
         ...(!isProductEntryPage ? [
-          '<section class="form-card" aria-label="Pricing">',
-            '<div class="section-heading">',
-              '<h2>Pricing</h2>',
-            '</div>',
-            '<div class="form-grid three-column" id="pricing-grid">',
-              '<div class="field" id="base-selling-price-field" data-base-selling-price>',
-                '<label for="price">Selling Price</label>',
-                '<input id="price" type="number" min="0" step="0.01" inputmode="decimal" required>',
+          ...(isBarcodeCreationPage ? [] : [
+            '<section class="form-card" aria-label="Pricing">',
+              '<div class="section-heading">',
+                '<h2>Pricing</h2>',
               '</div>',
-              '<div class="field">',
-                '<label for="cost">Supplier Cost</label>',
-                '<input id="cost" type="number" min="0" step="0.01" inputmode="decimal">',
+              '<div class="form-grid three-column" id="pricing-grid">',
+                '<div class="field" id="base-selling-price-field" data-base-selling-price>',
+                  '<label for="price">Selling Price</label>',
+                  '<input id="price" type="number" min="0" step="0.01" inputmode="decimal" required>',
+                '</div>',
+                '<div class="field">',
+                  '<label for="cost">Supplier Cost</label>',
+                  '<input id="cost" type="number" min="0" step="0.01" inputmode="decimal">',
+                '</div>',
+                '<div class="field">',
+                  '<label for="primary-supplier">Primary supplier</label>',
+                  '<select id="primary-supplier"><option>No supplier</option></select>',
+                '</div>',
               '</div>',
-              '<div class="field">',
-                '<label for="primary-supplier">Primary supplier</label>',
-                '<select id="primary-supplier"><option>No supplier</option></select>',
-              '</div>',
-            '</div>',
-          '</section>'
+            '</section>'
+          ])
         ] : []),
 
         '<section class="form-card" aria-label="Inventory">',
