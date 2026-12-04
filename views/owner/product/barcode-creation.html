@@ -12,27 +12,9 @@
   <script src="../../../assets/js/role-workspace.js?v=global-store-filter-lifecycle-3&owner-chat-load-20261129-1"></script>
   <script src="../assets/owner-nav.js?v=branch-access-system-20261007-1&settings-last=1&owner-chat-load-20261129-1"></script>
   <script src="../../../assets/js/api.js?v=product-recognition-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
-  <script src="../../../assets/js/add-item-page.js?v=add-item-top-offset-1"></script>
-  <script src="../../../assets/js/barcode-creation-page.js?v=save-confirm-barcode-1"></script>
+  <script src="../../../assets/js/add-item-page.js?v=barcode-shared-layout-1"></script>
+  <script src="../../../assets/js/barcode-creation-page.js?v=barcode-shared-layout-1"></script>
   <script src="../../../assets/js/barcode-image-renderer.js?v=barcode-pdf-grid-3"></script>
   <script src="../../../assets/js/add-item-api.js?v=barcode-shared-label-6"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const costHelpers = [
-        ["#cost", "Price when buying directly from your supplier."],
-        ["#default-purchase-cost", "Price when buying from a local grocery or other branch."]
-      ];
-
-      costHelpers.forEach(function (helperConfig) {
-        const input = document.querySelector(helperConfig[0]);
-        if (!input) return;
-
-        const helper = document.createElement("p");
-        helper.className = "hint";
-        helper.textContent = helperConfig[1];
-        input.insertAdjacentElement("afterend", helper);
-      });
-    });
-  </script>
 </body>
 </html>

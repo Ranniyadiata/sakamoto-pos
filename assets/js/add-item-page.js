@@ -4,7 +4,10 @@
     if (!page) return;
 
     const isManager = page.classList.contains("manager-page");
-    const isProductEntryPage = window.location.pathname.toLowerCase().endsWith("/add-items/add-items.html");
+    const currentPath = window.location.pathname.toLowerCase();
+    const isBarcodeCreationPage = currentPath.endsWith("/barcode-creation.html");
+    const isProductEntryPage = currentPath.endsWith("/add-items/add-items.html");
+    const usesAddItemsInventoryLayout = isProductEntryPage || isBarcodeCreationPage;
     const showProductExpirationDate = !isProductEntryPage ||
       new URLSearchParams(window.location.search).get("mode") === "edit";
     const itemListHref = isManager ? "../Item-list.html" : "../item-list.html";
@@ -164,7 +167,7 @@
           '</div>',
           '<div class="dynamic-panel stock-panel open">',
             '<div class="dynamic-panel-inner">',
-              '<div class="form-grid ' + (isProductEntryPage ? "two-column" : "four-column") + '">',
+              '<div class="form-grid ' + (isBarcodeCreationPage ? "two-column" : (isProductEntryPage ? "two-column" : "four-column")) + '">',
                 '<div class="field">',
                   '<label for="in-stock">In stock</label>',
                   '<div class="quantity-unit-control">',
@@ -188,7 +191,7 @@
                     '<select class="stock-unit-select" aria-label="Optimal stock unit">' + stockUnitOptions() + '</select>',
                   '</div>',
                 '</div>',
-                ...(!isProductEntryPage ? [
+                ...(!usesAddItemsInventoryLayout ? [
                   '<div class="field">',
                     '<label for="default-purchase-cost">Manual Purchase Cost</label>',
                     '<input id="default-purchase-cost" type="number" min="0" step="0.01" inputmode="decimal">',

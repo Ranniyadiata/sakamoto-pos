@@ -25,6 +25,9 @@
     }
 
     function refineBarcodeCreationForm() {
+      const pageHeading = page.querySelector(".page-title h1");
+      if (pageHeading) pageHeading.textContent = "Create Barcode";
+
       const barcodeCard = page.querySelector('.form-card[aria-label="Barcode"]');
       if (barcodeCard) {
         const heading = barcodeCard.querySelector(".section-heading h2");
@@ -54,7 +57,7 @@
       }
       const barcodeGrid = page.querySelector(".barcode-grid");
       if (barcodeGrid) {
-        barcodeGrid.style.gridTemplateColumns = "minmax(0, 1fr)";
+        barcodeGrid.classList.add("single-barcode-field");
       }
 
       const expirationField = page.querySelector(".expiration-date-field");
