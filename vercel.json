@@ -1,6 +1,7 @@
 {
   "version": 2,
   "framework": "express",
+  "regions": ["sin1"],
   "functions": {
     "server.js": {
       "maxDuration": 60,

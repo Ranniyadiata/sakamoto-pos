@@ -6,10 +6,12 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const schema = fs.readFileSync(path.join(root, "backend/services/databaseSchemaService.js"), "utf8");
 const database = fs.readFileSync(path.join(root, "backend/config/database.js"), "utf8");
+const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
 const loyalty = fs.readFileSync(path.join(root, "backend/services/customerLoyaltyService.js"), "utf8");
 const productService = fs.readFileSync(path.join(root, "backend/services/productService.js"), "utf8");
 
 test("checkout schema dependencies use persistent completion markers across serverless instances", function () {
+  assert.deepEqual(vercel.regions, ["sin1"]);
   [
     "discounts-schema-2026-12-04",
     "employee-schema-2026-12-04",
