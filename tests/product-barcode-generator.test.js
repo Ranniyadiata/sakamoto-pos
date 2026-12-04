@@ -12,6 +12,7 @@ const {
   reserveUniqueBarcode
 } = require("../backend/services/productBarcodeGenerator");
 const { createBarcodeScannerDetector } = require("../assets/js/barcode-scanner-detector");
+const productService = require("../backend/services/productService");
 const root = path.resolve(__dirname, "..");
 
 function createConnection(products, reservedBarcodes, raceBarcodes) {
@@ -261,4 +262,22 @@ test("unique-index bootstrap checks duplicates and only accepts a single-column 
   assert.match(indexSetup, /SHOW INDEX FROM products/);
   assert.match(indexSetup, /indexRows\.length === 1[\s\S]*?indexRows\[0\]\.Column_name === "barcode"/);
   assert.ok(indexSetup.indexOf("HAVING COUNT(*) > 1") < indexSetup.indexOf("ALTER TABLE products ADD UNIQUE INDEX"));
+});
+
+test("saved barcode label branch query is compatible with TiDB DISTINCT ordering rules", async function () {
+  let branchQuery = "";
+  const label = await productService.__test.loadBarcodeLabelData({
+    async execute() {
+      return [[{ id: 12, name: "Test product", barcode: "200001", price: 25, expiration_date: null }]];
+    },
+    async query(sql) {
+      branchQuery = sql;
+      return [[{ name: "Main branch" }, { name: "Second branch" }]];
+    }
+  }, 12, [1, 2]);
+
+  assert.match(branchQuery, /SELECT\s+stores\.name/);
+  assert.doesNotMatch(branchQuery, /SELECT\s+DISTINCT/i);
+  assert.match(branchQuery, /ORDER BY stores\.id ASC/);
+  assert.equal(label.storeName, "Main branch, Second branch");
 });

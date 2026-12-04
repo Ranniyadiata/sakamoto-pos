@@ -411,9 +411,9 @@ async function getManualPurchaseList(id, user) {
     params.push(storeIds);
   }
   const [rows] = await pool.query(
-    `SELECT plans.*, groups.group_number, actual.purchase_number AS actual_purchase_number
+    `SELECT plans.*, purchase_groups.group_number, actual.purchase_number AS actual_purchase_number
      FROM manual_purchases AS plans
-     LEFT JOIN manual_purchase_list_groups AS groups ON groups.id = plans.group_id
+     LEFT JOIN manual_purchase_list_groups AS purchase_groups ON purchase_groups.id = plans.group_id
      LEFT JOIN manual_purchases AS actual ON actual.id = plans.actual_purchase_id
      WHERE ${conditions.join(" AND ")}
      LIMIT 1`,

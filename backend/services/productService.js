@@ -2732,7 +2732,7 @@ async function loadBarcodeLabelData(connection, productId, storeIds) {
   let storeName = "";
   if (storeIds && storeIds.length) {
     const [storeRows] = await connection.query(
-      `SELECT DISTINCT stores.name
+      `SELECT stores.name
        FROM stores
        WHERE stores.id IN (?) AND stores.is_active = 1
          AND EXISTS (
@@ -5378,6 +5378,7 @@ module.exports = {
     applyInitialBatchCostDefaults,
     syncProductVariants,
     initializeExistingProductVariantStocks,
-    aggregateSaleItems
+    aggregateSaleItems,
+    loadBarcodeLabelData
   }
 };

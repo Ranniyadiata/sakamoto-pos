@@ -453,6 +453,16 @@ test("manual purchase history has Add Stock and Purchase Orders-style search con
   assert.match(page, /width:220px/);
 });
 
+test("manual purchase list query avoids reserved GROUPS alias in TiDB", () => {
+  const listService = read("backend/services/manualPurchaseListService.js");
+  const listQueryStart = listService.indexOf("SELECT plans.*, purchase_groups.group_number");
+  const listQueryEnd = listService.indexOf("LIMIT 1`", listQueryStart);
+  const listQuery = listService.slice(listQueryStart, listQueryEnd);
+
+  assert.match(listQuery, /manual_purchase_list_groups AS purchase_groups/);
+  assert.doesNotMatch(listQuery, /\bAS groups\b|\bgroups\.group_number/);
+});
+
 test("manual purchase item suggestions include editable registered unit cost", () => {
   const picker = read("assets/js/manual-purchase-list-picker.js");
   const listService = read("backend/services/manualPurchaseListService.js");
