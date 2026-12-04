@@ -80,9 +80,24 @@ async function hydrateSessionForRequest(req, res, next) {
   if (!token) return next();
   try {
     let session = sessions.get(token);
-    if (!session) {
-      session = await persistentSessionStore.loadSession(token);
-      if (session) sessions.set(token, session);
+    const assignedBranches = session && session.user &&
+      (session.user.assignedBranches || session.user.assigned_branches || []);
+    const reloadMultiBranchCashier = session &&
+      String(session.user && session.user.role || "").toLowerCase() === "cashier" &&
+      Array.isArray(assignedBranches) && assignedBranches.length > 1;
+    if (!session || reloadMultiBranchCashier) {
+      const persistedSession = await persistentSessionStore.loadSession(token);
+      if (persistedSession) {
+        session = persistedSession;
+        sessions.set(token, session);
+      } else if (reloadMultiBranchCashier) {
+        // The persistent record is authoritative across serverless instances.
+        // Do not keep using a warm instance's stale branch selection.
+        sessions.delete(token);
+        session = null;
+      } else {
+        session = null;
+      }
     }
     if (session) {
       session.lastSeenAt = Date.now();
