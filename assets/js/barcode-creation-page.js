@@ -63,29 +63,8 @@
         barcodeGrid.classList.add("single-barcode-field");
       }
 
-      const expirationField = page.querySelector(".expiration-date-field");
-      const expirationInput = page.querySelector("#expiration-date");
       const expirationToggle = page.querySelector("[data-expiration-toggle-row]");
       if (expirationToggle) expirationToggle.remove();
-      if (expirationField && expirationInput) {
-        expirationInput.required = true;
-        expirationInput.setAttribute("aria-required", "true");
-        expirationField.hidden = false;
-      }
-
-      [
-        "#in-stock",
-        "#low-stock",
-        "#optimal-stock",
-        '[data-store-field="inStock"]',
-        '[data-store-field="lowStock"]',
-        '[data-store-field="optimalStock"]'
-      ].forEach(function (selector) {
-        page.querySelectorAll(selector).forEach(function (input) {
-          input.required = true;
-          input.setAttribute("aria-required", "true");
-        });
-      });
     }
 
     lockBarcodeField();

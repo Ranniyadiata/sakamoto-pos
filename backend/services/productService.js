@@ -2636,7 +2636,7 @@ async function saveProduct(body, user) {
     if (requiresBranchInitialStock(product)) {
       throw httpError(400, "Initial stock requires exactly one selected branch. Use branch inventory actions for multi-branch stock.");
     }
-    if (product.initialBatches.length) await ensureInventoryBatches();
+    await ensureInventoryBatches();
     await connection.beginTransaction();
     const targetStoreIds = await resolveProductTargetStoreIds(connection, product, user);
     validateProductInitialBatches(product, targetStoreIds);
@@ -2734,12 +2734,40 @@ async function loadBarcodeLabelData(connection, productId, storeIds) {
   );
   const product = productRows[0];
   if (!product) throw httpError(500, "Saved barcode product could not be loaded.");
+  const variantExpiryStoreFilter = storeIds && storeIds.length
+    ? "AND variant_batch.store_id IN (" + storeIds.map(function () { return "?"; }).join(", ") + ")"
+    : "";
+  const currentVariantExpiryStoreFilter = storeIds && storeIds.length
+    ? "AND current_variant_batch.store_id IN (" + storeIds.map(function () { return "?"; }).join(", ") + ")"
+    : "";
+  const variantExpiryStoreParams = storeIds && storeIds.length
+    ? storeIds.concat(storeIds)
+    : [];
   const [variantRows] = await connection.execute(
-    `SELECT id, variant_name, barcode, selling_price
+    `SELECT product_variants.id, product_variants.variant_name,
+            product_variants.barcode, product_variants.selling_price,
+            CASE WHEN EXISTS (
+              SELECT 1
+              FROM inventory_batches AS current_variant_batch
+              WHERE current_variant_batch.product_id = product_variants.product_id
+                AND current_variant_batch.variant_id = product_variants.id
+                AND current_variant_batch.quantity_remaining > 0
+                ${currentVariantExpiryStoreFilter}
+            ) THEN (
+              SELECT DATE_FORMAT(MIN(variant_batch.expiration_date), '%Y-%m-%d')
+              FROM inventory_batches AS variant_batch
+              WHERE variant_batch.product_id = product_variants.product_id
+                AND variant_batch.variant_id = product_variants.id
+                AND variant_batch.quantity_remaining > 0
+                AND variant_batch.expiration_date IS NOT NULL
+                ${variantExpiryStoreFilter}
+            ) ELSE DATE_FORMAT(products.expiration_date, '%Y-%m-%d') END AS expiration_date
      FROM product_variants
-     WHERE product_id = ? AND barcode IS NOT NULL AND barcode <> ''
-     ORDER BY sort_order, id`,
-    [productId]
+     JOIN products ON products.id = product_variants.product_id
+     WHERE product_variants.product_id = ?
+       AND product_variants.barcode IS NOT NULL AND product_variants.barcode <> ''
+     ORDER BY product_variants.sort_order, product_variants.id`,
+    variantExpiryStoreParams.concat([productId])
   );
 
   let storeName = "";
@@ -2776,7 +2804,7 @@ async function loadBarcodeLabelData(connection, productId, storeIds) {
         productName: product.name + " - " + variant.variant_name,
         barcode: variant.barcode,
         price: Number(variant.selling_price),
-        expirationDate: formatDateOnly(product.expiration_date)
+        expirationDate: formatDateOnly(variant.expiration_date)
       };
     })
   };

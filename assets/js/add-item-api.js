@@ -1201,7 +1201,7 @@
       const savedVariantInventoryEdit = isEditMode &&
         page.dataset.hasSavedVariants === "true" &&
         variantsEnabled;
-      if ((!isEditMode || variantConversion || savedVariantInventoryEdit) && !barcodeCreationMode) {
+      if (!isEditMode || variantConversion || savedVariantInventoryEdit) {
         const batchError = initialBatchValidationError(page);
         if (batchError) {
           setStatus(batchError.message);

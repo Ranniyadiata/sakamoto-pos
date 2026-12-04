@@ -9,7 +9,7 @@
     const isProductEntryPage = currentPath.endsWith("/add-items/add-items.html");
     const usesAddItemsInventoryLayout = isProductEntryPage || isBarcodeCreationPage;
     if (isBarcodeCreationPage) page.dataset.branchSellingPriceLayout = "true";
-    const showProductExpirationDate = !isProductEntryPage ||
+    const showProductExpirationDate = (!isProductEntryPage && !isBarcodeCreationPage) ||
       new URLSearchParams(window.location.search).get("mode") === "edit";
     const itemListHref = isManager ? "../Item-list.html" : "../item-list.html";
 

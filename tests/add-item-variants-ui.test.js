@@ -14,8 +14,8 @@ const managerItemList = fs.readFileSync(path.join(root, "views/manager/product/I
 
 test("Owner and Manager edit pages load the current variant conversion scripts", () => {
   [ownerAddItems, managerAddItems].forEach((html) => {
-    assert.match(html, /assets\/js\/add-item-page\.js\?v=variant-master-availability-1/);
-    assert.match(html, /assets\/js\/add-item-api\.js\?v=variant-master-availability-1/);
+    assert.match(html, /assets\/js\/add-item-page\.js\?v=variant-batch-parity-1/);
+    assert.match(html, /assets\/js\/add-item-api\.js\?v=variant-batch-parity-1/);
   });
 });
 
@@ -29,7 +29,7 @@ test("item-level availability controls every variant in each registered branch",
 
 test("Product Variants UI appears after Basic Item Details on product and barcode creation pages", () => {
   assert.match(addItemPage, /endsWith\("\/add-items\/add-items\.html"\)/);
-  assert.match(addItemPage, /const showProductExpirationDate = !isProductEntryPage \|\|[\s\S]*get\("mode"\) === "edit"/);
+  assert.match(addItemPage, /const showProductExpirationDate = \(!isProductEntryPage && !isBarcodeCreationPage\) \|\|[\s\S]*get\("mode"\) === "edit"/);
   assert.match(addItemPage, /\.\.\.\(showProductExpirationDate \? \[[\s\S]*id="expiration-date" type="date" required/);
   assert.match(
     addItemPage,
@@ -653,7 +653,7 @@ test("variant controls preserve batch-managed store stock as read-only", () => {
 });
 
 test("valid opening batch costs satisfy purchase-cost validation for variant products", () => {
-  assert.match(addItemApi, /if \(\(!isEditMode \|\| variantConversion \|\| savedVariantInventoryEdit\) && !barcodeCreationMode\) \{\s*const batchError = initialBatchValidationError\(page\)/);
+  assert.match(addItemApi, /if \(!isEditMode \|\| variantConversion \|\| savedVariantInventoryEdit\) \{\s*const batchError = initialBatchValidationError\(page\)/);
   assert.match(addItemApi, /const branchInventoryProvidesPurchaseCosts = Boolean\(page\.querySelector\("\[data-branch-inventory\]"\)\)/);
   assert.match(addItemApi, /const openingBatchesProvidePurchaseCosts = \(!isEditMode \|\| variantConversion \|\| savedVariantInventoryEdit\) &&\s*\(branchInventoryProvidesPurchaseCosts \|\| hasSelectedOpeningBatches\(page\)\)/);
   assert.match(addItemApi, /function hasSelectedOpeningBatches\(page\) \{\s*return collectInitialBatches\(page\)\.length > 0;/);
