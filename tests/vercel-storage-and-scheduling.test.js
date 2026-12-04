@@ -57,6 +57,7 @@ test("Vercel uploads bypass base64 request bodies and private reads keep authori
   const reward = fs.readFileSync(path.join(root, "backend", "services", "redeemItemService.js"), "utf8");
   assert.match(api, /SakamotoPrivateBlobUpload\([\s\S]*?"\/api\/shared\/uploads\/client"/);
   assert.match(api, /clientPayload,\s*authHeaders\(\)\s*\)/);
+  assert.match(api, /vercel-blob-client\.js\?v=oidc-presigned-20261205-1/);
   assert.match(blobClient, /clientPayload,\s*headers\)[\s\S]*?headers:\s*headers\s*\|\|\s*\{\}/);
   assert.match(api, /directUploads !== true[\s\S]*?return ""/);
   assert.doesNotMatch(transfer, /function fileToDataUrl/);

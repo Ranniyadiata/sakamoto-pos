@@ -922,7 +922,7 @@ saveNotificationEmailPreferences(preferences) {
     if (privateBlobClientPromise) return privateBlobClientPromise;
     privateBlobClientPromise = new Promise(function (resolve, reject) {
       const script = document.createElement("script");
-      script.src = apiBase + "/assets/js/vendor/vercel-blob-client.js";
+      script.src = apiBase + "/assets/js/vendor/vercel-blob-client.js?v=oidc-presigned-20261205-1";
       script.async = true;
       script.onload = function () {
         if (window.SakamotoPrivateBlobUpload) resolve();
