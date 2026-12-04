@@ -173,8 +173,8 @@ async function listEligibleRedeemProducts(query) {
      GROUP BY products.id, products.name, products.barcode, products.product_code
      HAVING COUNT(DISTINCT stores.id) = ? AND MIN(product_store_inventory.in_stock) > 0
      ORDER BY products.name ASC, products.id ASC
-     LIMIT ? OFFSET ?`,
-    params.concat([activeBranchCount, pagination.pageSize, pagination.offset])
+     LIMIT ${pagination.pageSize} OFFSET ${pagination.offset}`,
+    params.concat([activeBranchCount])
   );
 
   const products = rows.map(mapEligibleProductRow);
