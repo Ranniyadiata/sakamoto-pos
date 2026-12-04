@@ -13200,6 +13200,32 @@ body.pos-terminal:not(.cashier-settings-page) > [role="dialog"] > :not([class*="
   z-index: 1;
 }
 
+/* Laptop reward alerts should stay compact. The base detail-list grid must
+   also respect the HTML hidden state when the modal shows an error only. */
+@media (min-width: 1024px) {
+  body.pos-terminal:not(.cashier-settings-page)
+    [data-reward-validation-modal].checkout-modal:not([hidden])
+    > .reward-validation-card {
+    box-sizing: border-box !important;
+    width: min(480px, calc(100vw - 48px)) !important;
+    max-width: min(480px, calc(100vw - 48px)) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 48px) !important;
+    flex: 0 1 480px !important;
+    align-self: center !important;
+    margin: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  body.pos-terminal:not(.cashier-settings-page)
+    [data-reward-validation-modal]
+    .checkout-detail-list[hidden] {
+    display: none !important;
+  }
+}
+
 /* Keep wrapped product names and categories in independent, content-sized rows. */
 @media (min-width: 761px) and (max-width: 1366px) {
   body.pos-terminal:not(.cashier-settings-page) .inline-product-card {
