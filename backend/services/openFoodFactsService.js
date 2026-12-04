@@ -114,6 +114,9 @@ function fetchWithHttps(url, timeoutMs) {
 }
 
 function parseResponse(statusCode, body) {
+  // Open Food Facts uses HTTP 404 when a valid barcode is not in its catalog.
+  // Preserve that as a normal not-found result instead of reporting an outage.
+  if (statusCode === 404) return { status: 0, status_verbose: "product not found" };
   if (statusCode < 200 || statusCode >= 300) {
     const error = new Error(`Open Food Facts responded with status ${statusCode}.`);
     error.status = 502;

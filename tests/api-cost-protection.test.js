@@ -209,6 +209,18 @@ test("Open Food Facts does not retry invalid JSON", async () => {
   assert.equal(calls, 1);
 });
 
+test("Open Food Facts treats HTTP 404 as a missing product, not an outage", async () => {
+  let calls = 0;
+  const result = await fetchOpenFoodFactsProduct("480392506114", {
+    fetchImpl: async () => {
+      calls += 1;
+      return { status: 404, async text() { return "not found"; } };
+    }
+  });
+  assert.deepEqual(result, { status: 0, status_verbose: "product not found" });
+  assert.equal(calls, 1);
+});
+
 test("concurrent barcode lookups for the same item share one external request", async () => {
   let externalCalls = 0;
   const service = createBarcodeService({
