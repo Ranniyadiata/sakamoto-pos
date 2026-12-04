@@ -911,7 +911,8 @@ saveNotificationEmailPreferences(preferences) {
       pathname,
       file,
       apiBase + "/api/shared/uploads/client",
-      clientPayload
+      clientPayload,
+      authHeaders()
     );
     return String(result && result.pathname || "");
   }

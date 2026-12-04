@@ -49,11 +49,14 @@ test("Vercel runtime permits private Blob OIDC without a static token", function
 
 test("Vercel uploads bypass base64 request bodies and private reads keep authorization checks", function () {
   const api = fs.readFileSync(path.join(root, "assets", "js", "api.js"), "utf8");
+  const blobClient = fs.readFileSync(path.join(root, "assets", "js", "vercel-blob-client-entry.js"), "utf8");
   const transfer = fs.readFileSync(path.join(root, "assets", "js", "transfer-receiving-page.js"), "utf8");
   const uploadRoute = fs.readFileSync(path.join(root, "backend", "api", "shared", "blobUploadApi.js"), "utf8");
   const evidence = fs.readFileSync(path.join(root, "backend", "services", "transferOrderService.js"), "utf8");
   const reward = fs.readFileSync(path.join(root, "backend", "services", "redeemItemService.js"), "utf8");
   assert.match(api, /SakamotoPrivateBlobUpload\([\s\S]*?"\/api\/shared\/uploads\/client"/);
+  assert.match(api, /clientPayload,\s*authHeaders\(\)\s*\)/);
+  assert.match(blobClient, /clientPayload,\s*headers\)[\s\S]*?headers:\s*headers\s*\|\|\s*\{\}/);
   assert.match(api, /directUploads !== true[\s\S]*?return ""/);
   assert.doesNotMatch(transfer, /function fileToDataUrl/);
   assert.match(uploadRoute, /requireAuth/);
