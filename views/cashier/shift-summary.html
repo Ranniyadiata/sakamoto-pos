@@ -2958,7 +2958,7 @@
   <script src="assets/cashier-lock.js?v=cashier-lock-9"></script>
   <script src="../../assets/js/report-date-range-picker.js?v=local-calendar-date-3"></script>
   <script src="../../assets/js/offline-sales.js?v=variant-master-availability-1"></script>
-  <script src="../../assets/js/offline-approvals.js?v=offline-void-approval-1"></script>
+  <script src="../../assets/js/offline-approvals.js?v=offline-void-approval-5"></script>
   <script>
     (function () {
       const manilaTimeZone = "Asia/Manila";
@@ -3360,19 +3360,15 @@
           }
           accessToken = result.accessToken || result.access_token || "";
           if (!accessToken) throw new Error("Authorization token was not returned.");
-          try {
-            const credential = await window.SakamotoApi.issueOfflineApprovalCredential({
-              username: payload.username,
-              pin: payload.pin,
-              registerId: registerId
-            });
-            await window.SakamotoOfflineApprovals.cacheCredential(credential, payload.pin, payload.username);
-          } catch (credentialError) {
-            console.error("[offline-approvals] Unable to cache shift-summary credential.", credentialError);
-            offlineStatus.textContent = "Shift Summary is authorized online, but offline PIN access could not be cached: " +
-              (credentialError.message || "credential setup failed.");
+          window.SakamotoOfflineApprovals.synchronizeCredential({
+            username: payload.username,
+            pin: payload.pin,
+            registerId: registerId
+          }).catch(function (credentialError) {
+            console.error("[offline-approvals] Background credential synchronization failed.", credentialError);
+            offlineStatus.textContent = "Offline authorization could not be synchronized. It will retry after the next successful online Manager/Owner approval.";
             offlineStatus.hidden = false;
-          }
+          });
           authScreen.hidden = true;
           mountReportPage();
           await loadReport();

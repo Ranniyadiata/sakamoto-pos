@@ -670,10 +670,9 @@ test("offline POS wiring limits actions and retains server-side branch and crede
   const server = read("backend/services/offlineApprovalService.js");
 
   assert.match(dashboard, /actionType: request\.actionType/);
-  assert.match(dashboard, /data-prepare-offline-authorization/);
-  assert.match(dashboard, /prepareOfflineCredential: true/);
-  assert.match(dashboard, /issueOfflineApprovalCredential\(\{[\s\S]*?username: username,[\s\S]*?pin: pin,[\s\S]*?registerId: window\.SakamotoOfflineSales\.getRegisterId\(\)/);
-  assert.match(dashboard, /Offline access must be prepared while the POS is online/);
+  assert.doesNotMatch(dashboard, /Prepare Offline Access|prepareOfflineCredential|data-prepare-offline-authorization/);
+  assert.match(dashboard, /synchronizeManagerOfflineCredential\(username, pin\)/);
+  assert.match(dashboard, /synchronizeCredential\(\{[\s\S]*?username: username,[\s\S]*?pin: pin,[\s\S]*?registerId: window\.SakamotoOfflineSales\.getRegisterId\(\)/);
   assert.match(dashboard, /bindSaleApproval\(offlineApprovalId, sale\.id\)/);
   assert.match(dashboard, /resolveAuthorizationId\(offlineApprovalId\)/);
   assert.match(shiftPage, /setOfflineReportMode\(\)/);
@@ -686,8 +685,7 @@ test("offline POS wiring limits actions and retains server-side branch and crede
   assert.match(dashboard, /Offline manager approval is pending sync/);
   assert.match(dashboard, /offline Manager\/Owner approval\(s\) pending:/);
   assert.doesNotMatch(dashboard, /Offline void authorization is ready on this register until/);
-  assert.match(dashboard, /Offline void was not prepared:/);
-  assert.match(dashboard, /Offline void was not prepared:/);
+  assert.match(dashboard, /retry after the next successful online Manager\/Owner approval/);
   assert.match(server, /new Date\(now \+ env\.offlineApproval\.ttlMs\)/);
   assert.match(dashboard, /ACTION_VOID_SALE|Void Sale/);
   assert.match(server, /actionExpiresAt/);

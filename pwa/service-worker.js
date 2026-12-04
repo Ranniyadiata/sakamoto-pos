@@ -1,4 +1,4 @@
-const PWA_VERSION = "sakamoto-pos-pwa-2026-11-29-navigation-no-timeout-v10";
+const PWA_VERSION = "sakamoto-pos-pwa-2026-12-05-background-offline-credentials-v11";
 const STATIC_CACHE = `${PWA_VERSION}-static`;
 const PAGE_CACHE = `${PWA_VERSION}-pages`;
 const IMAGE_CACHE = `${PWA_VERSION}-images`;

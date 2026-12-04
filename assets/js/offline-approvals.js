@@ -16,6 +16,7 @@
 
   window.SakamotoOfflineApprovals = {
     cacheCredential: cacheCredential,
+    synchronizeCredential: synchronizeCredential,
     listCredentialStatuses: listCredentialStatuses,
     validateCredentials: validateCredentials,
     authorizeOffline: authorizeOffline,
@@ -143,6 +144,20 @@
     return credential;
   }
 
+  async function synchronizeCredential(options) {
+    const request = options || {};
+    if (!navigator.onLine) throw new Error("Offline authorization credentials can only synchronize while online.");
+    if (!window.SakamotoApi || typeof window.SakamotoApi.issueOfflineApprovalCredential !== "function") {
+      throw new Error("Offline authorization credential service is unavailable.");
+    }
+    const credential = await window.SakamotoApi.issueOfflineApprovalCredential({
+      username: request.username,
+      pin: request.pin,
+      registerId: request.registerId
+    });
+    return cacheCredential(credential, request.pin, request.username);
+  }
+
   async function authorizeOffline(options) {
     const request = options || {};
     const actionType = String(request.actionType || "");
@@ -173,7 +188,7 @@
     if (!credential || !credential.credentialCipher || !Number.isFinite(actionExpiry) ||
         actionExpiry <= Date.now() ||
         !credential.actions.includes(actionType)) {
-      throw new Error("No saved offline credential is available for this Manager/Owner, branch, register, and action. While online, authorize this action again and confirm that the POS reports the offline credential is ready.");
+      throw new Error("No saved offline credential is available for this Manager/Owner, branch, register, and action. Reconnect and complete any normal Manager/Owner approval online; offline access synchronizes automatically.");
     }
     if (Number(credential.cashierId) !== cashierId || Number(credential.branchId) !== branchId ||
         credential.registerId !== registerId) {

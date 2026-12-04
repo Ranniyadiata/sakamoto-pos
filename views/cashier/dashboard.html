@@ -15,7 +15,6 @@
           <img src="../../assets/images/cropped_circle_image.png" alt="Sakamoto logo">
           <span><strong>Sakamoto</strong></span>
         </a>
-        <button class="ghost-button small-button" type="button" data-prepare-offline-authorization>Prepare Offline Access</button>
         <div data-cashier-account-menu></div>
       </header>
       <section class="content pos-content">
@@ -482,7 +481,7 @@
   <script src="../../assets/js/receipt-renderer.js?v=offline-reference-4"></script>
   <script src="assets/cashier.js?v=cashier-account-branch-stock-1"></script>
   <script src="../../assets/js/offline-sales.js?v=variant-master-availability-1"></script>
-  <script src="../../assets/js/offline-approvals.js?v=offline-void-approval-4"></script>
+  <script src="../../assets/js/offline-approvals.js?v=offline-void-approval-5"></script>
   <script>
     const searchWarning = document.querySelector("[data-search-warning]");
     let lastOfflineSyncNoticeKey = "";
@@ -502,7 +501,6 @@
     const inlineProductList = document.querySelector("[data-inline-product-list]");
     const offlineSalesStatus = document.querySelector("[data-offline-sales-status]");
     const cashierShell = document.querySelector(".cashier-shell");
-    const prepareOfflineAuthorizationButton = document.querySelector("[data-prepare-offline-authorization]");
     const cartBody = document.querySelector("[data-cart-body]");
     const salePanel = document.querySelector(".sale-panel");
     const loyaltyCustomerPanel = document.querySelector("[data-loyalty-customer-panel]");
@@ -561,7 +559,6 @@
     const printReceiptButton = document.querySelector("[data-print-receipt]");
     const newSaleButton = document.querySelector("[data-new-sale]");
     const managerAuthorizationModal = document.querySelector("[data-manager-authorization-modal]");
-    const managerAuthorizationTitle = document.querySelector("#manager-authorization-title");
     const managerAuthorizationForm = document.querySelector("[data-manager-authorization-form]");
     const managerAuthorizationMessage = document.querySelector("[data-manager-authorization-message]");
     const managerAuthorizationReasonField = document.querySelector("[data-manager-reason-field]");
@@ -794,7 +791,6 @@
       button.addEventListener("click", cancelRewardValidation);
     });
     managerAuthorizationForm.addEventListener("submit", submitManagerAuthorization);
-    prepareOfflineAuthorizationButton.addEventListener("click", prepareOfflineAuthorization);
     managerAuthorizationCancelButtons.forEach(function (button) {
       button.addEventListener("click", cancelManagerAuthorization);
     });
@@ -2306,7 +2302,6 @@ async function addExactInlineBarcodeMatch() {
         const request = options || {};
         managerAuthorizationResolver = resolve;
         managerAuthorizationRequest = request;
-        managerAuthorizationTitle.textContent = request.title || "Manager Authorization Required";
         managerAuthorizationMessage.textContent = request.message || "This action requires approval.";
         managerAuthorizationReasonField.hidden = !request.showReason;
         managerAuthorizationReasonLabel.textContent = request.reasonLabel || "Reason";
@@ -2401,31 +2396,8 @@ async function addExactInlineBarcodeMatch() {
       }
       managerAuthorizationSubmit.disabled = true;
       managerAuthorizationSubmit.textContent = "Authorizing...";
-      let offlineCredentialStatus = null;
       try {
         const user = readCurrentUser();
-        if (request.prepareOfflineCredential) {
-          if (!navigator.onLine) throw new Error("Offline access must be prepared while the POS is online.");
-          if (!window.SakamotoApi.issueOfflineApprovalCredential || !window.SakamotoOfflineApprovals) {
-            throw new Error("Offline authorization setup is unavailable on this POS.");
-          }
-          const credential = await window.SakamotoApi.issueOfflineApprovalCredential({
-            username: username,
-            pin: pin,
-            registerId: window.SakamotoOfflineSales.getRegisterId()
-          });
-          const cachedCredential = await window.SakamotoOfflineApprovals.cacheCredential(credential, pin, username);
-          const expiry = cachedCredential.expiresAt || "";
-          const expiryLabel = expiry && Number.isFinite(Date.parse(expiry))
-            ? new Date(expiry).toLocaleString()
-            : "the configured expiration time";
-          offlineCredentialStatus = {
-            ready: true,
-            message: "Offline authorization is ready on this register until " + expiryLabel + "."
-          };
-          closeManagerAuthorizationModal({ offlineCredentialStatus: offlineCredentialStatus });
-          return;
-        }
         if (!navigator.onLine) {
           const offlineApproval = await window.SakamotoOfflineApprovals.authorizeOffline({
             actionType: request.actionType,
@@ -2476,48 +2448,13 @@ async function addExactInlineBarcodeMatch() {
           closeManagerAuthorizationModal(Object.assign(offlineApproval, { reason: reason }));
           return;
         }
-        if ((request.actionType === "Apply Restricted Discount" ||
-            request.actionType === "Void Sale" || request.actionType === "Void Item") &&
-            window.SakamotoApi.issueOfflineApprovalCredential &&
-            window.SakamotoOfflineApprovals) {
-          try {
-            const offlineCredential = await window.SakamotoApi.issueOfflineApprovalCredential({
-              username: username,
-              pin: pin,
-              registerId: window.SakamotoOfflineSales.getRegisterId()
-            });
-            const cachedCredential = await window.SakamotoOfflineApprovals.cacheCredential(
-              offlineCredential,
-              pin,
-              username
-            );
-            offlineCredentialStatus = {
-              ready: true,
-              expiresAt: cachedCredential.actionExpiresAt[request.actionType] || cachedCredential.expiresAt
-            };
-          } catch (credentialError) {
-            console.error("[offline-approvals] Unable to cache Manager/Owner PIN credential.", credentialError);
-            offlineCredentialStatus = {
-              ready: false,
-              message: credentialError.message || "The offline credential could not be cached."
-            };
-          }
-        } else if (request.actionType === "Void Sale" || request.actionType === "Void Item") {
-          offlineCredentialStatus = {
-            ready: false,
-            message: "The offline credential service is unavailable in this POS page."
-          };
-        }
+        synchronizeManagerOfflineCredential(username, pin);
         console.info("[void-audit] pos.authorization_success", {
           actionType: payload.actionType,
           authorizationId: result && result.authorization && result.authorization.id || null,
           transactionReference: payload.transactionReference
         });
-        closeManagerAuthorizationModal(Object.assign(
-          {},
-          result.authorization || result,
-          { offlineCredentialStatus: offlineCredentialStatus }
-        ));
+        closeManagerAuthorizationModal(result.authorization || result);
       } catch (error) {
         managerAuthorizationError.textContent = error.message || "Authorization could not be completed due to a system error. Please try again.";
         managerAuthorizationError.hidden = false;
@@ -3124,41 +3061,33 @@ async function addExactInlineBarcodeMatch() {
       }
     }
 
-    function showOfflineApprovalStatus(status) {
-      if (!offlineApprovalStatus || !status) return;
-      if (status.ready) {
-        offlineApprovalStatus.classList.remove("notification-danger", "notification-warning");
-        if (status.message) {
-          offlineApprovalStatus.textContent = status.message;
-          offlineApprovalStatus.classList.add("notification-success");
-          offlineApprovalStatus.hidden = false;
-        } else {
-          offlineApprovalStatus.hidden = true;
-          offlineApprovalStatus.textContent = "";
-          offlineApprovalStatus.classList.remove("notification-success");
-        }
-        return;
-      }
+    function showOfflineApprovalStatus(message) {
+      if (!offlineApprovalStatus || !message) return;
       offlineApprovalStatus.classList.remove("notification-success", "notification-warning");
       offlineApprovalStatus.classList.add("notification-danger");
-      offlineApprovalStatus.textContent = "Online void succeeded, but offline authorization was not saved: " +
-        (status.message || "credential setup failed.");
+      offlineApprovalStatus.textContent = message;
       offlineApprovalStatus.hidden = false;
     }
 
-    async function prepareOfflineAuthorization() {
-      if (!navigator.onLine) {
-        showSearchWarning("Connect to the internet before preparing offline authorization.");
-        return;
-      }
-      const result = await requestManagerAuthorization({
-        prepareOfflineCredential: true,
-        title: "Prepare Offline Authorization",
-        message: "A Manager or Owner must verify their current PIN to enable offline approvals on this register. This does not void or change a sale.",
-        submitLabel: "Prepare Offline Access"
-      });
-      if (result && result.offlineCredentialStatus) {
-        showOfflineApprovalStatus(result.offlineCredentialStatus);
+    function synchronizeManagerOfflineCredential(username, pin) {
+      if (!navigator.onLine || !window.SakamotoOfflineApprovals ||
+          typeof window.SakamotoOfflineApprovals.synchronizeCredential !== "function") return;
+      try {
+        window.SakamotoOfflineApprovals.synchronizeCredential({
+          username: username,
+          pin: pin,
+          registerId: window.SakamotoOfflineSales.getRegisterId()
+        }).then(function () {
+          if (!offlineApprovalStatus) return;
+          offlineApprovalStatus.hidden = true;
+          offlineApprovalStatus.textContent = "";
+          offlineApprovalStatus.classList.remove("notification-danger", "notification-warning", "notification-success");
+        }).catch(function (error) {
+          console.error("[offline-approvals] Background credential synchronization failed.", error);
+          showOfflineApprovalStatus("Offline authorization could not be synchronized. It will retry after the next successful online Manager/Owner approval.");
+        });
+      } catch (error) {
+        console.error("[offline-approvals] Could not start background credential synchronization.", error);
       }
     }
 
@@ -4452,8 +4381,7 @@ async function addExactInlineBarcodeMatch() {
       }
       showSearchWarning(approval.offline
         ? "Sale voided on this register. Manager approval is pending server validation."
-        : "Current sale voided." + offlineVoidCredentialNotice(approval));
-      if (!approval.offline) showOfflineApprovalStatus(approval.offlineCredentialStatus);
+        : "Current sale voided.");
       focusSearch();
     }
 
@@ -4611,17 +4539,8 @@ async function addExactInlineBarcodeMatch() {
       renderCart();
       showSearchWarning(authorization.offline
         ? "Item voided on this register. Manager approval is pending server validation."
-        : (voidQuantity >= currentQuantity ? "Item voided from the current sale." : "Item quantity voided from the current sale.") +
-          offlineVoidCredentialNotice(authorization));
-      if (!authorization.offline) showOfflineApprovalStatus(authorization.offlineCredentialStatus);
+        : (voidQuantity >= currentQuantity ? "Item voided from the current sale." : "Item quantity voided from the current sale."));
       focusSearch();
-    }
-
-    function offlineVoidCredentialNotice(authorization) {
-      const status = authorization && authorization.offlineCredentialStatus;
-      if (!status) return " Offline void was not prepared; reconnect and authorize online before relying on offline approval.";
-      if (!status.ready) return " Offline void was not prepared: " + status.message;
-      return "";
     }
 
     function cancelVoidItem() {
