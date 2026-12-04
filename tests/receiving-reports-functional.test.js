@@ -30,7 +30,7 @@ storeService.listStores = async function (user) {
 pool.execute = async function (sql, params) {
   const isCount = sql.includes("COUNT(*) AS total");
   const isReceiverOptions = sql.includes("SELECT DISTINCT transfer_orders.received_by AS name");
-  const values = isCount || isReceiverOptions ? params : params.slice(0, -2);
+  const values = params;
   const matching = filterRecords(sql, values);
   if (isCount) return [[{ total: matching.length }]];
   if (isReceiverOptions) {
@@ -40,8 +40,10 @@ pool.execute = async function (sql, params) {
   matching.sort(function (left, right) {
     return right.transfer_date.localeCompare(left.transfer_date) || right.id - left.id;
   });
-  const pageSize = Number(params[params.length - 2]);
-  const offset = Number(params[params.length - 1]);
+  const pagination = sql.match(/LIMIT (\d+) OFFSET (\d+)/);
+  assert.ok(pagination, "pagination values are validated integers in SQL for TiDB compatibility");
+  const pageSize = Number(pagination[1]);
+  const offset = Number(pagination[2]);
   return [matching.slice(offset, offset + pageSize)];
 };
 

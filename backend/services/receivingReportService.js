@@ -65,8 +65,8 @@ async function listReceivingReports(query, user) {
      ) item_totals ON item_totals.transfer_order_id = transfer_orders.id
      ${where}
      ${receivingReportOrderBy(query || {})}
-     LIMIT ? OFFSET ?`,
-    params.concat([pagination.pageSize, pagination.offset])
+     LIMIT ${pagination.pageSize} OFFSET ${pagination.offset}`,
+    params
   );
 
   return {
@@ -431,9 +431,10 @@ function receivingStatusLabel(status) {
 }
 
 function normalizePagination(query) {
-  const page = Math.max(1, positiveInt(query.page) || 1);
+  const requestedPage = positiveInt(query.page) || 1;
   const requestedSize = positiveInt(query.pageSize || query.page_size) || 10;
   const pageSize = PAGE_SIZES.has(requestedSize) ? requestedSize : 10;
+  const page = Math.min(requestedPage, Math.floor(Number.MAX_SAFE_INTEGER / pageSize));
   return { page, pageSize, offset: (page - 1) * pageSize };
 }
 
@@ -445,7 +446,7 @@ function assertOwner(user) {
 
 function positiveInt(value) {
   const number = Number(value);
-  return Number.isInteger(number) && number > 0 ? number : 0;
+  return Number.isSafeInteger(number) && number > 0 ? number : 0;
 }
 
 function clean(value) {
