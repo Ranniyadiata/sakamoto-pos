@@ -20,8 +20,22 @@ function oncePerProcess(initializer) {
 
 function oncePerPersistentSchema(schemaKey, lockName, initializer) {
   return oncePerProcess(function () {
-    return ensurePersistentSchemaInitialization(schemaKey, lockName, initializer);
+    return ensurePersistentSchemaInitializationWithRetry(schemaKey, lockName, initializer);
   });
+}
+
+async function ensurePersistentSchemaInitializationWithRetry(schemaKey, lockName, initializer) {
+  const maxAttempts = 4;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await ensurePersistentSchemaInitialization(schemaKey, lockName, initializer);
+    } catch (error) {
+      if (!isTransientSchemaLockError(error) || attempt === maxAttempts) throw error;
+      await new Promise(function (resolve) {
+        setTimeout(resolve, Math.min(250 * (2 ** (attempt - 1)), 1500));
+      });
+    }
+  }
 }
 
 function isDuplicateConstraintError(error) {
@@ -1585,9 +1599,17 @@ async function initializeInventoryBatchTables() {
   );
 }
 
-const ensureManualPurchaseTables = oncePerProcess(initializeManualPurchaseTables);
+const ensureManualPurchaseTables = oncePerPersistentSchema(
+  "manual-purchase-schema-2026-12-06",
+  "sakamoto:manual-purchase-schema",
+  initializeManualPurchaseTables
+);
 
-const ensureManualPurchaseListTables = oncePerProcess(initializeManualPurchaseListColumns);
+const ensureManualPurchaseListTables = oncePerPersistentSchema(
+  "manual-purchase-list-schema-2026-12-06",
+  "sakamoto:manual-purchase-list-schema",
+  initializeManualPurchaseListColumns
+);
 
 async function initializeManualPurchaseListColumns() {
   await ensureManualPurchaseTables();
@@ -1776,7 +1798,11 @@ async function initializeManualPurchaseTables() {
   }
 }
 
-const ensureInventoryHistoryTable = oncePerProcess(initializeInventoryHistoryTable);
+const ensureInventoryHistoryTable = oncePerPersistentSchema(
+  "inventory-history-schema-2026-12-06",
+  "sakamoto:inventory-history-schema",
+  initializeInventoryHistoryTable
+);
 
 async function initializeInventoryHistoryTable() {
   await ensureProductVariantTables();
@@ -2507,7 +2533,11 @@ async function normalizeTransferInventoryHistoryReasons() {
   );
 }
 
-const ensureStockAdjustmentsTable = oncePerProcess(initializeStockAdjustmentsTable);
+const ensureStockAdjustmentsTable = oncePerPersistentSchema(
+  "stock-adjustments-schema-2026-12-06",
+  "sakamoto:stock-adjustments-schema",
+  initializeStockAdjustmentsTable
+);
 
 async function initializeStockAdjustmentsTable() {
   await ensureProductVariantTables();
@@ -2885,7 +2915,11 @@ async function ensureInventoryAlertDispositionTables() {
   await addColumnIfMissing("inventory_alert_dispositions", "variant_id", "BIGINT UNSIGNED DEFAULT NULL AFTER product_id");
 }
 
-const ensurePurchaseOrderTables = oncePerProcess(initializePurchaseOrderTables);
+const ensurePurchaseOrderTables = oncePerPersistentSchema(
+  "purchase-orders-schema-2026-12-06",
+  "sakamoto:purchase-orders-schema",
+  initializePurchaseOrderTables
+);
 
 async function initializePurchaseOrderTables() {
   await ensureEmployeeTables();
@@ -3053,7 +3087,11 @@ async function initializePurchaseOrderTables() {
   }
 }
 
-const ensureSupplierReturnClaimTables = oncePerProcess(initializeSupplierReturnClaimTables);
+const ensureSupplierReturnClaimTables = oncePerPersistentSchema(
+  "supplier-return-claims-schema-2026-12-06",
+  "sakamoto:supplier-return-claims-schema",
+  initializeSupplierReturnClaimTables
+);
 
 async function initializeSupplierReturnClaimTables() {
   await ensurePurchaseOrderTables();
