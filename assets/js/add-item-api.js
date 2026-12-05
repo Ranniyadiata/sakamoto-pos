@@ -4191,13 +4191,9 @@
     let activeCount = 0;
     let expired = 0;
     let nearExpiry = 0;
-    rows.forEach(function (row, rowIndex) {
-      const listRows = row.parentElement && row.parentElement.querySelectorAll
-        ? Array.from(row.parentElement.querySelectorAll("[data-initial-batch-row]"))
-        : rows;
-      const index = listRows.indexOf(row);
+    rows.forEach(function (row) {
       const label = row.querySelector("[data-initial-batch-label]");
-      if (label) label.textContent = "Opening batch " + ((index < 0 ? rowIndex : index) + 1);
+      if (label) label.textContent = "Opening batch";
       const quantity = Number(row.querySelector('[data-initial-batch-field="quantity"]')?.value || 0);
       const expirationDate = String(row.querySelector('[data-initial-batch-field="expirationDate"]')?.value || "").slice(0, 10);
       if (!Number.isFinite(quantity) || quantity <= 0) return;

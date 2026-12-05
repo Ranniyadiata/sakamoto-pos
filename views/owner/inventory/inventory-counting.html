@@ -1929,11 +1929,11 @@
             ? '<div class="reason-expiration-fields" data-reason-batches data-index="' + index + '"' + (showBatches ? "" : " hidden") + '>' +
                 (entry.stockBatches || []).map(function (batch, batchIndex) {
                   return '<div class="reason-stock-batch">' +
-                    '<span class="reason-stock-batch-title">Batch ' + (batchIndex + 1) + '</span>' +
-                    '<label class="field"><span>Added Qty</span><input type="number" min="0.001" max="999999999.999" step="0.001" value="' + escapeHtml(batch.quantity) + '" data-stock-batch-field="quantity" data-index="' + index + '" data-batch-index="' + batchIndex + '" aria-label="Added quantity for batch ' + (batchIndex + 1) + '"></label>' +
-                    '<label class="field"><span>Exp Date</span><input type="date" min="' + localDateToday() + '" value="' + escapeHtml(batch.expirationDate) + '" data-stock-batch-field="expirationDate" data-index="' + index + '" data-batch-index="' + batchIndex + '" aria-label="Expiration date for batch ' + (batchIndex + 1) + '"' + (batch.noExpiryDate ? " disabled" : "") + '></label>' +
+                    '<span class="reason-stock-batch-title">Stock batch</span>' +
+                    '<label class="field"><span>Added Qty</span><input type="number" min="0.001" max="999999999.999" step="0.001" value="' + escapeHtml(batch.quantity) + '" data-stock-batch-field="quantity" data-index="' + index + '" data-batch-index="' + batchIndex + '" aria-label="Added quantity"></label>' +
+                    '<label class="field"><span>Exp Date</span><input type="date" min="' + localDateToday() + '" value="' + escapeHtml(batch.expirationDate) + '" data-stock-batch-field="expirationDate" data-index="' + index + '" data-batch-index="' + batchIndex + '" aria-label="Expiration date"' + (batch.noExpiryDate ? " disabled" : "") + '></label>' +
                     '<label class="no-expiry-field"><input type="checkbox" data-reason-no-expiry data-index="' + index + '" data-batch-index="' + batchIndex + '"' + (batch.noExpiryDate ? " checked" : "") + '><span>No expiry</span></label>' +
-                    (entry.stockBatches.length > 1 ? '<button class="secondary-button remove-stock-batch-button" type="button" data-remove-stock-batch data-index="' + index + '" data-batch-index="' + batchIndex + '" aria-label="Remove batch ' + (batchIndex + 1) + '">Remove batch</button>' : "") +
+                    (entry.stockBatches.length > 1 ? '<button class="secondary-button remove-stock-batch-button" type="button" data-remove-stock-batch data-index="' + index + '" data-batch-index="' + batchIndex + '" aria-label="Remove batch">Remove batch</button>' : "") +
                   '</div>';
                 }).join("") +
                 '<button class="text-button add-stock-batch-button" type="button" data-add-stock-batch data-index="' + index + '">+ Add batch</button>' +
