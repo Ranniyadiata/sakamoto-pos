@@ -798,7 +798,25 @@
           ["Shift Ends", activity.detail.shiftEndTime ? formatActivityDate(activity.detail.shiftEndTime) : "—"]
         ]);
       }
+      if (isConfigurationActivity(activity)) {
+        appendActivityConfigurationDetails(body, activity);
+      }
       appendActivityChangesTable(body, activity);
+    }
+
+    function isConfigurationActivity(activity) {
+      const type = String(activity && activity.recordType || "").toLowerCase();
+      return type === "store configuration" || type === "security settings";
+    }
+
+    function appendActivityConfigurationDetails(body, activity) {
+      const sectionName = activity.detail && activity.detail.section
+        ? activity.detail.section
+        : (String(activity.recordType || "").toLowerCase() === "security settings" ? "Global POS security" : "Store configuration");
+      appendActivityDetailsSection(body, "Configuration Details", [
+        ["Configuration", sectionName],
+        ["Scope", activity.branchScope === "global" ? "All Branches" : (activity.branchNames || "Assigned Branches")]
+      ]);
     }
 
     function appendActivityDetailsSection(body, title, values) {
@@ -823,7 +841,8 @@
 
     function appendActivityChangesTable(body, activity) {
       const rows = activityChangeRows(activity);
-      if (!rows.length) return;
+      const configurationActivity = isConfigurationActivity(activity);
+      if (!rows.length && !configurationActivity) return;
       const section = document.createElement("section");
       const heading = document.createElement("h3");
       const table = document.createElement("table");
@@ -832,7 +851,7 @@
       const tbody = document.createElement("tbody");
       section.className = "activity-details-section";
       table.className = "activity-changes-table";
-      heading.textContent = "Changes Made";
+      heading.textContent = configurationActivity ? "Configuration Changes" : "Changes Made";
       ["Field", "Before", "After"].forEach(function (label) {
         const cell = document.createElement("th");
         cell.scope = "col";
@@ -849,15 +868,28 @@
         });
         tbody.appendChild(row);
       });
+      if (!rows.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 3;
+        cell.textContent = "No field-level changes were recorded for this activity.";
+        row.appendChild(cell);
+        tbody.appendChild(row);
+      }
       table.append(thead, tbody);
       section.append(heading, table);
       body.appendChild(section);
     }
 
     function activityChangeRows(activity) {
-      const before = changeObject(activity.before);
-      const after = changeObject(activity.after);
-      if (!Object.keys(before).length) return [];
+      const configurationActivity = isConfigurationActivity(activity);
+      const before = configurationActivity
+        ? flattenConfigurationSettings(activity.before && activity.before.settings)
+        : changeObject(activity.before);
+      const after = configurationActivity
+        ? flattenConfigurationSettings(activity.after && activity.after.settings)
+        : changeObject(activity.after);
+      if (!Object.keys(before).length && !configurationActivity) return [];
       const keys = Array.from(new Set(Object.keys(before).concat(Object.keys(after))));
       const operation = activityActionVerb(activity).toLowerCase();
       return keys.reduce(function (rows, key) {
@@ -868,7 +900,7 @@
         if (operation === "update" && hasBefore && !hasAfter) return rows;
         if (operation !== "create" && operation !== "delete" && !hasBefore && !hasAfter) return rows;
         rows.push([
-          activityChangeFieldLabel(key, activity),
+          configurationActivity ? configurationFieldLabel(key) : activityChangeFieldLabel(key, activity),
           hasBefore ? activityChangeValue(before[key], key) : "—",
           operation === "delete" && hasBefore && !hasAfter
             ? "Deleted"
@@ -876,6 +908,32 @@
         ]);
         return rows;
       }, []);
+    }
+
+    function flattenConfigurationSettings(value, prefix, result, depth) {
+      const output = result || {};
+      const level = Number(depth) || 0;
+      if (!value || typeof value !== "object" || Array.isArray(value) || level > 5) return output;
+      Object.keys(value).slice(0, 200).forEach(function (key) {
+        const normalized = String(key).replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+        if (/password|passwd|pin|token|secret|credential|authorization|cookie|session|csrf|nonce|image|photo|file|evidence|base64|qr/i.test(normalized)) return;
+        const path = prefix ? prefix + "." + key : key;
+        const item = value[key];
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+          flattenConfigurationSettings(item, path, output, level + 1);
+        } else {
+          output[path] = item;
+        }
+      });
+      return output;
+    }
+
+    function configurationFieldLabel(key) {
+      return String(key).split(".").map(function (part) {
+        return part.replace(/_/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/\b\w/g, function (letter) {
+          return letter.toUpperCase();
+        });
+      }).join(" › ");
     }
 
     function changeObject(value) {

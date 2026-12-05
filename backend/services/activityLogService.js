@@ -787,6 +787,7 @@ async function readBeforeSnapshot(snapshot, recordId, recordIds) {
   if (!snapshot || (!recordId && !ids.length)) return null;
   const allowedTables = {
     stores: ["id", "name", "city", "province", "is_active"],
+    store_configuration: ["section_key", "settings_json"],
     products: ["id", "name", "category", "price", "cost", "product_code", "in_stock", "is_available", "available_all_stores"],
     categories: ["id", "name", "is_active"],
     suppliers: ["id", "name", "is_active"],
@@ -797,6 +798,24 @@ async function readBeforeSnapshot(snapshot, recordId, recordIds) {
     cashier_transactions: ["id", "reference_number", "store_id", "store_name", "transaction_type", "status", "amount_paid", "discount_amount"]
   };
   if (!Object.prototype.hasOwnProperty.call(allowedTables, snapshot.table)) return null;
+  if (snapshot.table === "store_configuration") {
+    try {
+      const [rows] = await pool.execute(
+        "SELECT settings_json FROM store_configuration WHERE section_key = ? LIMIT 1",
+        [recordId]
+      );
+      const parsed = rows[0] ? parseJson(rows[0].settings_json) : {};
+      return {
+        settings: sanitizeActivityData(parsed && typeof parsed === "object" ? parsed : {})
+      };
+    } catch (error) {
+      console.error("[activity-logs] Unable to capture configuration snapshot.", {
+        section: safeString(recordId, 100),
+        message: error && error.message || String(error)
+      });
+      return null;
+    }
+  }
   const columns = allowedTables[snapshot.table].map(function (column) { return "`" + column + "`"; }).join(", ");
   try {
     const [rows] = ids.length

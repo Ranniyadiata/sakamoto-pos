@@ -112,6 +112,14 @@ async function activityAuditMiddleware(req, res, next) {
         snapshot: event.snapshot,
         actor: responseActor(responseBody)
       };
+      if (event.recordType === "store configuration" || event.recordType === "security settings") {
+        // Capture the persisted snapshot in activityLogService; do not rely on
+        // the request body, which can contain untrusted or sensitive values.
+        outcome.after = null;
+        outcome.detail = Object.assign({}, event.detail || {}, {
+          section: event.detail && event.detail.section || "global POS security"
+        });
+      }
       return completeActivityLog(pending.id, outcome).catch(function (error) {
         console.error("[activity-logs] Unable to finalize operation audit record.", {
           logId: pending.id,
@@ -213,14 +221,18 @@ function classifyActivity(req) {
     const branchIds = configurationBranchIds(settings);
     const hasStoreId = Boolean(settings.storeId || settings.store_id || settings.branchId || settings.branch_id);
     return event("Branch Management", "Update branch configuration", "store configuration", "Updated branch configuration", {
-      scope: branchIds.length > 1 ? "multi_branch" : "branch",
+      scope: branchIds.length > 1 ? "multi_branch" : (branchIds.length === 1 || hasStoreId ? "branch" : "global"),
       isGlobal: !branchIds.length && !hasStoreId,
+      recordId: section,
+      snapshot: { table: "store_configuration", keyColumn: "section_key" },
       detail: { section }
     });
   }
   if (path === "/api/shared/security-settings" && method === "PUT") {
     return event("Branch Management", "Update global POS security settings", "security settings", "Updated global POS security settings", {
       isGlobal: true,
+      recordId: "security-settings",
+      snapshot: { table: "store_configuration", keyColumn: "section_key" },
       detail: { section: "global POS security" }
     });
   }
