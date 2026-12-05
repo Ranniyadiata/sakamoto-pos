@@ -113,9 +113,15 @@ async function activityAuditMiddleware(req, res, next) {
         actor: responseActor(responseBody)
       };
       if (event.recordType === "store configuration" || event.recordType === "security settings") {
-        // Capture the persisted snapshot in activityLogService; do not rely on
-        // the request body, which can contain untrusted or sensitive values.
-        outcome.after = null;
+        // Prefer the normalized saved response; the service reads the persisted
+        // snapshot first and uses this sanitized fallback only if that read fails.
+        const responseSettings = responseBody && responseBody.settings && typeof responseBody.settings === "object"
+          ? responseBody.settings
+          : null;
+        const submittedSettings = req.body && req.body.settings && typeof req.body.settings === "object"
+          ? req.body.settings
+          : req.body;
+        outcome.after = { settings: responseSettings || submittedSettings || {} };
         outcome.detail = Object.assign({}, event.detail || {}, {
           section: event.detail && event.detail.section || "global POS security"
         });

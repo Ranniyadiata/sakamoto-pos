@@ -724,8 +724,12 @@
 
     function activityReference(activity) {
       const recordId = String(activity.recordId || "").trim();
-      if (!recordId) return "—";
-      return activityRecordLabel(activity) + " #" + recordId;
+      if (recordId) return activityRecordLabel(activity) + " #" + recordId;
+      if (isConfigurationActivity(activity)) {
+        const section = activity.detail && activity.detail.section;
+        if (section) return "Configuration: " + section;
+      }
+      return activity.id ? "#AUD-" + String(activity.id).padStart(4, "0") : "—";
     }
 
     function activityRecordLabel(activity) {
