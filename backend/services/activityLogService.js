@@ -267,6 +267,7 @@ async function listActivityLogs(filters, user) {
   const where = [];
   const params = [];
   where.push("NOT (al.request_method = 'GET' AND al.request_path = '/api/cashier/shift-summary/report')");
+  where.push("al.module <> 'Notifications & Reports'");
   where.push("(al.record_type <> 'shift summary authorization' OR " +
     "(al.status = 'success' AND activity_authorization.id IS NOT NULL))");
   if (options.startDate) {

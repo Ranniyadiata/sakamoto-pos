@@ -115,7 +115,7 @@ test("Activity Logs excludes stock-movement-only actions while retaining user au
   assert.equal(result.pagination.total, retainedActions.length);
 });
 
-test("All Modules filter includes records from every module", async function () {
+test("Activity Logs omits Notifications & Reports while retaining other modules", async function () {
   const rows = [
     activityLogRow({ id: 1, module: "Inventory Management", action: "Create inventory count" }),
     activityLogRow({ id: 2, module: "POS & Sales", action: "Void sale" }),
@@ -130,7 +130,7 @@ test("All Modules filter includes records from every module", async function () 
       calls.filter(function (call) {
         return /FROM activity_logs al/.test(call.sql);
       }).forEach(function (call) {
-        assert.doesNotMatch(call.sql, /al\.module NOT IN/);
+        assert.match(call.sql, /al\.module <> 'Notifications & Reports'/);
       });
       return response;
     });
@@ -139,12 +139,11 @@ test("All Modules filter includes records from every module", async function () 
   assert.deepEqual(result.activities.map(function (activity) { return activity.module; }), [
     "Inventory Management",
     "POS & Sales",
-    "Notifications & Reports",
     "Purchasing Management",
     "Loyalty Management",
     "Product Management"
   ]);
-  assert.equal(result.pagination.total, 6);
+  assert.equal(result.pagination.total, 5);
 
   const selectedResult = await withActivityLogRows(rows, function (calls) {
     return listActivityLogs(
@@ -155,7 +154,7 @@ test("All Modules filter includes records from every module", async function () 
         return /al\.id IN \(\?,\?\)/.test(call.sql);
       });
       assert.ok(selectedQuery);
-      assert.doesNotMatch(selectedQuery.sql, /al\.module NOT IN/);
+      assert.match(selectedQuery.sql, /al\.module <> 'Notifications & Reports'/);
       return response;
     });
   });
@@ -1071,6 +1070,7 @@ async function withActivityLogRows(rows, callback) {
     ]);
     const matchingRows = rows.filter(function (row) {
       const matchesId = !requestedIds.length || requestedIds.includes(Number(row.id));
+      const matchesVisibleModule = row.module !== "Notifications & Reports";
       const matchesModuleFilter = !requestedModule || row.module === requestedModule;
       const matchesValidShiftAuthorization = !/al\.status = 'success' AND activity_authorization\.id IS NOT NULL/.test(sql) ||
         row.record_type !== "shift summary authorization" ||
@@ -1080,7 +1080,7 @@ async function withActivityLogRows(rows, callback) {
       const excludesShiftSummaryRead = /al\.request_method = 'GET' AND al\.request_path = '\/api\/cashier\/shift-summary\/report'/.test(sql);
       const matchesShiftSummaryReadFilter = !excludesShiftSummaryRead ||
         !(row.request_method === "GET" && row.request_path === "/api/cashier/shift-summary/report");
-      return matchesId && matchesModuleFilter && matchesValidShiftAuthorization && matchesMovementFilter && matchesShiftSummaryReadFilter;
+      return matchesId && matchesVisibleModule && matchesModuleFilter && matchesValidShiftAuthorization && matchesMovementFilter && matchesShiftSummaryReadFilter;
     });
     if (/SELECT COUNT\(\*\) AS total FROM activity_logs/.test(sql)) {
       return [[{ total: matchingRows.length }], []];

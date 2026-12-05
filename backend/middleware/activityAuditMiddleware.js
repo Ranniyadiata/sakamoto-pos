@@ -383,32 +383,6 @@ function classifyActivity(req) {
     });
   }
 
-  if (/\/notifications\/(?:email-preferences|reports\/email-preferences|module-preferences)$/.test(path) && method === "PUT") {
-    return event("Notifications & Reports", "Update notification preferences", "notification preferences", "Updated notification preferences", {
-      isGlobal: true
-    });
-  }
-  if (/\/notifications\/reports\/[^/]+\/send$/.test(path) && method === "POST") {
-    return event("Notifications & Reports", "Send report email", "report email", "Sent a report email", branchSettings);
-  }
-  if (/\/notifications\/[^/]+\/send-email$/.test(path) && method === "POST") {
-    return event("Notifications & Reports", "Send notification email", "notification email", "Sent a notification email", branchSettings);
-  }
-  if (/\/notifications\/read-all$/.test(path) && method === "POST") {
-    return event("Notifications & Reports", "Mark all notifications as read", "notifications", "Marked all notifications as read", { isGlobal: true });
-  }
-  if (/\/notifications\/(?:[^/]+\/read|inventory-badges\/[^/]+\/read)$/.test(path) && method === "POST") {
-    return event("Notifications & Reports", "Mark notification as read", "notification", "Marked a notification as read", { isGlobal: true });
-  }
-  if (/\/reports\/receiving-reports\/pdf$/.test(path) && method === "POST") {
-    return event("Notifications & Reports", "Export report", "report", "Exported a receiving report", {
-      scope: "branch",
-      recordIds: Array.isArray(body.identifiers) ? body.identifiers : []
-    });
-  }
-  if (path === "/api/ai/sales-summary/chat" && method === "POST" && body.reportFilters) {
-    return event("Notifications & Reports", "Generate AI report", "AI report", "Generated an AI report", branchSettings);
-  }
   return null;
 }
 
