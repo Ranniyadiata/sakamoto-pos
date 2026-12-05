@@ -91,8 +91,18 @@
       const batchDraftSummary = batchDraftTotal.parentElement;
       batchDraftSummary.textContent = "Total purchased: ";
       batchDraftSummary.appendChild(batchDraftTotal);
-      batchModal.querySelector(".manual-purchase-batch-note").textContent =
+      const batchNote = batchModal.querySelector(".manual-purchase-batch-note");
+      batchNote.textContent =
         "Choose Salable, Damaged, or Expired for each quantity. Expired items require a past expiry date. Batch quantities, conditions, and expiry dates are saved with the purchase. The new price remains a draft until the purchase is saved.";
+      const batchNotice = document.createElement("p");
+      batchNotice.className = batchNote.className;
+      const batchNoticeHeading = document.createElement("strong");
+      batchNoticeHeading.textContent = "Batch Notice:";
+      batchNotice.append(
+        batchNoticeHeading,
+        document.createTextNode(" Items with the same product and expiration date will share one batch. Different expiration dates require separate batches with individually recorded quantities.")
+      );
+      batchNote.after(batchNotice);
     }
 
     function itemIdentityKey(productId, variantId) {

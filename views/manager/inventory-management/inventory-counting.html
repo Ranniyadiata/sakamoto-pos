@@ -696,6 +696,22 @@
       gap: 10px;
     }
 
+    .manage-reasons-actions > .manage-reasons-add-group {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .manage-reasons-batch-notice {
+      margin: 0;
+      color: #694c0b;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
     .reason-remove-button {
       min-height: 38px;
       padding-inline: 10px;
@@ -1307,7 +1323,10 @@
                 <p class="reason-validation-message" data-reason-validation role="alert" aria-live="polite"></p>
               </div>
               <footer class="modal-footer manage-reasons-actions">
-                <button class="secondary-button add-another-reason-button" type="button">+ Add Reason</button>
+                <div class="manage-reasons-add-group">
+                  <button class="secondary-button add-another-reason-button" type="button">+ Add Reason</button>
+                  <p class="manage-reasons-batch-notice"><strong>Batch Notice:</strong> Items with the same product and expiration date will share one batch. Different expiration dates require separate batches with individually recorded quantities.</p>
+                </div>
                 <div>
                   <button class="secondary-button cancel-reasons-button" type="button">Cancel</button>
                   <button class="primary-button save-reasons-button" type="button">Save Reasons</button>

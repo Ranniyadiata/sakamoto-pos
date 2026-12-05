@@ -310,6 +310,7 @@
               escapeHtml(isEditingReplacement && claim.replacementReceivedDate ? claim.replacementReceivedDate : localDateString()) + '"></label>' +
           '</fieldset>' +
           '<label class="return-response-confirm"><input name="confirmReceived" type="checkbox" required> I confirm this supplier response was actually received.</label>' +
+          '<p class="return-response-batch-notice" data-replacement-batch-notice hidden><strong>Batch Notice:</strong> Items with the same product and expiration date will share one batch. Different expiration dates require separate batches with individually recorded quantities.</p>' +
           '<p class="return-response-modal-message" data-response-modal-message role="status"></p>' +
           '<div class="return-response-modal-actions"><button type="button" data-response-cancel>Cancel</button>' +
           '<button type="submit" data-response-save>Save Response</button></div>' +
@@ -321,6 +322,7 @@
       const outcomeSelect = dialog.querySelector("[data-outcome-select]");
       const refundFields = dialog.querySelector("[data-refund-fields]");
       const replacementFields = dialog.querySelector("[data-replacement-fields]");
+      const replacementBatchNotice = dialog.querySelector("[data-replacement-batch-notice]");
       let isSaving = false;
       let isClosed = false;
       const close = function () {
@@ -345,6 +347,7 @@
         refundFields.disabled = !isRefund;
         replacementFields.hidden = !isReplacement;
         replacementFields.disabled = !isReplacement;
+        replacementBatchNotice.hidden = !isReplacement;
       });
       if (isEditingRefund) {
         outcomeSelect.value = "refunded";
@@ -355,6 +358,7 @@
         outcomeSelect.value = "replaced";
         replacementFields.hidden = false;
         replacementFields.disabled = false;
+        replacementBatchNotice.hidden = false;
       }
       form.addEventListener("submit", async function (submitEvent) {
         submitEvent.preventDefault();
@@ -477,6 +481,7 @@
         .return-response-fields legend { padding:0 5px; color:#20242a; font-size:.82rem; font-weight:800; }
         .return-response-confirm { display:flex!important; grid-template-columns:auto 1fr; align-items:flex-start; gap:8px!important; color:#344054; font-size:.82rem; line-height:1.4; }
         .return-response-confirm input { width:16px; min-height:16px; margin:1px 0 0; }
+        .return-response-batch-notice { margin:0; border:1px solid #f2d48c; border-radius:5px; background:#fff9e9; padding:9px 10px; color:#694c0b; font-size:.8rem; line-height:1.45; }
         .return-response-modal-message { margin:0; color:#b42318; font-size:.84rem; }
         .return-response-modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
         .return-response-modal-actions button { min-height:38px; border:1px solid #c8c8c8; border-radius:4px; background:#fff; color:#20242a; cursor:pointer; font:inherit; font-size:.84rem; font-weight:800; padding:7px 14px; }

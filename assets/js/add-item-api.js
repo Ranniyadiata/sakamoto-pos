@@ -3648,7 +3648,8 @@
         '</select>',
       "</div>",
       '<p class="branch-inventory-empty" data-branch-inventory-empty>Select one or more branches in Branches above to enter opening stock batches.</p>',
-      '<div data-branch-inventory-panels></div>'
+      '<div data-branch-inventory-panels></div>',
+      '<p class="branch-inventory-batch-notice"><strong>Batch Notice:</strong> Items with the same product and expiration date will share one batch. Different expiration dates require separate batches with individually recorded quantities.</p>'
     ].join("");
     storeCard.insertAdjacentElement("afterend", card);
 
@@ -4801,6 +4802,13 @@
         margin: 0;
         color: #667085;
         font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      .branch-inventory-batch-notice {
+        margin: 0;
+        color: #694c0b;
+        font-size: 0.8rem;
         line-height: 1.45;
       }
 

@@ -86,6 +86,7 @@
             '<textarea id="notes" rows="3" placeholder="Add notes for this adjustment"></textarea>',
           '</div>',
           '<div class="message-line" data-message>Choose a branch, add items, and select a reason for each item.</div>',
+          '<p class="stock-adjustment-batch-notice"><strong>Batch Notice:</strong> Items with the same product and expiration date will share one batch. Different expiration dates require separate batches with individually recorded quantities.</p>',
         '</section>',
         '<div class="form-actions">',
           '<button class="secondary-button cancel-button" type="button">Cancel</button>',
@@ -2004,6 +2005,13 @@
         border-color: #f2b8b5;
         background: #fff7f7;
         color: #9f1d1d;
+      }
+
+      .stock-adjustment-batch-notice {
+        margin: 0;
+        color: #694c0b;
+        font-size: 0.8rem;
+        line-height: 1.45;
       }
 
       .cell-error {
