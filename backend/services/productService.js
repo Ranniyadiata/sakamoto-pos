@@ -993,23 +993,28 @@ async function listCategories(user) {
   const storeIds = accessibleStoreIds(user);
   const productJoinConditions = ["products.category = categories.name"];
   const params = [];
+  let inventoryJoin = "";
+  let itemCountExpression = "COUNT(DISTINCT products.id)";
+  let activeItemCountExpression = "COUNT(DISTINCT CASE WHEN products.is_available = 1 THEN products.id END)";
   if (noStoreAccess(user)) {
     productJoinConditions.push("1 = 0");
   } else if (storeIds.length) {
-    productJoinConditions.push(
-      "EXISTS (SELECT 1 FROM product_store_inventory category_inventory " +
-      "JOIN stores category_store ON category_store.id = category_inventory.store_id AND category_store.is_active = 1 " +
-      "WHERE category_inventory.product_id = products.id " +
-      "AND category_inventory.store_id IN (" + storeIds.map(() => "?").join(", ") + "))"
-    );
+    inventoryJoin =
+      " LEFT JOIN product_store_inventory category_inventory " +
+      "ON category_inventory.product_id = products.id " +
+      "AND category_inventory.store_id IN (" + storeIds.map(() => "?").join(", ") + ") " +
+      "LEFT JOIN stores category_store ON category_store.id = category_inventory.store_id AND category_store.is_active = 1";
+    itemCountExpression = "COUNT(DISTINCT CASE WHEN category_store.id IS NOT NULL THEN products.id END)";
+    activeItemCountExpression = "COUNT(DISTINCT CASE WHEN category_store.id IS NOT NULL AND products.is_available = 1 THEN products.id END)";
     params.push(...storeIds);
   }
   const [rows] = await pool.execute(
     `SELECT categories.id, categories.name, categories.is_active, categories.created_at, categories.updated_at,
-            COUNT(products.id) AS item_count,
-            SUM(CASE WHEN products.is_available = 1 THEN 1 ELSE 0 END) AS active_item_count
+            ${itemCountExpression} AS item_count,
+            ${activeItemCountExpression} AS active_item_count
      FROM categories
      LEFT JOIN products ON ${productJoinConditions.join(" AND ")}
+     ${inventoryJoin}
      WHERE categories.is_active = 1
      GROUP BY categories.id, categories.name, categories.is_active, categories.created_at, categories.updated_at
      ORDER BY categories.name ASC`,
