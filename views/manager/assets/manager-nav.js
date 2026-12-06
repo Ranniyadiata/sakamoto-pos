@@ -98,8 +98,8 @@
         permission: "inventory",
         icon: purchasingIcon,
         children: [
-          ["Purchase Order", "inventory-management/purchase-order.html", "purchase_orders"],
-          ["Manual Purchases", "purchasing/manual-purchase-history.html"],
+          ["Supplier Orders", "inventory-management/purchase-order.html", "purchase_orders"],
+          ["Local Purchases", "purchasing/manual-purchase-history.html"],
           ["Returns & Claims", "purchasing/returns-and-claims.html"]
         ]
       },

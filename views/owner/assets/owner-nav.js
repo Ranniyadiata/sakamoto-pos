@@ -91,8 +91,8 @@
         label: "Purchasing",
         icon: purchasingIcon,
         children: [
-          ["Purchase Orders", "inventory/purchase-orders.html", "purchase_orders"],
-          ["Manual Purchases", "purchasing/manual-purchase-history.html"],
+          ["Supplier Orders", "inventory/purchase-orders.html", "purchase_orders"],
+          ["Local Purchases", "purchasing/manual-purchase-history.html"],
           ["Returns & Claims", "purchasing/returns-and-claims.html"]
         ]
       },
