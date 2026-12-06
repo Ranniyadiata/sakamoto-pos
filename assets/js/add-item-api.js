@@ -534,11 +534,6 @@
       categorySelect.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
-    function normalizeLookupBarcode(value) {
-      const barcode = String(value ?? "").trim();
-      return /^\d+$/.test(barcode) ? barcode : "";
-    }
-
     function isLookupBarcodeReady(barcode) {
       return /^\d{8,14}$/.test(String(barcode || ""));
     }
@@ -3045,6 +3040,11 @@
     return uniqueStoresById(stores || []).filter(function (branch) {
       return authorizedBranchIds.has(branch.id);
     });
+  }
+
+  function normalizeLookupBarcode(value) {
+    const barcode = String(value ?? "").trim();
+    return /^\d+$/.test(barcode) ? barcode : "";
   }
 
   function collectProduct(page, options) {
