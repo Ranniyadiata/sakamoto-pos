@@ -87,7 +87,7 @@
         children: [
           ["Item List", "product/Item-list.html"],
           ...(!hasAllBranchAccess ? [["Other Branch Stock", "product/other-branch-stock.html"]] : []),
-          ["Categories", "product/Categories.html"],
+          ["Categories", "product/categories.html"],
           ["Barcode Generator", "product/Barcode-management.html"],
           ["Discounts", "product/Discounts.html"],
           ["Redeemable Items", "product/redeemable-items.html"]
@@ -133,7 +133,7 @@
     ],
     activePathAliases: {
       "product/Item-list.html": ["product/add-items/add-items.html"],
-      "product/Categories.html": ["product/add-items/add-categories.html"],
+      "product/categories.html": ["product/add-items/add-categories.html"],
       "product/Barcode-management.html": ["product/barcode-creation.html"],
       "product/Discounts.html": ["product/add-items/add-discount.html"],
       "product/redeemable-items.html": ["product/Item-redeem.html"],
