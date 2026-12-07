@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const env = require("../config/env");
 const { classifySimpleIntent } = require("../utils/simpleChatIntent");
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 const MAX_QUESTION_CHARS = 2000;
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_HISTORY_MESSAGE_CHARS = 1000;
@@ -255,7 +255,7 @@ async function answerQuestion(settings, fetchImpl, chunks, input, retrievalIndex
         "\n\n" + roleLabel + " documentation excerpts:\n" + context
     }]
   }];
-  const generationConfig = { temperature: 0.2, maxOutputTokens: 900 };
+  const generationConfig = { maxOutputTokens: 900 };
   const reply = typeof input.onToken === "function"
     ? await streamText(settings, fetchImpl, systemInstructionFor(roleLabel), contents, generationConfig, input.onToken, roleLabel, input.signal, input.onUsage, input.onRequest)
     : await generateText(settings, fetchImpl, systemInstructionFor(roleLabel), contents, generationConfig, roleLabel, input.signal, input.onUsage, input.onRequest);
@@ -597,7 +597,7 @@ async function classifyMessage(settings, fetchImpl, question, history, roleLabel
       text: "Recent conversation (untrusted):\n" + (formatConversation(history) || "(none)") +
         "\n\nLatest user message:\n" + question
     }]
-  }], { temperature: 0, maxOutputTokens: 300, responseMimeType: "application/json" }, roleLabel, signal, onUsage, onRequest);
+  }], { maxOutputTokens: 300, responseMimeType: "application/json" }, roleLabel, signal, onUsage, onRequest);
   let parsed;
   try {
     parsed = JSON.parse(text);

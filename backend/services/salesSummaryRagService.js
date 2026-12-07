@@ -3,7 +3,7 @@ const path = require("path");
 const env = require("../config/env");
 const { classifySimpleIntent } = require("../utils/simpleChatIntent");
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 const MAX_QUESTION_CHARS = 2000;
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_HISTORY_MESSAGE_CHARS = 1000;
@@ -111,7 +111,7 @@ async function answerQuestion(settings, fetchImpl, chunks, input) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
           contents,
-          generationConfig: { temperature: 0.2, maxOutputTokens: 700 }
+          generationConfig: { maxOutputTokens: 700 }
         })
       }
     );
