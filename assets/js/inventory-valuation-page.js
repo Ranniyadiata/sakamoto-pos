@@ -998,6 +998,7 @@
 
     function movementBatchDetails(event) {
       const batchesById = new Map();
+      const sourcesByKey = new Map();
       const batchData = valuationBatchDataCache && Array.isArray(valuationBatchDataCache.batches)
         ? valuationBatchDataCache.batches
         : [];
@@ -1016,6 +1017,8 @@
           batch: "#" + id,
           source: source + (reference ? " (" + reference + ")" : "")
         });
+        const sourceKey = source + "\u0000" + reference;
+        if (!sourcesByKey.has(sourceKey)) sourcesByKey.set(sourceKey, source + (reference ? " (" + reference + ")" : ""));
       }
 
       if (eventReference) {
@@ -1044,7 +1047,7 @@
       const details = Array.from(batchesById.values());
       return {
         batch: details.map(function (detail) { return detail.batch; }).join(", ") || String.fromCharCode(8212),
-        source: details.map(function (detail) { return detail.source; }).join(", ") || String.fromCharCode(8212)
+        source: Array.from(sourcesByKey.values()).join(", ") || String.fromCharCode(8212)
       };
     }
 
