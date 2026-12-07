@@ -52,6 +52,7 @@ const {
 const { downloadSupplierReturnPdf } = require("../../services/supplierReturnPdfService");
 const {
   listInventoryBatchUsageForValuation,
+  listInventoryTransferBatchSourcesForValuation,
   listInventoryBatchesForValuation,
   listInventoryExpiryBatches
 } = require("../../services/inventoryBatchService");
@@ -357,6 +358,10 @@ function createInventoryManagementApi() {
     try {
       res.json({
         movements: await listInventoryBatchUsageForValuation(req.user || null, {
+          productId: req.query.productId,
+          storeId: req.query.storeId
+        }),
+        transferMovements: await listInventoryTransferBatchSourcesForValuation(req.user || null, {
           productId: req.query.productId,
           storeId: req.query.storeId
         })

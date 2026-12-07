@@ -2,7 +2,8 @@ const pool = require("../config/database");
 const {
   ensureInventoryBatchTables,
   ensureManualPurchaseTables,
-  ensurePurchaseOrderTables
+  ensurePurchaseOrderTables,
+  ensureTransferOrderTables
 } = require("./databaseSchemaService");
 const { httpError } = require("../utils/httpError");
 const { accessibleStoreIds, noStoreAccess } = require("../utils/storeAccess");
@@ -344,6 +345,100 @@ async function listInventoryBatchUsageForValuation(user, filters) {
   });
 }
 
+async function listInventoryTransferBatchSourcesForValuation(user, filters) {
+  const query = filters || {};
+  const productId = Number(query.productId);
+  const requestedStoreId = query.storeId ? Number(query.storeId) : null;
+  if (!Number.isInteger(productId) || productId <= 0) {
+    throw httpError(400, "A valid product ID is required.");
+  }
+  if (requestedStoreId !== null && (!Number.isInteger(requestedStoreId) || requestedStoreId <= 0)) {
+    throw httpError(400, "A valid branch ID is required.");
+  }
+  if (user && noStoreAccess(user)) return [];
+
+  const accessibleIds = accessibleStoreIds(user);
+  if (requestedStoreId && accessibleIds.length && !accessibleIds.includes(requestedStoreId)) {
+    throw httpError(403, "You do not have access to this branch.");
+  }
+
+  await ensureTransferOrderTables();
+  await ensureInventoryBatches();
+
+  const where = ["items.product_id = ?"];
+  const params = [productId];
+  if (requestedStoreId) {
+    where.push("(orders.source_store_id = ? OR orders.destination_store_id = ?)");
+    params.push(requestedStoreId, requestedStoreId);
+  } else if (accessibleIds.length) {
+    where.push("(orders.source_store_id IN (?) OR orders.destination_store_id IN (?))");
+    params.push(accessibleIds, accessibleIds);
+  }
+
+  const [rows] = await pool.query(
+    `SELECT items.id AS transfer_item_id, items.product_id, items.variant_id,
+            orders.order_number, orders.source_store_id, orders.destination_store_id,
+            allocations.source_batch_id, allocations.expiration_date, allocations.quantity,
+            allocations.quantity_received,
+            source_batch.source_type AS source_batch_source_type,
+            source_batch.source_reference AS source_batch_source_reference,
+            destination_batch.id AS destination_batch_id
+     FROM transfer_order_items AS items
+     JOIN transfer_orders AS orders ON orders.id = items.transfer_order_id
+     JOIN transfer_order_batch_allocations AS allocations ON allocations.transfer_order_item_id = items.id
+     LEFT JOIN inventory_batches AS source_batch ON source_batch.id = allocations.source_batch_id
+     LEFT JOIN inventory_batches AS destination_batch
+       ON destination_batch.product_id = items.product_id
+      AND destination_batch.store_id = orders.destination_store_id
+      AND destination_batch.variant_id <=> items.variant_id
+      AND destination_batch.source_type = 'transfer'
+      AND destination_batch.source_reference = orders.order_number
+      AND destination_batch.expiration_date <=> allocations.expiration_date
+     WHERE ${where.join(" AND ")}
+     ORDER BY orders.id DESC, items.id, allocations.id, destination_batch.id`,
+    params
+  );
+
+  const movements = new Map();
+  rows.forEach(function (row) {
+    const transferItemId = Number(row.transfer_item_id);
+    const orderNumber = String(row.order_number || "");
+    const sourceBatchId = Number(row.source_batch_id || 0);
+    if (sourceBatchId > 0) {
+      const key = ["out", transferItemId, sourceBatchId].join(":");
+      movements.set(key, {
+        movementType: "transfer_out",
+        transferItemId,
+        productId: Number(row.product_id),
+        variantId: row.variant_id === null ? null : Number(row.variant_id),
+        orderNumber,
+        storeId: Number(row.source_store_id),
+        batchId: sourceBatchId,
+        batchSourceType: row.source_batch_source_type || "",
+        batchSourceReference: row.source_batch_source_reference || "",
+        quantity: Number(row.quantity || 0)
+      });
+    }
+    const destinationBatchId = Number(row.destination_batch_id || 0);
+    if (destinationBatchId > 0 && Number(row.quantity_received || 0) > 0) {
+      const key = ["in", transferItemId, destinationBatchId].join(":");
+      movements.set(key, {
+        movementType: "transfer_in",
+        transferItemId,
+        productId: Number(row.product_id),
+        variantId: row.variant_id === null ? null : Number(row.variant_id),
+        orderNumber,
+        storeId: Number(row.destination_store_id),
+        batchId: destinationBatchId,
+        batchSourceType: "transfer",
+        batchSourceReference: orderNumber,
+        quantity: Number(row.quantity_received || 0)
+      });
+    }
+  });
+  return Array.from(movements.values());
+}
+
 function listInventoryExpiryBatches(user) {
   return listInventoryBatches(user, true);
 }
@@ -356,6 +451,7 @@ module.exports = {
   consumeInventoryBatches,
   ensureInventoryBatches,
   listInventoryBatchUsageForValuation,
+  listInventoryTransferBatchSourcesForValuation,
   listInventoryBatchesForValuation,
   listInventoryExpiryBatches,
   recordInventoryBatch,

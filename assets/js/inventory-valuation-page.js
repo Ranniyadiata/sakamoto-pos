@@ -34,6 +34,7 @@
     let batchUsageRowsPerPage = 10;
     let batchUsageFilteredRows = [];
     let batchUsageMovementRows = [];
+    let batchTransferMovementRows = [];
 
     const isDetailsPage = window.location.pathname.toLowerCase().includes("inventory-valuation-details");
     if (isDetailsPage) {
@@ -191,6 +192,7 @@
       valuationBatchDataCache = null;
       valuationBatchDataPromise = null;
       batchUsageMovementRows = [];
+      batchTransferMovementRows = [];
       try {
         const results = await Promise.all([
           withTimeout(window.SakamotoApi.getProducts(), 12000, "Unable to load products."),
@@ -678,6 +680,7 @@
       }
       if (token !== renderToken) return section;
       batchUsageMovementRows = movements;
+      batchTransferMovementRows = Array.isArray(result && result.transferMovements) ? result.transferMovements : [];
       if (!movements.length) {
         section.appendChild(emptyMessage("No sales or refunds have been linked to inventory batches for this item and branch."));
         return section;
@@ -805,6 +808,8 @@
         const isInventoryCount = type === "Inventory Count";
         const event = {
           source: row.source || "stock_adjustment",
+          productId: Number(row.productId || row.product_id || product.id),
+          storeId: row.storeId || row.store_id || null,
           date: row.createdAt || row.dateTime,
           type,
           quantityChange: after - before,
@@ -843,6 +848,8 @@
         const type = displayAdjustmentType(row.reason || "Inventory Movement");
         const event = {
           source: "inventory_history",
+          productId: Number(row.productId || row.product_id || product.id),
+          storeId: row.storeId || row.store_id || null,
           date: row.dateTime,
           type,
           quantityChange: adjustment,
@@ -1042,6 +1049,24 @@
             addBatch(movement.batchId, movement.batchSourceType, sourceReference);
           }
         });
+
+        const transferDirection = eventType.includes("transfer out")
+          ? "transfer_out"
+          : eventType.includes("transfer in")
+            ? "transfer_in"
+            : "";
+        if (transferDirection) {
+          batchTransferMovementRows.forEach(function (movement) {
+            const sameDirection = movement.movementType === transferDirection;
+            const sameReference = String(movement.orderNumber || "").trim() === eventReference;
+            const eventStoreId = event.storeId || event.store_id || branchId;
+            const sameBranch = !eventStoreId || String(movement.storeId) === String(eventStoreId);
+            const sameProduct = !productId || Number(movement.productId) === productId;
+            if (sameDirection && sameReference && sameBranch && sameProduct) {
+              addBatch(movement.batchId, movement.batchSourceType, movement.batchSourceReference);
+            }
+          });
+        }
       }
 
       const details = Array.from(batchesById.values());
