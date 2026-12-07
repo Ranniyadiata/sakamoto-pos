@@ -1598,7 +1598,8 @@
       }
 
       function applyFilters() {
-        const query = searchInput.value.trim().toLowerCase();
+        const query = normalizeItemSearchText(searchInput.value);
+        const queryTerms = query.split(" ").filter(Boolean);
         const selectedStoreId = storeFilter.value;
         const selectedCategory = categoryFilter.value;
         const selectedStock = stockFilter.value;
@@ -1614,9 +1615,12 @@
             product.barcode,
             product.productCode,
             product.primarySupplier
-          ].join(" ").toLowerCase();
+          ].join(" ");
+          const normalizedSearchable = normalizeItemSearchText(searchable);
 
-          const matchesSearch = !query || searchable.includes(query);
+          const matchesSearch = !queryTerms.length || queryTerms.every(function (term) {
+            return normalizedSearchable.includes(term);
+          });
           const matchesBranch = selectedStoreId === "All Stores" || productBranchIds.includes(selectedStoreId);
           const matchesCategory = selectedCategory === "All categories" || (product.category || "No category") === selectedCategory;
           const matchesStock = window.SakamotoProductListStock && typeof window.SakamotoProductListStock.matches === "function"
@@ -1627,6 +1631,10 @@
         });
 
         renderProducts(products);
+      }
+
+      function normalizeItemSearchText(value) {
+        return String(value || "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
       }
 
       function populateFilters(products) {
