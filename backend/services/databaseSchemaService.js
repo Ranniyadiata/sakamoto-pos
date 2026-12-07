@@ -3277,7 +3277,13 @@ async function backfillCompletedSupplierReturnClaims() {
   }
 }
 
-async function ensureTransferOrderTables() {
+const ensureTransferOrderTables = oncePerPersistentSchema(
+  "transfer-order-schema-2026-12-07",
+  "sakamoto:transfer-order-schema",
+  initializeTransferOrderTables
+);
+
+async function initializeTransferOrderTables() {
   await ensureInventoryHistoryTable();
   await ensureProductStoreAvailability();
   await ensureInventoryBatchTables();
