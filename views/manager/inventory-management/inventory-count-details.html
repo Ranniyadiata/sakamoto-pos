@@ -717,7 +717,6 @@
                   </button>
                   <div class="more-menu" aria-label="More inventory count actions">
                     <button class="print-button" type="button">PDF</button>
-                    <button class="export-button" type="button">Export CSV</button>
                   </div>
                 </div>
               </div>
@@ -840,8 +839,6 @@
         exportPdf();
       });
 
-      page.querySelector(".export-button").addEventListener("click", exportCsv);
-
       document.addEventListener("click", function (event) {
         if (!moreWrapper.contains(event.target)) {
           moreWrapper.classList.remove("open");
@@ -889,7 +886,6 @@
         page.querySelector(".count-stock-button").textContent = "Count Stock";
         page.querySelector(".edit-button").hidden = isCompleted || !canView;
         page.querySelector(".print-button").disabled = !canView;
-        page.querySelector(".export-button").disabled = !canView;
       }
 
       function renderError(message) {
@@ -1050,35 +1046,6 @@
           movement = -quantity;
         }
         return formatVariance(movement);
-      }
-
-      function exportCsv() {
-        const headers = ["Item", count.status === "Completed" ? "Previous Stock" : "Current Stock",
-          count.status === "Completed" ? "Current Stock" : "Adjustment Stock",
-          "Stock Change", "Stock Value Change", "Reason Details"];
-        const rows = count.items.map(function (item) {
-          const difference = Number(item.counted || 0) - Number(item.liveStock ?? item.expectedStock ?? 0);
-          const isCounted = item.isCounted !== false;
-          const reasonSummary = (Array.isArray(item.reasons) ? item.reasons : []).map(function (entry) {
-            const label = entry.reason === "Loss" ? "Loss/Missing" : (entry.reason || "Reason");
-            return label + ": " + formatReasonMovement(item, entry) +
-              (entry.remarks ? " (" + String(entry.remarks) + ")" : "");
-          }).join("; ") || item.reason || "-";
-          return [
-            item.name,
-            item.liveStock ?? item.expectedStock ?? 0,
-            isCounted ? item.counted || 0 : "Not counted",
-            isCounted ? formatVariance(difference) : "Not counted",
-            isCounted ? formatMoney(difference * Number(item.unitCost || 0)) : "Not counted",
-            reasonSummary
-          ];
-        });
-        const lines = [headers].concat(rows).map(function (row) {
-          return row.map(function (value) {
-            return '"' + String(value).replace(/"/g, '""') + '"';
-          }).join(",");
-        });
-        downloadFile(count.number + "-items.csv", lines.join("\n"), "text/csv;charset=utf-8");
       }
 
       function exportPdf() {

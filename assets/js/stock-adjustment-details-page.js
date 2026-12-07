@@ -20,7 +20,6 @@
                 '</button>',
                 '<div class="more-menu" aria-label="More stock adjustment actions">',
                   '<button class="print-button" type="button">PDF</button>',
-                  '<button class="export-button" type="button">Export CSV</button>',
                 '</div>',
               '</div>',
             '</div>',
@@ -102,7 +101,6 @@
     const moreWrapper = page.querySelector(".more-wrapper");
     const moreButton = page.querySelector(".more-button");
     const printButton = page.querySelector(".print-button");
-    const exportButton = page.querySelector(".export-button");
     const previousItemsPageButton = page.querySelector("[data-items-prev]");
     const nextItemsPageButton = page.querySelector("[data-items-next]");
     const itemsPageInput = page.querySelector("[data-items-page]");
@@ -131,9 +129,8 @@
     printButton.addEventListener("click", function () {
       moreWrapper.classList.remove("open");
       moreButton.setAttribute("aria-expanded", "false");
-      window.print();
+      exportPdf();
     });
-    exportButton.addEventListener("click", exportCsv);
     previousItemsPageButton.addEventListener("click", function () {
       if (currentItemsPage <= 1) return;
       currentItemsPage -= 1;
@@ -208,7 +205,6 @@
       page.querySelector(".items-section").hidden = false;
       page.querySelector("[data-page-error]").hidden = true;
       printButton.disabled = false;
-      exportButton.disabled = false;
     }
 
     function setItemsRows(items, emptyMessage) {
@@ -368,43 +364,210 @@
       });
     }
 
-    function exportCsv() {
+    function exportPdf() {
       if (!currentAdjustment) return;
-      moreWrapper.classList.remove("open");
-      moreButton.setAttribute("aria-expanded", "false");
-      const headers = [
-        "Item",
-        "Previous Stock",
-        "Current Stock",
-        "Quantity Adjustment",
-        "Stock Value Change",
-        "Reason Details"
+
+      const pageWidth = 792;
+      const pageHeight = 612;
+      const margin = 36;
+      const bottomMargin = 42;
+      const fontSize = 8;
+      const columns = [
+        { label: "Item", x: margin, width: 190 },
+        { label: "Previous Stock", x: 226, width: 65, align: "right" },
+        { label: "Current Stock", x: 291, width: 65, align: "right" },
+        { label: "Quantity Adjustment", x: 356, width: 90, align: "right" },
+        { label: "Stock Value Change", x: 446, width: 95, align: "right" },
+        { label: "Reason Details", x: 541, width: 215 }
       ];
-      const rows = [headers].concat((currentAdjustment.items || []).map(function (item) {
+      const rows = adjustmentItems.map(function (item) {
+        const itemCode = [item.sku, item.barcode].filter(Boolean).join(" / ");
+        const itemLabel = [item.item || "Unknown item", itemCode].filter(Boolean).join(" | ");
+        const details = [item.reason || "-", String(item.notes || "").trim()].filter(Boolean).join(" - ");
         const change = getStockChange(item);
-        const notes = String(item.notes || "").trim();
-        return [
-          item.item || "",
+        const cells = [
+          itemLabel,
           formatStockLevel(item.stockBefore),
           formatStockLevel(item.stockAfter),
           formatVariance(change),
           formatMoney(change * getItemCost(item)),
-          [item.reason || "", notes].filter(Boolean).join(" - ")
+          details || "-"
         ];
-      }));
-      const csv = rows.map(function (row) {
-        return row.map(function (cell) {
-          return '"' + String(cell).replace(/"/g, '""') + '"';
-        }).join(",");
-      }).join("\r\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const lineCounts = cells.map(function (value, index) {
+          return wrapPdfText(value, columns[index].width, fontSize, 3).length;
+        });
+        return { cells, height: Math.max(26, Math.max.apply(Math, lineCounts) * 10 + 8) };
+      });
+
+      const contentTop = pageHeight - 42 - 130;
+      const availableHeight = contentTop - bottomMargin;
+      const pagesOfRows = [];
+      let pageRows = [];
+      let usedHeight = 0;
+      rows.forEach(function (row) {
+        if (pageRows.length && usedHeight + row.height > availableHeight) {
+          pagesOfRows.push(pageRows);
+          pageRows = [];
+          usedHeight = 0;
+        }
+        pageRows.push(row);
+        usedHeight += row.height;
+      });
+      if (pageRows.length || !pagesOfRows.length) pagesOfRows.push(pageRows);
+
+      const totalPages = pagesOfRows.length;
+      const reference = currentAdjustment.stockAdjustmentNumber || currentAdjustment.reference || String(currentAdjustment.id || "");
+      const createdAt = formatDateTime(currentAdjustment.dateTime || currentAdjustment.createdAt) || "-";
+      const branch = currentAdjustment.store || "All branches";
+      const createdBy = currentAdjustment.adjustedBy || currentAdjustment.createdBy || "System";
+      const notes = String(currentAdjustment.notes || "-").trim() || "-";
+      const pdfPages = pagesOfRows.map(function (pageRowsForDocument, pageIndex) {
+        const commands = [];
+        const yTop = pageHeight - 42;
+        pdfText(commands, "Stock Adjustment " + reference, margin, yTop, 18, "F2");
+        pdfRightText(commands, "Page " + (pageIndex + 1) + " of " + totalPages, pageWidth - margin, yTop, 9, "F1");
+        pdfText(commands, "Status: Completed", margin, yTop - 24, 10, "F1");
+        pdfText(commands, "Branch: " + branch, margin, yTop - 40, 10, "F1");
+        pdfText(commands, "Date Created: " + createdAt, 420, yTop - 24, 10, "F1");
+        pdfText(commands, "Created By: " + createdBy, 420, yTop - 40, 10, "F1");
+        pdfText(commands, "Notes: " + notes, margin, yTop - 58, 9, "F1");
+        pdfLine(commands, margin, yTop - 76, pageWidth - margin, yTop - 76, 1);
+
+        columns.forEach(function (column) {
+          pdfCell(commands, column.label, column, yTop - 96, 7.5, "F2");
+        });
+        pdfLine(commands, margin, yTop - 106, pageWidth - margin, yTop - 106, 0.8);
+
+        let rowTop = yTop - 118;
+        if (!pageRowsForDocument.length) {
+          pdfText(commands, "No items were recorded for this stock adjustment.", margin, rowTop - 8, 10, "F1");
+        }
+        pageRowsForDocument.forEach(function (row) {
+          row.cells.forEach(function (value, index) {
+            pdfCellLines(commands, value, columns[index], rowTop, fontSize, "F1", 3);
+          });
+          rowTop -= row.height;
+          pdfLine(commands, margin, rowTop, pageWidth - margin, rowTop, 0.35);
+        });
+        return commands;
+      });
+
+      const safeReference = String(reference || "stock-adjustment").replace(/[^a-z0-9._-]+/gi, "-");
+      downloadPdfFile(safeReference + ".pdf", buildPdfDocument(pdfPages, pageWidth, pageHeight));
+    }
+
+    function pdfCell(commands, value, column, y, size, font) {
+      pdfCellLines(commands, value, column, y, size, font, 1);
+    }
+
+    function pdfCellLines(commands, value, column, topY, size, font, maximumLines) {
+      const lines = wrapPdfText(value, column.width, size, maximumLines);
+      lines.forEach(function (line, index) {
+        const y = topY - 9 - (index * 10);
+        if (column.align === "right") {
+          pdfRightText(commands, line, column.x + column.width, y, size, font);
+        } else {
+          pdfText(commands, line, column.x, y, size, font);
+        }
+      });
+    }
+
+    function wrapPdfText(value, width, size, maximumLines) {
+      const text = pdfAscii(value).trim();
+      if (!text) return [""];
+      const limit = Math.max(6, Math.floor(width / (size * 0.52)));
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = "";
+      words.forEach(function (word) {
+        while (word.length > limit) {
+          if (line) {
+            lines.push(line);
+            line = "";
+          }
+          lines.push(word.slice(0, limit - 1) + "-");
+          word = word.slice(limit - 1);
+        }
+        const candidate = line ? line + " " + word : word;
+        if (candidate.length > limit && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = candidate;
+        }
+      });
+      if (line) lines.push(line);
+      if (lines.length > maximumLines) {
+        const clipped = lines.slice(0, maximumLines);
+        clipped[maximumLines - 1] = clipped[maximumLines - 1].replace(/\s+$/, "").slice(0, limit - 3) + "...";
+        return clipped;
+      }
+      return lines;
+    }
+
+    function pdfAscii(value) {
+      return String(value ?? "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\u2010-\u2015\u2212]/g, "-")
+        .replace(/\u00d7/g, "x")
+        .replace(/\u20b1/g, "PHP ")
+        .replace(/[^\x20-\x7e]/g, " ");
+    }
+
+    function pdfText(commands, value, x, y, size, font) {
+      commands.push("BT /" + font + " " + size + " Tf " + x + " " + y + " Td (" + pdfEscape(value) + ") Tj ET");
+    }
+
+    function pdfRightText(commands, value, rightX, y, size, font) {
+      const text = pdfAscii(value);
+      pdfText(commands, text, Math.max(36, rightX - (text.length * size * 0.52)), y, size, font);
+    }
+
+    function pdfLine(commands, x1, y1, x2, y2, width) {
+      commands.push(width + " w " + x1 + " " + y1 + " m " + x2 + " " + y2 + " l S");
+    }
+
+    function pdfEscape(value) {
+      return pdfAscii(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/\r?\n/g, " ");
+    }
+
+    function buildPdfDocument(pages, width, height) {
+      const objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [" + pages.map(function (_page, index) { return (3 + index * 2) + " 0 R"; }).join(" ") + "] /Count " + pages.length + " >>"
+      ];
+      pages.forEach(function (commands, index) {
+        const pageObject = 3 + index * 2;
+        const contentObject = pageObject + 1;
+        const stream = commands.join("\n");
+        objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " " + height + "] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> /Contents " + contentObject + " 0 R >>");
+        objects.push("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
+      });
+      let pdf = "%PDF-1.4\n";
+      const offsets = [];
+      objects.forEach(function (object, index) {
+        offsets.push(pdf.length);
+        pdf += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
+      });
+      const xrefOffset = pdf.length;
+      pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+      offsets.forEach(function (offset) {
+        pdf += String(offset).padStart(10, "0") + " 00000 n \n";
+      });
+      pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
+      return pdf;
+    }
+
+    function downloadPdfFile(filename, content) {
+      const url = URL.createObjectURL(new Blob([content], { type: "application/pdf" }));
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = (currentAdjustment.stockAdjustmentNumber || currentAdjustment.reference || "stock-adjustment") + ".csv";
+      link.href = url;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(link.href);
       link.remove();
+      URL.revokeObjectURL(url);
     }
 
     function escapeHtml(value) {

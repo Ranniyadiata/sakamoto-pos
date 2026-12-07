@@ -285,7 +285,6 @@
   function storeSettingsToolbar() {
     return `
       <div class="settings-top-filters" data-branch-selector-toolbar aria-label="Branch settings toolbar">
-        ${isManagerBranchModule() ? branchSelectorFilterRow("settings-store-filter") : ""}
       </div>
     `;
   }
@@ -2869,7 +2868,7 @@ function renderSettings(page, data) {
       </form>
     `;
 
-    page.innerHTML = pageShell("Branch Settings", isManager ? "Configure branch-level behavior for receipts and notification preferences." : "Configure owner-level behavior for receipts, preferences, notifications, and security.", initialHtml);
+    page.innerHTML = pageShell("Branch Settings", isManager ? "Configure your notification preferences." : "Configure owner-level behavior for receipts, preferences, notifications, and security.", initialHtml);
 
 loadUserNotificationModulePreferences().then(function (modules) {
       userNotificationModules = modules;
@@ -2913,37 +2912,9 @@ loadUserNotificationModulePreferences().then(function (modules) {
     }
 
     const form = page.querySelector("[data-settings-form]");
-    const storeSelect = page.querySelector("[data-store-filter]");
-
-    function selectedBranchId() {
-      return String(storeSelect && storeSelect.value || "").trim();
-    }
-
-    function loadSelectedSettingsProfile() {
-      if (!isManager) return;
-      applySettingsProfileToForm(form, settingsProfileForBranch(settings, selectedBranchId()));
-      refreshTaxBranchSelector(page);
-    }
-
-    if (storeSelect) {
-      storeSelect.addEventListener("change", function () {
-        try {
-          window.localStorage.setItem(SETTINGS_KEY + ".selectedBranchId", selectedBranchId());
-        } catch (_) {}
-        loadSelectedSettingsProfile();
-      });
-      populateBranchSelector(page, storeSelect, SETTINGS_KEY + ".selectedBranchId", { hideSingleManager: true }).then(function (nextStores) {
-        loadSelectedSettingsProfile();
-      });
-    }
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      const branchId = selectedBranchId();
-      if (isManager && !branchId) {
-        toast(page, "Select a branch before saving settings.");
-        return;
-      }
 
       const notificationModules = {};
       form.querySelectorAll("[data-notification-module]").forEach(function (input) {
@@ -2966,14 +2937,12 @@ loadUserNotificationModulePreferences().then(function (modules) {
             sessionTimeout: form.elements.sessionTimeout ? form.elements.sessionTimeout.value : "30"
           };
           await saveSecuritySettings(securityPrefs);
-        }
 
-        const currentProfile = isManager ? settingsProfileForBranch(settings, branchId) : settingsProfileFields(settings);
-        const next = settingsProfileFromForm(form, currentProfile);
-        settings = isManager
-          ? setSettingsProfileForBranch(settings, branchId, next)
-          : Object.assign(normalizeBranchSettings(settings), next);
-        await saveSettings("settings", SETTINGS_KEY, withoutNotificationPreferenceFields(settings));
+          const currentProfile = settingsProfileFields(settings);
+          const next = settingsProfileFromForm(form, currentProfile);
+          settings = Object.assign(normalizeBranchSettings(settings), next);
+          await saveSettings("settings", SETTINGS_KEY, withoutNotificationPreferenceFields(settings));
+        }
         toast(page, "Settings saved.");
       } catch (error) {
         toast(page, error.message || "Unable to save settings.");
