@@ -813,7 +813,7 @@
 
     const script = document.createElement("script");
     script.id = "sakamoto-floating-ai-chatbot-script";
-    script.src = apiBase + "/assets/js/floating-ai-chatbot.js?v=floating-ai-chatbot-27&owner-ai-stream-20261129-1&owner-chat-context-20261129-5";
+    script.src = apiBase + "/assets/js/floating-ai-chatbot.js?v=floating-ai-chatbot-28&owner-ai-stream-20261129-1&owner-chat-context-20261129-5";
     script.onload = initialize;
     document.head.appendChild(script);
   }

@@ -424,7 +424,6 @@
       answer.pending = false;
       typing.classList.remove("ai-chatbot-status");
       renderMessageContent(typing.querySelector(".ai-chatbot-bubble"), reply);
-      appendMessageSources(typing, answer.sources);
       persistActiveConversation(widget);
     } catch (error) {
       if (sessionId === state.sessionId) {
@@ -581,7 +580,6 @@
     bubble.className = "ai-chatbot-bubble";
     renderMessageContent(bubble, content);
     item.appendChild(bubble);
-    appendMessageSources(item, role === "assistant" ? sources : []);
     list.appendChild(item);
     list.scrollTop = list.scrollHeight;
     return item;
@@ -592,15 +590,6 @@
     return Array.from(new Set(value.map(function (source) {
       return String(source || "").trim();
     }).filter(Boolean))).slice(0, 3);
-  }
-
-  function appendMessageSources(message, sources) {
-    const labels = normalizeMessageSources(sources);
-    if (!labels.length) return;
-    const note = document.createElement("div");
-    note.className = "ai-chatbot-source";
-    note.textContent = "Sources: " + labels.join(", ");
-    message.appendChild(note);
   }
 
   function renderMessageContent(bubble, content) {
