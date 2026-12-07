@@ -1,6 +1,7 @@
 const pool = require("../config/database");
 
-const DEFAULT_QUERY_TIMEOUT_MS = 5000;
+// Leave enough time for TiDB Cloud Starter to wake after its idle shutdown.
+const DEFAULT_QUERY_TIMEOUT_MS = 15000;
 
 function timeoutError(label, timeoutMs) {
   const error = new Error(`${label || "Database query"} timed out after ${timeoutMs}ms.`);

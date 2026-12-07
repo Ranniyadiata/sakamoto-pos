@@ -19,7 +19,9 @@ const persistentSessionStore = require("../services/persistentSessionStore");
 const SESSION_COOKIE = env.sessionCookieName;
 const sessions = new Map();
 const SESSION_REFRESH_TTL_MS = 15000;
-const SESSION_REFRESH_TIMEOUT_MS = 6500;
+// Session hydration performs several DB reads. Allow for TiDB Cloud Starter's
+// cold wake-up after the database has been idle.
+const SESSION_REFRESH_TIMEOUT_MS = 30000;
 const SESSION_IDLE_TTL_MS = 24 * 60 * 60 * 1000;
 const SESSION_ABSOLUTE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
