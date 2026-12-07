@@ -454,6 +454,7 @@
 }
 
 .ai-chatbot-source {
+  display: none !important;
   color: var(--ai-chatbot-muted);
   font-size: 10px;
   line-height: 1.4;

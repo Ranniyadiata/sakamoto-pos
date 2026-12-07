@@ -1625,7 +1625,7 @@
         const stylesheet = document.createElement("link");
         stylesheet.id = "sakamoto-floating-ai-chatbot-styles";
         stylesheet.rel = "stylesheet";
-        stylesheet.href = apiBase + "/assets/css/floating-ai-chatbot.css?v=floating-ai-chatbot-21";
+        stylesheet.href = apiBase + "/assets/css/floating-ai-chatbot.css?v=floating-ai-chatbot-22";
         document.head.appendChild(stylesheet);
       }
 
@@ -1642,7 +1642,7 @@
 
       const script = document.createElement("script");
       script.id = "sakamoto-floating-ai-chatbot-script";
-      script.src = apiBase + "/assets/js/floating-ai-chatbot.js?v=floating-ai-chatbot-29&owner-ai-stream-20261129-1&owner-chat-context-20261129-5&manager-rag-chat-20261129-1";
+      script.src = apiBase + "/assets/js/floating-ai-chatbot.js?v=floating-ai-chatbot-30&owner-ai-stream-20261129-1&owner-chat-context-20261129-5&manager-rag-chat-20261129-1";
       script.onload = initialize;
       document.head.appendChild(script);
     }
