@@ -65,10 +65,14 @@ function mapTransferOrderRow(row) {
     sourceBranchId: sourceStoreId,
     source_branch_id: sourceStoreId,
     sourceStore: row.source_store_name || "Unknown source",
+    sourceBranch: row.source_store_name || "Unknown source",
+    source_store_name: row.source_store_name || "Unknown source",
     destinationStoreId,
     destinationBranchId: destinationStoreId,
     destination_branch_id: destinationStoreId,
     destinationStore: row.destination_store_name || "Unknown destination",
+    destinationBranch: row.destination_store_name || "Unknown destination",
+    destination_store_name: row.destination_store_name || "Unknown destination",
     transferDate: row.transfer_date,
     notes: row.notes || "",
     status: row.status,
@@ -307,29 +311,36 @@ async function listTransferOrders(user, query) {
              transfer_orders.transfer_request_id, transfer_orders.reference_request_number,
              transfer_orders.source_store_id,
              CASE WHEN transfer_orders.status IN ('created', 'completed', 'completed_with_issues', 'resolved', 'rejected', 'cancelled')
-                  THEN transfer_orders.source_store_name
+                  THEN COALESCE(NULLIF(transfer_orders.source_store_name, ''), source_stores.name)
                   ELSE COALESCE(source_stores.name, transfer_orders.source_store_name)
              END AS source_store_name,
             transfer_orders.destination_store_id,
             CASE WHEN transfer_orders.status IN ('created', 'completed', 'completed_with_issues', 'resolved', 'rejected', 'cancelled')
-                 THEN transfer_orders.destination_store_name
+                 THEN COALESCE(NULLIF(transfer_orders.destination_store_name, ''), destination_stores.name)
                  ELSE COALESCE(destination_stores.name, transfer_orders.destination_store_name)
             END AS destination_store_name,
             transfer_orders.transfer_date, transfer_orders.notes, transfer_orders.status,
             transfer_orders.source_deducted,
             transfer_orders.created_by, transfer_orders.received_by, transfer_orders.received_date,
             transfer_orders.created_at,
-            COUNT(transfer_order_items.id) AS item_count,
-            COALESCE(SUM(transfer_order_items.quantity), 0) AS total_quantity,
-            COALESCE(SUM(transfer_order_items.received_quantity), 0) AS received_quantity,
-            COALESCE(SUM(transfer_order_items.damaged_quantity), 0) AS damaged_quantity,
-            COALESCE(SUM(transfer_order_items.missing_quantity), 0) AS missing_quantity
+            COALESCE(transfer_item_totals.item_count, 0) AS item_count,
+            COALESCE(transfer_item_totals.total_quantity, 0) AS total_quantity,
+            COALESCE(transfer_item_totals.received_quantity, 0) AS received_quantity,
+            COALESCE(transfer_item_totals.damaged_quantity, 0) AS damaged_quantity,
+            COALESCE(transfer_item_totals.missing_quantity, 0) AS missing_quantity
      FROM transfer_orders
      LEFT JOIN stores AS source_stores ON source_stores.id = transfer_orders.source_store_id
      LEFT JOIN stores AS destination_stores ON destination_stores.id = transfer_orders.destination_store_id
-     LEFT JOIN transfer_order_items ON transfer_order_items.transfer_order_id = transfer_orders.id
+     LEFT JOIN (
+       SELECT transfer_order_id, COUNT(*) AS item_count,
+              COALESCE(SUM(quantity), 0) AS total_quantity,
+              COALESCE(SUM(received_quantity), 0) AS received_quantity,
+              COALESCE(SUM(damaged_quantity), 0) AS damaged_quantity,
+              COALESCE(SUM(missing_quantity), 0) AS missing_quantity
+       FROM transfer_order_items
+       GROUP BY transfer_order_id
+     ) AS transfer_item_totals ON transfer_item_totals.transfer_order_id = transfer_orders.id
      ${filter}
-     GROUP BY transfer_orders.id, source_stores.name, destination_stores.name
      ORDER BY transfer_orders.created_at DESC, transfer_orders.id DESC`
     ,
     params
@@ -351,29 +362,36 @@ async function getTransferOrder(id, user) {
              transfer_orders.transfer_request_id, transfer_orders.reference_request_number,
              transfer_orders.source_store_id,
              CASE WHEN transfer_orders.status IN ('created', 'completed', 'completed_with_issues', 'resolved', 'rejected', 'cancelled')
-                  THEN transfer_orders.source_store_name
+                  THEN COALESCE(NULLIF(transfer_orders.source_store_name, ''), source_stores.name)
                   ELSE COALESCE(source_stores.name, transfer_orders.source_store_name)
              END AS source_store_name,
             transfer_orders.destination_store_id,
             CASE WHEN transfer_orders.status IN ('created', 'completed', 'completed_with_issues', 'resolved', 'rejected', 'cancelled')
-                 THEN transfer_orders.destination_store_name
+                 THEN COALESCE(NULLIF(transfer_orders.destination_store_name, ''), destination_stores.name)
                  ELSE COALESCE(destination_stores.name, transfer_orders.destination_store_name)
             END AS destination_store_name,
             transfer_orders.transfer_date, transfer_orders.notes, transfer_orders.status,
             transfer_orders.source_deducted,
             transfer_orders.created_by, transfer_orders.received_by, transfer_orders.received_date,
             transfer_orders.created_at,
-            COUNT(transfer_order_items.id) AS item_count,
-            COALESCE(SUM(transfer_order_items.quantity), 0) AS total_quantity,
-            COALESCE(SUM(transfer_order_items.received_quantity), 0) AS received_quantity,
-            COALESCE(SUM(transfer_order_items.damaged_quantity), 0) AS damaged_quantity,
-            COALESCE(SUM(transfer_order_items.missing_quantity), 0) AS missing_quantity
+            COALESCE(transfer_item_totals.item_count, 0) AS item_count,
+            COALESCE(transfer_item_totals.total_quantity, 0) AS total_quantity,
+            COALESCE(transfer_item_totals.received_quantity, 0) AS received_quantity,
+            COALESCE(transfer_item_totals.damaged_quantity, 0) AS damaged_quantity,
+            COALESCE(transfer_item_totals.missing_quantity, 0) AS missing_quantity
      FROM transfer_orders
      LEFT JOIN stores AS source_stores ON source_stores.id = transfer_orders.source_store_id
      LEFT JOIN stores AS destination_stores ON destination_stores.id = transfer_orders.destination_store_id
-     LEFT JOIN transfer_order_items ON transfer_order_items.transfer_order_id = transfer_orders.id
+     LEFT JOIN (
+       SELECT transfer_order_id, COUNT(*) AS item_count,
+              COALESCE(SUM(quantity), 0) AS total_quantity,
+              COALESCE(SUM(received_quantity), 0) AS received_quantity,
+              COALESCE(SUM(damaged_quantity), 0) AS damaged_quantity,
+              COALESCE(SUM(missing_quantity), 0) AS missing_quantity
+       FROM transfer_order_items
+       GROUP BY transfer_order_id
+     ) AS transfer_item_totals ON transfer_item_totals.transfer_order_id = transfer_orders.id
      WHERE transfer_orders.id = ?
-     GROUP BY transfer_orders.id, source_stores.name, destination_stores.name
      LIMIT 1`,
     [transferOrderId]
   );
