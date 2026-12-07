@@ -43,6 +43,7 @@ async function buildSalesByItemReport(query, user, includePerformance) {
 
   const [items] = await pool.execute(
     `SELECT cashier_transactions.id AS transaction_id,
+            cashier_transactions.created_at AS transaction_at,
             cashier_transactions.store_id,
             cashier_transactions.tax_profile_json,
             cashier_transactions.discount_amount,
@@ -114,6 +115,8 @@ async function buildSalesByItemReport(query, user, includePerformance) {
     rows: report.rows.map(function (row) {
       const reportRow = Object.assign({}, row);
       delete reportRow.productId;
+      delete reportRow.latestTransactionAt;
+      delete reportRow.latestTransactionId;
       return reportRow;
     }),
     series: report.series,
@@ -360,6 +363,8 @@ function aggregateItems(items, taxSettings) {
       variantId,
       variantName: clean(item.variant_name) || "",
       type: transactionType,
+      latestTransactionAt: item.transaction_at || null,
+      latestTransactionId: Number(item.transaction_id || 0),
       barcode: clean(item.barcode) || "N/A",
       sku: clean(item.barcode) || "N/A",
       category: clean(item.category) || "Uncategorized",
@@ -375,6 +380,15 @@ function aggregateItems(items, taxSettings) {
       margin: 0,
       taxes: 0
     };
+    const nextTransactionAt = item.transaction_at || null;
+    const nextTimestamp = transactionTimestamp(nextTransactionAt);
+    const currentTimestamp = transactionTimestamp(row.latestTransactionAt);
+    if (nextTimestamp > currentTimestamp || (
+      nextTimestamp === currentTimestamp && Number(item.transaction_id || 0) > Number(row.latestTransactionId || 0)
+    )) {
+      row.latestTransactionAt = nextTransactionAt;
+      row.latestTransactionId = Number(item.transaction_id || 0);
+    }
     row.sellingPrice = money(item.unit_price);
     const metrics = lineMetrics(item, { taxSettings });
     row.itemsSold += metrics.quantitySold;
@@ -390,10 +404,14 @@ function aggregateItems(items, taxSettings) {
   const rows = Array.from(itemRows.values()).map(function (row) {
     return finalizeFinancialRow(row);
   }).sort(function (a, b) {
-    return b.netSales - a.netSales || a.item.localeCompare(b.item);
+    return transactionTimestamp(b.latestTransactionAt) - transactionTimestamp(a.latestTransactionAt) ||
+      Number(b.latestTransactionId || 0) - Number(a.latestTransactionId || 0) ||
+      a.item.localeCompare(b.item);
   });
 
-  const series = rows.slice(0, 10).map(function (row) {
+  const series = rows.slice().sort(function (a, b) {
+    return b.netSales - a.netSales || a.item.localeCompare(b.item);
+  }).slice(0, 10).map(function (row) {
     return {
       item: row.item,
       type: row.type,
@@ -402,6 +420,12 @@ function aggregateItems(items, taxSettings) {
   });
 
   return { rows, series };
+}
+
+function transactionTimestamp(value) {
+  if (value instanceof Date) return value.getTime();
+  const parsed = Date.parse(String(value || ""));
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 async function listFilterOptions(user, selectedStoreId) {
