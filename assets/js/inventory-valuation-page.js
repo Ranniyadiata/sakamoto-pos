@@ -659,12 +659,13 @@
       batchUsageFilteredRows = [];
       const section = detailSection("Batch Sales History");
       section.classList.add("valuation-batch-usage");
+      let result;
       let movements;
       try {
         if (typeof window.SakamotoApi.getInventoryBatchUsage !== "function") {
           throw new Error("Batch usage history service is unavailable.");
         }
-        const result = await withTimeout(
+        result = await withTimeout(
           window.SakamotoApi.getInventoryBatchUsage(product.id, selectedBranchId),
           12000,
           "Unable to load batch usage history."
