@@ -33,6 +33,7 @@
     let batchUsageCurrentPage = 1;
     let batchUsageRowsPerPage = 10;
     let batchUsageFilteredRows = [];
+    let batchUsageMovementRows = [];
 
     const isDetailsPage = window.location.pathname.toLowerCase().includes("inventory-valuation-details");
     if (isDetailsPage) {
@@ -189,6 +190,7 @@
     async function loadData() {
       valuationBatchDataCache = null;
       valuationBatchDataPromise = null;
+      batchUsageMovementRows = [];
       try {
         const results = await Promise.all([
           withTimeout(window.SakamotoApi.getProducts(), 12000, "Unable to load products."),
@@ -653,7 +655,7 @@
 
     async function batchUsageSection(product, token) {
       batchUsageFilteredRows = [];
-      const section = detailSection("Batch Usage History");
+      const section = detailSection("Batch Sales History");
       section.classList.add("valuation-batch-usage");
       let movements;
       try {
@@ -675,6 +677,7 @@
         return section;
       }
       if (token !== renderToken) return section;
+      batchUsageMovementRows = movements;
       if (!movements.length) {
         section.appendChild(emptyMessage("No sales or refunds have been linked to inventory batches for this item and branch."));
         return section;
@@ -910,7 +913,7 @@
         section.appendChild(emptyMessage("No stock movement history found for this item."));
         return section;
       }
-      const tableParts = createDataTableShell(["Date", "Movement", "Quantity", "User", "Status"]);
+      const tableParts = createDataTableShell(["Date", "Movement", "Batch", "Batch Source", "Quantity", "User", "Status"]);
       section.appendChild(tableParts.wrap);
 
       movementFilteredRows = events.slice();
@@ -993,6 +996,58 @@
       return { className: "is-neutral", label: "No stock change" };
     }
 
+    function movementBatchDetails(event) {
+      const batchesById = new Map();
+      const batchData = valuationBatchDataCache && Array.isArray(valuationBatchDataCache.batches)
+        ? valuationBatchDataCache.batches
+        : [];
+      const branchId = selectedBranchId ? String(selectedBranchId) : "";
+      const productId = Number(event.productId || event.product_id || new URLSearchParams(window.location.search).get("id"));
+      const eventReference = String(event.reference || "").trim();
+      const eventType = normalize(event.type);
+      const isSaleOrRefund = eventType.includes("sale") || eventType.includes("refund");
+
+      function addBatch(batchId, sourceType, sourceReference) {
+        const id = Number(batchId);
+        if (!Number.isInteger(id) || id <= 0) return;
+        const source = batchSourceLabel(sourceType);
+        const reference = String(sourceReference || "").trim();
+        batchesById.set(id, {
+          batch: "#" + id,
+          source: source + (reference ? " (" + reference + ")" : "")
+        });
+      }
+
+      if (eventReference) {
+        batchData.forEach(function (batch) {
+          const sameProduct = !productId || Number(batch.productId || batch.product_id) === productId;
+          const sameBranch = !branchId || String(batch.storeId || batch.store_id) === branchId;
+          const sourceReference = String(batch.sourceReference || batch.source_reference || "").trim();
+          if (sameProduct && sameBranch && sourceReference && sourceReference === eventReference) {
+            addBatch(batch.batchId || batch.batch_id, batch.sourceType || batch.source_type, sourceReference);
+          }
+        });
+
+        batchUsageMovementRows.forEach(function (movement) {
+          const sameBranch = !branchId || String(movement.storeId || movement.store_id || "") === branchId;
+          const sourceReference = String(movement.batchSourceReference || "").trim();
+          const movementReference = String(movement.referenceNumber || "").trim();
+          const matchesReference = isSaleOrRefund
+            ? movementReference === eventReference
+            : sourceReference === eventReference;
+          if (sameBranch && matchesReference) {
+            addBatch(movement.batchId, movement.batchSourceType, sourceReference);
+          }
+        });
+      }
+
+      const details = Array.from(batchesById.values());
+      return {
+        batch: details.map(function (detail) { return detail.batch; }).join(", ") || String.fromCharCode(8212),
+        source: details.map(function (detail) { return detail.source; }).join(", ") || String.fromCharCode(8212)
+      };
+    }
+
     function detail(label, value) {
       const item = document.createElement("div");
       const labelEl = document.createElement("span");
@@ -1060,7 +1115,7 @@
         const row = document.createElement("tr");
         row.className = "empty-row";
         const cell = document.createElement("td");
-        cell.colSpan = 5;
+        cell.colSpan = 7;
         cell.textContent = "No stock movement history found for this item.";
         row.appendChild(cell);
         tbody.appendChild(row);
@@ -1069,9 +1124,12 @@
 
       appendMappedRowsInChunks(tbody, visible, function (event) {
         const direction = movementDirection(event);
+        const batchDetails = movementBatchDetails(event);
         return [
           formatDateOnly(event.date),
           movementName(event),
+          batchDetails.batch,
+          batchDetails.source,
           { text: signed(event.quantityChange), className: direction.className },
           event.performedBy || "System",
           statusBadge(movementStatus(event), direction.className)
