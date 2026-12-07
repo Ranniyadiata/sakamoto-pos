@@ -106,12 +106,22 @@ async function consumeInventoryBatches(connection, options) {
     conditions.push("stock_condition = 'sellable'");
     conditions.push("(expiration_date IS NULL OR expiration_date >= CURRENT_DATE)");
   }
+  let batchOrder = `CASE WHEN expiration_date IS NULL THEN 1 ELSE 0 END,
+                    expiration_date ASC, received_at ASC, id ASC`;
+  const nearExpiryCutoff = String(options.preferNonNearExpiryUntil || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(nearExpiryCutoff)) {
+    batchOrder = `CASE WHEN expiration_date IS NULL OR expiration_date > ? THEN 0 ELSE 1 END ASC,
+                   CASE WHEN expiration_date IS NULL THEN 1 ELSE 0 END ASC,
+                   CASE WHEN expiration_date > ? THEN expiration_date END ASC,
+                   CASE WHEN expiration_date <= ? THEN expiration_date END DESC,
+                   received_at ASC, id ASC`;
+    params.push(nearExpiryCutoff, nearExpiryCutoff, nearExpiryCutoff);
+  }
   const [rows] = await connection.execute(
     `SELECT id, quantity_remaining, unit_cost, expiration_date, stock_condition
      FROM inventory_batches
      WHERE ${conditions.join(" AND ")}
-     ORDER BY CASE WHEN expiration_date IS NULL THEN 1 ELSE 0 END,
-              expiration_date ASC, received_at ASC, id ASC
+     ORDER BY ${batchOrder}
      FOR UPDATE`,
     params
   );

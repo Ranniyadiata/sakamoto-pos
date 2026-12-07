@@ -20,6 +20,7 @@ const {
 } = require("./productStockService");
 const { consumeInventoryBatches, ensureInventoryBatches, recordInventoryBatch } = require("./inventoryBatchService");
 const { getEffectiveItemCost } = require("./inventoryCostService");
+const { getStoreConfiguration } = require("./storeConfigurationService");
 const { notifyTransferOrderSaved, notifyTransferOrderStatusChanged, queueNotification, syncLowStockNotifications } = require("./notificationService");
 
 const TRANSFER_EVIDENCE_TYPES = {
@@ -625,6 +626,7 @@ async function createTransferOrder(body, user) {
 
     const sourceStore = await assertActiveBranch(order.sourceStoreId, { connection, notFoundMessage: "Selected source branch was not found." });
     const destinationStore = await assertActiveBranch(order.destinationStoreId, { connection, notFoundMessage: "Selected destination branch was not found." });
+    const nearExpiryCutoff = order.status === "draft" ? null : await getTransferNearExpiryCutoff(connection, user);
 
     const orderNumber = await nextTransferOrderNumber(connection);
     const employeeName = nullableText(user?.fullName || user?.full_name || user?.username || order.createdBy) || "System";
@@ -712,7 +714,8 @@ async function createTransferOrder(body, user) {
           notes: order.notes,
           quantity: item.quantity,
           orderNumber,
-          transferOrderItemId: Number(transferItemResult.insertId)
+          transferOrderItemId: Number(transferItemResult.insertId),
+          nearExpiryCutoff
         });
       }
 
@@ -814,6 +817,7 @@ async function createTransferOrderFromRequest(connection, request, requestItems,
     notFoundMessage: "The requesting branch was not found."
   });
   const orderNumber = await nextTransferOrderNumber(connection);
+  const nearExpiryCutoff = await getTransferNearExpiryCutoff(connection, user);
   const createdDate = new Date();
   const transferDate = [
     createdDate.getFullYear(),
@@ -894,7 +898,8 @@ async function createTransferOrderFromRequest(connection, request, requestItems,
       notes,
       quantity: item.quantity,
       orderNumber,
-      transferOrderItemId: Number(transferItemResult.insertId)
+      transferOrderItemId: Number(transferItemResult.insertId),
+      nearExpiryCutoff
     });
   }
 
@@ -2051,6 +2056,7 @@ async function deductTransferOrderItems(connection, order, user) {
 
   const employeeName = nullableText(user?.fullName || user?.full_name || user?.username || order.created_by) || "System";
   const employeeId = nullablePositiveInteger(user?.id);
+  const nearExpiryCutoff = await getTransferNearExpiryCutoff(connection, user);
   for (const item of items) {
     const [productRows] = await connection.execute(
       `SELECT id, name, in_stock, low_stock, optimal_stock, default_purchase_cost, cost
@@ -2069,9 +2075,31 @@ async function deductTransferOrderItems(connection, order, user) {
       notes: order.notes,
       quantity: Number(item.quantity || 0),
       orderNumber: order.order_number,
-      transferOrderItemId: Number(item.id)
+      transferOrderItemId: Number(item.id),
+      nearExpiryCutoff
     });
   }
+}
+
+async function getTransferNearExpiryCutoff(connection, user) {
+  const settingsResult = await getStoreConfiguration("settings", user);
+  const configuredMonths = Number(settingsResult && settingsResult.settings && settingsResult.settings.nearExpiryAlertMonths);
+  const nearExpiryMonths = Number.isInteger(configuredMonths) && configuredMonths >= 3 && configuredMonths <= 6 ? configuredMonths : 3;
+  const [dateRows] = await connection.execute("SELECT DATE_FORMAT(CURRENT_DATE, '%Y-%m-%d') AS today");
+  return addTransferMonthsClamped(String(dateRows[0]?.today || ""), nearExpiryMonths);
+}
+
+function addTransferMonthsClamped(dateString, months) {
+  const match = String(dateString || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "9999-12-31";
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const targetMonth = month + Number(months || 0);
+  const targetYear = year + Math.floor(targetMonth / 12);
+  const normalizedMonth = targetMonth % 12;
+  const lastDay = new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate();
+  return [targetYear, String(normalizedMonth + 1).padStart(2, "0"), String(Math.min(day, lastDay)).padStart(2, "0")].join("-");
 }
 
 async function ensureTransferSourceStockDeducted(connection, order, user) {
@@ -2232,7 +2260,8 @@ async function deductTransferSourceStock(connection, context) {
     variantId: context.variantId,
     storeId: context.sourceStore.id,
     quantity,
-    sellableOnly: false
+    sellableOnly: true,
+    preferNonNearExpiryUntil: context.nearExpiryCutoff
   });
   if (!context.transferOrderItemId) {
     throw httpError(500, "Transfer item reference is required for batch tracking.");
