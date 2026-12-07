@@ -387,6 +387,7 @@
 
     async function renderDetailsPage() {
       const token = ++renderToken;
+      try {
       const productId = new URLSearchParams(window.location.search).get("id");
       const product = products.find(function (item) {
         return String(item.id) === String(productId);
@@ -419,6 +420,8 @@
       body.appendChild(await detailsMarkup(product, token));
       if (token !== renderToken) return;
       detailsPage.replaceChildren(header, body);
+      const movementBody = detailsPage.querySelector("[data-stock-movement-body]");
+      if (movementBody) renderMovementPage(movementBody, token);
       refreshFilterControls();
 
       backButton.addEventListener("click", function () {
@@ -432,6 +435,11 @@
           window.history.replaceState(null, "", window.location.pathname + query);
           renderDetailsPage();
         });
+      }
+      } catch (error) {
+        if (token !== renderToken) return;
+        console.error("Unable to render inventory valuation details.", error);
+        replaceWithHtml(detailsPage, errorPanel(error.message || "Unable to load inventory valuation details."));
       }
     }
 
@@ -448,7 +456,7 @@
       fragment.appendChild(summaryCards(product, events, stock, cost, batchData));
       fragment.appendChild(productInfoSection(product));
       fragment.appendChild(expiryBatchSection(product, batchData));
-      fragment.appendChild(await batchUsageSection(product, token));
+      fragment.appendChild(batchUsageSection(product, token));
       if (chronologicalEvents.length > 250) await nextFrame();
       if (token !== renderToken) return fragment;
       fragment.appendChild(await movementHistoryTable(chronologicalEvents, token));
@@ -655,10 +663,21 @@
       }, token);
     }
 
-    async function batchUsageSection(product, token) {
+    function batchUsageSection(product, token) {
       batchUsageFilteredRows = [];
       const section = detailSection("Batch Sales History");
       section.classList.add("valuation-batch-usage");
+      section.appendChild(emptyMessage("Loading batch sales history..."));
+      loadBatchUsageData(product, token, section).catch(function (error) {
+        if (token !== renderToken) return;
+        console.error("Unable to render batch sales history.", error);
+        const heading = section.querySelector("h3");
+        section.replaceChildren(heading, emptyMessage("Unable to load batch sales history."));
+      });
+      return section;
+    }
+
+    async function loadBatchUsageData(product, token, section) {
       let result;
       let movements;
       try {
@@ -676,38 +695,44 @@
         const message = error.status === 401
           ? "Your session has expired. Sign in again to view batch usage history."
           : "Unable to load batch usage history: " + (error.message || "Unknown error.");
-        section.appendChild(emptyMessage(message));
-        return section;
+        if (token === renderToken) {
+          const heading = section.querySelector("h3");
+          section.replaceChildren(heading, emptyMessage(message));
+        }
+        return;
       }
-      if (token !== renderToken) return section;
+      if (token !== renderToken) return;
       batchUsageMovementRows = movements;
       batchTransferMovementRows = Array.isArray(result && result.transferMovements) ? result.transferMovements : [];
+      const heading = section.querySelector("h3");
+      section.replaceChildren(heading);
       if (!movements.length) {
         section.appendChild(emptyMessage("No sales or refunds have been linked to inventory batches for this item and branch."));
-        return section;
+      } else {
+        const tableParts = createDataTableShell([
+          "Date",
+          "Branch",
+          "Variant",
+          "Movement",
+          "Receipt #",
+          "Batch",
+          "Batch Source",
+          "Expiry Date",
+          "Selling Price",
+          "Qty.",
+          "Unit Cost",
+          "Total Cost"
+        ]);
+        batchUsageFilteredRows = movements;
+        batchUsageCurrentPage = 1;
+        const paginationWrap = createInnerPagination("batch-usage");
+        section.appendChild(tableParts.wrap);
+        section.appendChild(paginationWrap.container);
+        renderBatchUsagePage(tableParts.tbody, token);
       }
 
-      const tableParts = createDataTableShell([
-        "Date",
-        "Branch",
-        "Variant",
-        "Movement",
-        "Receipt #",
-        "Batch",
-        "Batch Source",
-        "Expiry Date",
-        "Selling Price",
-        "Qty.",
-        "Unit Cost",
-        "Total Cost"
-      ]);
-      batchUsageFilteredRows = movements;
-      batchUsageCurrentPage = 1;
-      const paginationWrap = createInnerPagination("batch-usage");
-      section.appendChild(tableParts.wrap);
-      section.appendChild(paginationWrap.container);
-      renderBatchUsagePage(tableParts.tbody, token);
-      return section;
+      const movementBody = detailsPage && detailsPage.querySelector("[data-stock-movement-body]");
+      if (movementBody) renderMovementPage(movementBody, token);
     }
 
     function renderBatchUsagePage(tbody, token) {
@@ -922,6 +947,7 @@
         return section;
       }
       const tableParts = createDataTableShell(["Date", "Movement", "Batch", "Batch Source", "Quantity", "User", "Status"]);
+      tableParts.tbody.dataset.stockMovementBody = "true";
       section.appendChild(tableParts.wrap);
 
       movementFilteredRows = events.slice();
