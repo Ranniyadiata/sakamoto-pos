@@ -1,11 +1,12 @@
 const pool = require("../config/database");
-const { expirePendingRewardClaims } = require("./customerLoyaltyService");
+const { expireAllCustomerPoints, expirePendingRewardClaims } = require("./customerLoyaltyService");
 const { processDueNotificationEmailDeliveries } = require("./notificationEmailDeliveryService");
 const { cleanupExpiredRecords } = require("./apiUsageProtectionService");
 const persistentSessionStore = require("./persistentSessionStore");
 
 const TASKS = {
   rewardExpiration: () => expirePendingRewardClaims(),
+  loyaltyPointExpiration: () => expireAllCustomerPoints(),
   emailDelivery: () => processDueNotificationEmailDeliveries(),
   sessionCleanup: () => persistentSessionStore.deleteExpiredSessions(),
   apiUsageCleanup: () => cleanupExpiredRecords()

@@ -9,7 +9,7 @@ router.get("/:task", async function (req, res) {
   if (!isAuthorized(req.get("authorization"), env.cronSecret)) {
     return res.status(401).json({ message: "Unauthorized." });
   }
-  if (!["rewardExpiration", "emailDelivery", "sessionCleanup", "apiUsageCleanup"].includes(req.params.task)) {
+  if (!["rewardExpiration", "loyaltyPointExpiration", "emailDelivery", "sessionCleanup", "apiUsageCleanup"].includes(req.params.task)) {
     return res.status(404).json({ message: "Scheduled task was not found." });
   }
   try {

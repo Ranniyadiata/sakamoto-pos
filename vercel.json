@@ -2,6 +2,12 @@
   "version": 2,
   "framework": "express",
   "regions": ["sin1"],
+  "crons": [
+    {
+      "path": "/api/cron/loyaltyPointExpiration",
+      "schedule": "0 * * * *"
+    }
+  ],
   "functions": {
     "server.js": {
       "maxDuration": 60,

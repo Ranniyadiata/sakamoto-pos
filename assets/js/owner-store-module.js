@@ -2720,9 +2720,13 @@ function settingsProfileFromForm(form, fallback) {
       if (readOnly) return;
       try {
         settings = loyaltySettingsFromForm(form);
-        await saveSettings("loyalty-settings", LOYALTY_SETTINGS_KEY, settings);
+        const savedSettings = await saveSettings("loyalty-settings", LOYALTY_SETTINGS_KEY, settings);
+        if (String(savedSettings.expirationMode || "none") !== String(settings.expirationMode || "none")) {
+          throw new Error("The saved point expiration rule does not match the selected setting. Please save again.");
+        }
+        settings = normalizeLoyaltySettings(savedSettings);
         refreshPreviews();
-        toast(page, "Loyalty settings saved.");
+        toast(page, "Loyalty settings saved. Existing point balances now follow this expiration rule.");
       } catch (error) {
         toast(page, error.message || "Unable to save loyalty settings.");
       }

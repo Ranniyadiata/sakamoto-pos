@@ -528,7 +528,13 @@ async function getCustomerPointsHistory(user) {
   if (!account) throw httpError(404, "Customer account was not found.");
 
   await ensureCashierTransactionTables();
-  const transactions = await listCustomerLedgerTransactions(Number(account.loyalty_id), { order: "desc" });
+  const transactions = (await listCustomerLedgerTransactions(Number(account.loyalty_id), { order: "desc" }))
+    .map(function (transaction) {
+      const delta = Number(transaction.pointsDelta || transaction.points_delta || 0);
+      if (delta <= 0) return transaction;
+      const expiresAt = effectivePointExpirationDate(transaction.createdAt || transaction.created_at, loyaltyConfig);
+      return Object.assign({}, transaction, { expiresAt: expiresAt, expires_at: expiresAt });
+    });
   const totalEarned = transactions.reduce(function (sum, transaction) {
     const amount = Number(transaction.pointsDelta || transaction.points_delta || 0);
     return amount > 0 ? sum + amount : sum;
@@ -554,12 +560,12 @@ async function getCustomerPointsHistory(user) {
       totalEarned,
       total_earned: totalEarned
     },
-    expiration: customerPointExpirationSummary(transactions, Number(account.points_balance || 0)),
+    expiration: customerPointExpirationSummary(transactions, Number(account.points_balance || 0), loyaltyConfig),
     transactions
   };
 }
 
-function customerPointExpirationSummary(transactions, balance, now) {
+function customerPointExpirationSummary(transactions, balance, settings, now) {
   const currentTime = now instanceof Date ? now.getTime() : new Date(now || Date.now()).getTime();
   const lots = [];
   (Array.isArray(transactions) ? transactions : []).slice().sort(function (left, right) {
@@ -635,6 +641,14 @@ function customerPointExpirationSummary(transactions, balance, now) {
       };
     })
   };
+}
+
+function effectivePointExpirationDate(earnedAt, settings) {
+  const days = loyaltyExpirationDays(settings);
+  if (!days || !earnedAt) return null;
+  const earnedTime = new Date(earnedAt).getTime();
+  if (!Number.isFinite(earnedTime)) return null;
+  return new Date(earnedTime + days * 24 * 60 * 60 * 1000).toISOString();
 }
 
 async function lookupCustomerByQr(value) {
@@ -1225,6 +1239,7 @@ async function syncCustomerLoyaltyPointExpirationPolicy(settings) {
 }
 
 async function expireCustomerPointsInTransaction(connection, accountId, settings, now) {
+  const loyaltyConfig = settings || await getLoyaltyConfiguration();
   const loyaltyAccountId = Number(accountId || 0);
   if (!Number.isInteger(loyaltyAccountId) || loyaltyAccountId <= 0) {
     return { pointsExpired: 0, pointsBalance: 0 };
@@ -1243,7 +1258,7 @@ async function expireCustomerPointsInTransaction(connection, accountId, settings
     return { pointsExpired: 0, pointsBalance: currentBalance };
   }
 
-  const expirationDays = loyaltyExpirationDays(settings);
+  const expirationDays = loyaltyExpirationDays(loyaltyConfig);
   if (expirationDays) {
     await connection.execute(
       `UPDATE customer_loyalty_ledger_live
@@ -1271,7 +1286,7 @@ async function expireCustomerPointsInTransaction(connection, accountId, settings
      ORDER BY created_at ASC, id ASC`,
     [loyaltyAccountId]
   );
-  const expiredLots = calculateExpiredLoyaltyPointAllocations(ledgerRows, null, now || new Date());
+  const expiredLots = calculateExpiredLoyaltyPointAllocations(ledgerRows, loyaltyConfig, now || new Date());
   const pointsExpired = Math.min(currentBalance, expiredLots.reduce((sum, lot) => sum + lot.points, 0));
   if (pointsExpired <= 0) {
     return { pointsExpired: 0, pointsBalance: currentBalance };

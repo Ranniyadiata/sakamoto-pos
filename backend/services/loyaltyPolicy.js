@@ -51,6 +51,7 @@ function loyaltyExpirationSql(settings) {
 }
 
 function calculateExpiredLoyaltyPointAllocations(rows, settings, now) {
+  const hasCurrentPolicy = settings !== undefined && settings !== null;
   const expirationDays = loyaltyExpirationDays(settings);
   const currentTime = now instanceof Date ? now.getTime() : new Date(now || Date.now()).getTime();
   if (!Number.isFinite(currentTime)) return [];
@@ -64,11 +65,15 @@ function calculateExpiredLoyaltyPointAllocations(rows, settings, now) {
       const hasRecordedExpiration = Object.prototype.hasOwnProperty.call(row, "expires_at") ||
         Object.prototype.hasOwnProperty.call(row, "expiresAt");
       const storedExpiration = row.expires_at ?? row.expiresAt;
-      const expiresAt = storedExpiration
-        ? new Date(storedExpiration).getTime()
-        : (!hasRecordedExpiration && expirationDays && Number.isFinite(createdAt)
+      const expiresAt = hasCurrentPolicy
+        ? (expirationDays && Number.isFinite(createdAt)
           ? createdAt + expirationDays * 24 * 60 * 60 * 1000
-          : null);
+          : null)
+        : (storedExpiration
+          ? new Date(storedExpiration).getTime()
+          : (!hasRecordedExpiration && expirationDays && Number.isFinite(createdAt)
+            ? createdAt + expirationDays * 24 * 60 * 60 * 1000
+            : null));
       lots.push({
         ledgerId: Number(row.id || 0),
         remaining: points,
