@@ -1929,7 +1929,7 @@ function updateBulkActions() {
       cashierForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        const selectedBranchIds = selectedBranchIds();
+        const assignedBranchIds = selectedBranchIds();
         const emailOk = emailAvailable === true && lastValidatedEmail === normalizeEmail(emailInput.value)
           ? true
           : await validateCashierEmail();
@@ -1943,7 +1943,7 @@ function updateBulkActions() {
           showSaveError({ message: "No branches are assigned to your manager account." });
           return;
         }
-        if (!selectedBranchIds.length) {
+        if (!assignedBranchIds.length) {
           showSaveError({ message: "Select at least one branch for this cashier." });
           return;
         }
@@ -1955,8 +1955,8 @@ function updateBulkActions() {
           role: "Cashier",
           availableAllStores: false,
           available_all_stores: false,
-          storeIds: selectedBranchIds,
-          store_ids: selectedBranchIds
+          storeIds: assignedBranchIds,
+          store_ids: assignedBranchIds
         };
 
         showSaveConfirmation(cashierData);
