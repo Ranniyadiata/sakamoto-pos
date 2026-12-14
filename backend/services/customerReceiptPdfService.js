@@ -10,6 +10,7 @@ const { getCustomerReceiptDetail } = require("./customerReceiptService");
 const receiptQrScript = fs.readFileSync(path.resolve(__dirname, "../../assets/js/receipt-qr.js"), "utf8");
 const receiptRendererScript = fs.readFileSync(path.resolve(__dirname, "../../assets/js/receipt-renderer.js"), "utf8");
 const CHROME_TIMEOUT_MS = 30000;
+let chromiumModulePromise = null;
 
 async function downloadCustomerReceiptPdf(user, identifier) {
   const result = await getCustomerReceiptDetail(user, identifier);
@@ -69,7 +70,7 @@ async function renderHtmlPdf(html, runtime) {
 }
 
 async function renderServerlessHtmlPdf(htmlUrl, runtime) {
-  const chromiumModule = runtime && runtime.chromium || require("@sparticuz/chromium");
+  const chromiumModule = runtime && runtime.chromium || await loadChromiumModule();
   const chromium = chromiumModule.default || chromiumModule;
   const playwright = runtime && runtime.playwright || require("playwright-core");
   const executablePath = await chromium.executablePath();
@@ -89,6 +90,16 @@ async function renderServerlessHtmlPdf(htmlUrl, runtime) {
   } finally {
     await browser.close();
   }
+}
+
+function loadChromiumModule() {
+  if (!chromiumModulePromise) {
+    chromiumModulePromise = import("@sparticuz/chromium").catch(function (error) {
+      chromiumModulePromise = null;
+      throw error;
+    });
+  }
+  return chromiumModulePromise;
 }
 
 function htmlWithExactPrintLayout(html) {
