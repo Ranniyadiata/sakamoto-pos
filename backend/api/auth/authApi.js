@@ -35,7 +35,7 @@ const {
 } = require("../../services/customerRegistrationService");
 const { recordSessionLock, recordSessionUnlock, unlockCurrentUser } = require("../../services/sessionLockService");
 const { prepareSwitchHold, switchLockedAccount } = require("../../services/accountSwitchService");
-const { assertCustomerLoginUser, assertStaffLoginUser } = require("../../services/loginRolePolicy");
+const { assertCustomerLoginUser, assertStaffLoginUser, CUSTOMER_ACCOUNT_STAFF_LOGIN_MESSAGE } = require("../../services/loginRolePolicy");
 const { hasAllBranchAccess } = require("../../utils/storeAccess");
 const { recordLoginHistoryEvent } = require("../../services/loginHistoryService");
 const { recordProgressiveAccountFailure } = require("../../services/apiUsageProtectionService");
@@ -631,6 +631,9 @@ async function recordLoginFailureRisk(req, name, error) {
 }
 
 function genericLoginFailure(error) {
+  // The role check runs only after the supplied password has been verified,
+  // so this hint does not reveal account type from an email/username alone.
+  if (error && error.message === CUSTOMER_ACCOUNT_STAFF_LOGIN_MESSAGE) return error;
   if (![401, 403, 404, 409].includes(Number(error && error.status))) return error;
   const generic = new Error("Incorrect username or password.");
   generic.status = 401;
