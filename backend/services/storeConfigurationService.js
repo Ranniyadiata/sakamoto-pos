@@ -325,6 +325,10 @@ async function saveStoreConfiguration(section, settings, user) {
        updated_at = CURRENT_TIMESTAMP`,
     [sectionKey, JSON.stringify(cleanSettings), updaterName(user)]
   );
+  if (sectionKey === "loyalty-settings") {
+    const { syncCustomerLoyaltyPointExpirationPolicy } = require("./customerLoyaltyService");
+    await syncCustomerLoyaltyPointExpirationPolicy(cleanSettings);
+  }
   if (sectionKey === "business-info") {
     await pool.execute("DELETE FROM store_configuration WHERE section_key = 'store-info'");
   }

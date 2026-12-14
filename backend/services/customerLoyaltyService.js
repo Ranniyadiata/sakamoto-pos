@@ -1208,6 +1208,22 @@ async function expireAllCustomerPoints(settings) {
   return expired;
 }
 
+async function syncCustomerLoyaltyPointExpirationPolicy(settings) {
+  const loyaltyConfig = settings || await getLoyaltyConfiguration();
+  const days = loyaltyExpirationDays(loyaltyConfig);
+  await ensureCustomerLoyaltyTables();
+  if (days) {
+    await pool.execute(
+      "UPDATE customer_loyalty_ledger_live SET expires_at = DATE_ADD(created_at, INTERVAL " + days + " DAY) WHERE points_delta > 0"
+    );
+  } else {
+    await pool.execute(
+      "UPDATE customer_loyalty_ledger_live SET expires_at = NULL WHERE points_delta > 0"
+    );
+  }
+  return expireAllCustomerPoints(loyaltyConfig);
+}
+
 async function expireCustomerPointsInTransaction(connection, accountId, settings, now) {
   const loyaltyAccountId = Number(accountId || 0);
   if (!Number.isInteger(loyaltyAccountId) || loyaltyAccountId <= 0) {
@@ -1225,6 +1241,27 @@ async function expireCustomerPointsInTransaction(connection, accountId, settings
   const currentBalance = Number(account.points_balance || 0);
   if (currentBalance <= 0) {
     return { pointsExpired: 0, pointsBalance: currentBalance };
+  }
+
+  const expirationDays = loyaltyExpirationDays(settings);
+  if (expirationDays) {
+    await connection.execute(
+      `UPDATE customer_loyalty_ledger_live
+       SET expires_at = DATE_ADD(created_at, INTERVAL ${expirationDays} DAY)
+       WHERE customer_account_id = ?
+         AND points_delta > 0
+         AND (expires_at IS NULL OR expires_at <> DATE_ADD(created_at, INTERVAL ${expirationDays} DAY))`,
+      [loyaltyAccountId]
+    );
+  } else {
+    await connection.execute(
+      `UPDATE customer_loyalty_ledger_live
+       SET expires_at = NULL
+       WHERE customer_account_id = ?
+         AND points_delta > 0
+         AND expires_at IS NOT NULL`,
+      [loyaltyAccountId]
+    );
   }
 
   const [ledgerRows] = await connection.execute(
@@ -2616,6 +2653,7 @@ module.exports = {
   expireAllCustomerPoints,
   expireCustomerPoints,
   expireCustomerPointsInTransaction,
+  syncCustomerLoyaltyPointExpirationPolicy,
   expirePendingRewardClaims,
   expirePendingRewardClaimsInTransaction,
   getCustomerDashboard,
