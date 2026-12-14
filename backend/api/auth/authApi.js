@@ -530,7 +530,7 @@ router.post("/activate-account", async (req, res, next) => {
   }
 });
 
-router.post("/password-reset/verify-otp", requireFields("email", "otp"), otpVerifyLimit, async (req, res, next) => {
+router.post("/password-reset/verify-otp", requireFields("otp"), otpVerifyLimit, async (req, res, next) => {
   try {
     res.json(await verifyPasswordResetOtp(req.body || {}));
   } catch (error) {

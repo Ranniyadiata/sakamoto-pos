@@ -335,7 +335,7 @@
     var verifyButton = form.querySelector("[data-verify-submit]");
     var resendButton = form.querySelector("[data-resend-code]");
     var messageEl = form.querySelector(".verify-message");
-    var email = "";
+    var accountIdentifier = "";
     var cooldownTimer = null;
     var RESET_SESSION_KEY = "sakamotoPasswordResetSession";
 
@@ -386,7 +386,7 @@
       setLoading(verifyButton, "Verifying...");
       try {
         var result = await postJson("/api/auth/password-reset/verify-otp", {
-          email: email,
+          account: accountIdentifier,
           otp: otp
         });
         messageEl.classList.add("success");
@@ -411,7 +411,7 @@
     resendButton.addEventListener("click", async function () {
       if (resendButton.disabled) return;
 
-      var account = email || "";
+      var account = accountIdentifier || "";
       if (!account) {
         messageEl.textContent = "Session not found. Please go back to Account Recovery.";
         return;
@@ -491,16 +491,16 @@
 
     (function () {
       var urlParams = new URLSearchParams(window.location.search);
-      var emailParam = urlParams.get("email");
+      var accountParam = urlParams.get("account") || urlParams.get("email");
 
-      if (!emailParam) {
+      if (!accountParam) {
         window.location.replace("forgot-password.html");
         return;
       }
 
-      email = emailParam;
+      accountIdentifier = accountParam;
       messageEl.classList.add("success");
-      messageEl.textContent = "Enter the verification code sent to " + emailParam + ".";
+      messageEl.textContent = "If an active account matches, enter the verification code sent to the email address on file.";
       inputs[0].focus();
     })();
   </script>

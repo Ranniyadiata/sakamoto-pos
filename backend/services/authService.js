@@ -292,20 +292,25 @@ async function requestPasswordReset(body, req) {
 
 async function verifyPasswordResetOtp(body) {
   await ensurePasswordResetOtpTable();
-  const email = normalizeLoginIdentifier(body && body.email);
+  const accountIdentifier = normalizeLoginIdentifier(body && (body.account || body.email));
   const otp = String(body && body.otp || "").trim();
-  if (!email) throw httpError(400, "Email address is required.");
+  if (!accountIdentifier) throw httpError(400, "Username or email is required.");
   if (!/^\d{6}$/.test(otp)) throw httpError(400, "Enter the 6-digit OTP sent to your email.");
 
   const [pendingRows] = await pool.execute(
-    `SELECT id, user_id, email, otp_hash, attempts, expires_at
+    `SELECT password_reset_otp_entries.id, password_reset_otp_entries.user_id,
+            password_reset_otp_entries.email, password_reset_otp_entries.otp_hash,
+            password_reset_otp_entries.attempts, password_reset_otp_entries.expires_at
      FROM password_reset_otp_entries
-     WHERE email = ? AND session_token IS NULL
+     JOIN users ON users.id = password_reset_otp_entries.user_id
+     WHERE (LOWER(password_reset_otp_entries.email) = ? OR LOWER(users.username) = ?)
+       AND password_reset_otp_entries.session_token IS NULL
+     ORDER BY password_reset_otp_entries.created_at DESC, password_reset_otp_entries.id DESC
      LIMIT 1`,
-    [email]
+    [accountIdentifier, accountIdentifier]
   );
   const pending = pendingRows[0];
-  if (!pending) throw httpError(404, "No pending OTP was found for this email. Please request a new code.");
+  if (!pending) throw httpError(404, "No pending OTP was found for this account. Please request a new code.");
   if (new Date(pending.expires_at).getTime() <= Date.now()) {
     await pool.execute("DELETE FROM password_reset_otp_entries WHERE id = ?", [pending.id]);
     throw httpError(400, "This OTP has expired. Please request a new code.");
