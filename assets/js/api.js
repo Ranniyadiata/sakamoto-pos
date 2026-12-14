@@ -152,8 +152,17 @@
     getInventoryMissingAlerts() {
       return request("/api/shared/inventory-alerts/missing", { cache: "no-store" });
     },
+    getPendingRefundReturns() {
+      return request("/api/shared/inventory-alerts/refund-returns", { cache: "no-store" });
+    },
     saveInventoryAlertDisposition(disposition) {
       return request("/api/shared/inventory-alerts/dispositions", {
+        method: "POST",
+        body: JSON.stringify(disposition || {})
+      });
+    },
+    saveRefundReturnDisposition(disposition) {
+      return request("/api/shared/inventory-alerts/refund-returns/dispositions", {
         method: "POST",
         body: JSON.stringify(disposition || {})
       });

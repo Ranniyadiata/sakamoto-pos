@@ -279,8 +279,11 @@ function classifyActivity(req) {
   if (/\/stock-adjustments$/.test(path) && method === "POST") {
     return event("Inventory Management", "Create stock adjustment", "stock adjustment", "Created a stock adjustment", branchSettings);
   }
-  if (/\/inventory-alerts\/dispositions$/.test(path) && method === "POST") {
-    return event("Inventory Management", "Record damage/missing stock disposition", "inventory disposition", "Recorded a damage or missing stock disposition", branchSettings);
+  if (/\/inventory-alerts\/(?:refund-returns\/)?dispositions$/.test(path) && method === "POST") {
+    const isRefundReturn = /\/refund-returns\/dispositions$/.test(path);
+    return isRefundReturn
+      ? event("Inventory Management", "Record refund return disposition", "refund return", "Recorded a returned refund item disposition", branchSettings)
+      : event("Inventory Management", "Record damage/missing stock disposition", "inventory disposition", "Recorded a damage or missing stock disposition", branchSettings);
   }
   if (/\/transfer-requests(?:\/|$)/.test(path) && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
     const requestedStatus = String(body.status || body.decision || "").toLowerCase();

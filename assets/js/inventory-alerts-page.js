@@ -170,6 +170,7 @@
 
     function alertTypes(row) {
       if (row.type === "missing") return ["missing"];
+      if (row.type === "refund-return") return ["refund-return"];
       const types = [];
       if (row.type === "damaged") types.push("damaged");
       if (row.expirationDate) {
@@ -262,6 +263,7 @@
       if (types.includes("near-expiry")) labels.push("Near-Expiry");
       if (types.includes("expired")) labels.push("Expired");
       if (types.includes("missing")) labels.push("Missing");
+      if (types.includes("refund-return")) labels.push("Refund Return");
       return labels.join(" · ");
     }
 
@@ -273,6 +275,12 @@
     }
 
     function alertDetails(row) {
+      if (row.type === "refund-return") {
+        const details = [row.refundReference, row.receiptNumber && "Receipt " + row.receiptNumber, row.refundReason]
+          .filter(Boolean);
+        if (row.expirationDates) details.push("Original expiry: " + row.expirationDates);
+        return details.join(" | ") || "Pending inspection";
+      }
       if (row.type === "missing") {
         const source = [row.sourceLabel, row.orderNumber].filter(Boolean).join(" ");
         const value = "Estimated value: PHP " + Number(row.estimatedValue || 0).toLocaleString("en-PH", {
@@ -322,12 +330,14 @@
 
     function actionLabel(action) {
       return {
+        salable: "Return to Salable Stock",
         donation: "Donate / Give Away",
         disposal: "Dispose / For Disposal"
       }[action] || action;
     }
 
     function rowKey(row) {
+      if (row.type === "refund-return") return "refund-return:" + row.sourceId;
       return row.type === "damaged" || row.type === "missing"
         ? row.id
         : "batch:" + row.batchId;
@@ -345,7 +355,9 @@
       const submitButton = dispositionForm.querySelector("[type='submit']");
       const supportsFractionalQuantity = /^(kg|g|l|ml)$/i.test(String(row.stockUnit || "").trim());
       const maxQuantity = supportsFractionalQuantity ? row.stock : Math.floor(row.stock);
-      const actions = row.type === "expired"
+      const actions = row.type === "refund-return"
+        ? ["salable", "donation", "disposal"]
+        : row.type === "expired"
         ? ["disposal"]
         : row.type === "damaged"
           ? ["donation", "disposal"]
@@ -364,13 +376,19 @@
       title.textContent = "Record action — " + row.productName;
       description.textContent = maxQuantity <= 0 && !supportsFractionalQuantity
         ? "Remaining stock is less than one whole piece. Correct the inventory quantity before recording this action."
+        : row.type === "refund-return"
+          ? "Inspect the returned item. Only items confirmed safe to resell will be restored to salable stock. Donation and disposal are recorded without adding stock."
         : row.type === "damaged"
         ? "This damaged quantity is tracked separately and will stay excluded from POS/sales."
         : row.type === "expired"
           ? "Expired items cannot be sold, promoted, or donated. Disposal reduces on-hand stock."
           : "Donation or disposal reduces stock.";
       safetyInput.checked = false;
-      safetyRow.hidden = actionSelect.value !== "donation";
+      safetyRow.hidden = actionSelect.value !== "donation" && actionSelect.value !== "salable";
+      const safetyLabel = safetyRow.querySelector("span");
+      if (safetyLabel) safetyLabel.textContent = row.type === "refund-return"
+        ? "I confirm this returned item was inspected and is safe for the selected action."
+        : "I confirm this item is safe and eligible for the selected action.";
       setDialogError("");
       dispositionDialog.showModal();
       quantityInput.focus();
@@ -395,7 +413,7 @@
         if (event.target.name === "action") {
           const safetyRow = dispositionForm.querySelector("[data-disposition-safety-row]");
           const safetyInput = dispositionForm.querySelector("[name='safetyConfirmed']");
-          safetyRow.hidden = event.target.value !== "donation";
+          safetyRow.hidden = event.target.value !== "donation" && event.target.value !== "salable";
           safetyInput.checked = false;
           setDialogError("");
         }
@@ -427,8 +445,38 @@
           setDialogError("Enter a quantity within the remaining alert stock.");
           return;
         }
-        if (action === "donation" && !safetyConfirmed) {
-          setDialogError("Confirm the item is safe and eligible before continuing.");
+        if ((action === "donation" || action === "salable") && !safetyConfirmed) {
+          setDialogError("Confirm the item was inspected and is safe before continuing.");
+          return;
+        }
+        if (selectedRow.type === "refund-return") {
+          if (typeof window.SakamotoApi.saveRefundReturnDisposition !== "function") {
+            setDialogError("Refund return actions are unavailable. Refresh Inventory Alerts and try again.");
+            return;
+          }
+          setDialogError("");
+          submitButton.disabled = true;
+          try {
+            const requestId = window.crypto && typeof window.crypto.randomUUID === "function"
+              ? window.crypto.randomUUID()
+              : "refund-return-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+            await window.SakamotoApi.saveRefundReturnDisposition({
+              requestId,
+              returnId: selectedRow.sourceId,
+              action,
+              quantity,
+              reason: selectedRow.refundReference + " / " + selectedRow.receiptNumber,
+              safetyConfirmed
+            });
+            dispositionDialog.close();
+            dispositionForm.reset();
+            setActionFeedback("Refund return action recorded successfully.", false);
+            await loadAlerts();
+          } catch (error) {
+            setDialogError(error && error.message || "Unable to record this refund return action.");
+          } finally {
+            submitButton.disabled = false;
+          }
           return;
         }
         if (typeof window.SakamotoApi.saveInventoryAlertDisposition !== "function") {
@@ -603,7 +651,9 @@
             typeof window.SakamotoApi.getStoreConfiguration !== "function" ||
             typeof window.SakamotoApi.getInventoryDamageAlerts !== "function" ||
             typeof window.SakamotoApi.getInventoryMissingAlerts !== "function" ||
+            typeof window.SakamotoApi.getPendingRefundReturns !== "function" ||
             typeof window.SakamotoApi.getProducts !== "function" ||
+            typeof window.SakamotoApi.saveRefundReturnDisposition !== "function" ||
             typeof window.SakamotoApi.saveInventoryAlertDisposition !== "function") {
           throw new Error("Inventory alert data services are unavailable.");
         }
@@ -622,12 +672,16 @@
           }),
           window.SakamotoApi.getProducts().catch(function (error) {
             throw new Error("Product variants: " + error.message);
+          }),
+          window.SakamotoApi.getPendingRefundReturns().catch(function (error) {
+            throw new Error("Refund returns: " + error.message);
           })
         ]);
         const batches = results[0] && Array.isArray(results[0].batches) ? results[0].batches : [];
         const damageRows = results[2] && Array.isArray(results[2].alerts) ? results[2].alerts : [];
         const missingRows = results[3] && Array.isArray(results[3].alerts) ? results[3].alerts : [];
         const products = results[4] && Array.isArray(results[4].products) ? results[4].products : [];
+        const refundReturnRows = results[5] && Array.isArray(results[5].returns) ? results[5].returns : [];
         variantProductIds = new Set(products.filter(function (product) {
           return product && (
             product.hasVariants === true ||
@@ -660,7 +714,34 @@
         }).filter(function (row) {
           return row.batchId > 0 && row.productId && row.storeId > 0 && row.stock > 0 && row.expirationDate;
         });
-        rows = expiryRows.concat(damageRows, missingRows);
+        const pendingRefundRows = refundReturnRows.map(function (entry) {
+          const itemName = String(entry.item_name || "Unnamed product");
+          const variantName = String(entry.variant_name || "").trim();
+          const productName = variantName && !itemName.toLowerCase().endsWith(" - " + variantName.toLowerCase())
+            ? itemName + " - " + variantName
+            : itemName;
+          return {
+            id: "refund-return:" + Number(entry.id),
+            sourceId: Number(entry.id),
+            refundReference: String(entry.refund_reference || ""),
+            receiptNumber: String(entry.receipt_number || ""),
+            productId: Number(entry.product_id || 0) || null,
+            variantId: Number(entry.variant_id || 0) || null,
+            productName,
+            storeId: Number(entry.store_id || 0),
+            storeName: String(entry.store_name || "â€”"),
+            stock: Number(entry.quantity_pending || 0),
+            refundedQuantity: Number(entry.quantity_refunded || 0),
+            stockUnit: String(entry.stock_unit || "pcs"),
+            expirationDates: String(entry.original_expiration_dates || ""),
+            refundReason: String(entry.refund_reason || ""),
+            type: "refund-return",
+            sourceType: "Cashier Refund"
+          };
+        }).filter(function (entry) {
+          return entry.sourceId > 0 && entry.storeId > 0 && entry.stock > 0;
+        });
+        rows = expiryRows.concat(damageRows, missingRows, pendingRefundRows);
         currentPage = 1;
         renderRows();
       } catch (error) {

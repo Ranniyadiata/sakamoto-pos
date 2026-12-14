@@ -629,7 +629,7 @@
         '</tbody></table></div>' +
         (draft.summary.discount > 0 ? '<p class="refund-discount-note">Discount reversal: ' + escapeHtml(formatMoney(draft.summary.discount)) + '</p>' : '') +
       '</div>' +
-      '<p class="refund-discount-note">This action will update inventory, loyalty points, sales reports, and audit logs.</p>';
+      '<p class="refund-discount-note">This action updates the receipt, loyalty points, sales reports, and audit logs. Returned inventory items must be inspected in Inventory Alerts before they return to salable stock.</p>';
   }
 
   async function processConfirmedRefund(event) {
@@ -670,6 +670,12 @@
       state.refundProcessing = false;
       setButtonBusy(button, false);
       if (cancelButton) cancelButton.disabled = false;
+      const errorMessage = document.querySelector("[data-refund-error-message]");
+      if (errorMessage) {
+        errorMessage.textContent = errorDetails && errorDetails.message
+          ? errorDetails.message
+          : "The refund could not be processed. Check the receipt status before trying again.";
+      }
       openModal(refundErrorModalElement());
       return;
     }
@@ -782,7 +788,7 @@
       '<div class="receipt-modal" data-refund-error-modal hidden aria-hidden="true">' +
         '<div class="receipt-modal-backdrop" data-receipt-modal-backdrop></div>' +
         '<section class="receipt-modal-card receipt-small-modal" role="dialog" aria-modal="true" aria-labelledby="refund-error-title">' +
-          '<header class="receipt-modal-header"><div><h2 id="refund-error-title">Refund Failed</h2><p>The refund could not be processed. Please try again.</p></div></header>' +
+          '<header class="receipt-modal-header"><div><h2 id="refund-error-title">Refund Failed</h2><p data-refund-error-message>The refund could not be processed. Check the receipt status before trying again.</p></div></header>' +
           '<footer class="receipt-modal-actions"><button class="primary-button" type="button" data-receipt-modal-close>OK</button></footer>' +
         '</section>' +
       '</div>');

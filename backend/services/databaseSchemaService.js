@@ -1909,7 +1909,7 @@ async function ensureCashierTransactionTablesWithRetry() {
 // Keep this key in sync with changes to ensureCashierTransactionTablesInternal.
 // The persistent marker prevents all Vercel cold starts from replaying dozens
 // of DDL statements and data backfills on every request.
-const CASHIER_TRANSACTION_SCHEMA_KEY = "cashier-transaction-schema-2026-12-04";
+const CASHIER_TRANSACTION_SCHEMA_KEY = "cashier-transaction-schema-2026-12-14";
 const CASHIER_TRANSACTION_SCHEMA_LOCK = "sakamoto:cashier-schema-init";
 
 async function ensureCashierTransactionTablesWithPersistentGuard() {
@@ -2474,6 +2474,30 @@ async function ensureCashierTransactionTablesInternal() {
       INDEX idx_refund_audit_transaction (transaction_id),
       INDEX idx_refund_audit_store (store_id),
       INDEX idx_refund_audit_created (created_at)
+    )`
+  );
+  await pool.execute(
+    `CREATE TABLE IF NOT EXISTS cashier_refund_return_items (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      refund_reference VARCHAR(120) NOT NULL,
+      transaction_id INT UNSIGNED NOT NULL,
+      transaction_item_id INT UNSIGNED NOT NULL,
+      receipt_number VARCHAR(120) DEFAULT NULL,
+      product_id INT UNSIGNED DEFAULT NULL,
+      variant_id BIGINT UNSIGNED DEFAULT NULL,
+      item_name VARCHAR(180) NOT NULL,
+      variant_name VARCHAR(180) DEFAULT NULL,
+      quantity_refunded DECIMAL(12,3) NOT NULL DEFAULT 0,
+      quantity_pending DECIMAL(12,3) NOT NULL DEFAULT 0,
+      stock_unit VARCHAR(30) NOT NULL DEFAULT 'pcs',
+      store_id INT UNSIGNED DEFAULT NULL,
+      store_name VARCHAR(180) DEFAULT NULL,
+      refund_reason TEXT DEFAULT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_cashier_refund_return_item (refund_reference, transaction_item_id),
+      INDEX idx_cashier_refund_return_pending (store_id, quantity_pending, created_at),
+      INDEX idx_cashier_refund_return_transaction_item (transaction_item_id)
     )`
   );
   const [refundReferenceRows] = await pool.execute(
