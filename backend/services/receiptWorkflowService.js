@@ -975,10 +975,10 @@ async function consumeRefundAuthorization(connection, authorizationId, transacti
        AND action_type = ?
        AND authorization_status = 'approved'
        AND requested_by = ?
-       AND created_at >= DATE_SUB(NOW(), INTERVAL ? MINUTE)
+       AND created_at >= DATE_SUB(NOW(), INTERVAL ${REFUND_AUTH_WINDOW_MINUTES} MINUTE)
      LIMIT 1
      FOR UPDATE`,
-    [authorizationId, REFUND_AUTH_ACTION, positiveId(requester && requester.id), REFUND_AUTH_WINDOW_MINUTES]
+    [authorizationId, REFUND_AUTH_ACTION, positiveId(requester && requester.id)]
   );
   const authorization = rows[0];
   if (!authorization) throw authorizationError("tokenInvalid");
