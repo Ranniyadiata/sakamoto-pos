@@ -127,7 +127,6 @@
       accountMount.innerHTML = accountMenuMarkup(menuId);
       renderAccountContext(accountMount);
       refreshBranchAccess(accountMount);
-      refreshCurrentBranchName(accountMount);
 
       const trigger = accountMount.querySelector("[data-account-menu-trigger]");
       const menu = accountMount.querySelector("[data-account-menu]");

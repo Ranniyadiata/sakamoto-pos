@@ -1,4 +1,4 @@
-const PWA_VERSION = "sakamoto-pos-pwa-2026-12-05-background-offline-credentials-v11";
+const PWA_VERSION = "sakamoto-pos-pwa-2026-12-15-session-bootstrap-v12";
 const STATIC_CACHE = `${PWA_VERSION}-static`;
 const PAGE_CACHE = `${PWA_VERSION}-pages`;
 const IMAGE_CACHE = `${PWA_VERSION}-images`;
@@ -8,6 +8,7 @@ const OFFLINE_URL = "/pwa/offline.html";
 const PRECACHE_URLS = [
   OFFLINE_URL,
   "/pwa/pwa.js",
+  "/pwa/session-bootstrap.js?v=pwa-session-bootstrap-20261215-1",
   "/pwa/icons/icon-72x72.png",
   "/pwa/icons/icon-96x96.png",
   "/pwa/icons/icon-128x128.png",
