@@ -495,6 +495,11 @@ function readCookie(req, name) {
   return "";
 }
 
+function sessionCookieMatches(req, token) {
+  const cookieToken = readCookie(req, SESSION_COOKIE);
+  return Boolean(cookieToken && token && cookieToken === token);
+}
+
 function resolveSessionToken(req) {
   const cookieToken = readCookie(req, SESSION_COOKIE);
   if (cookieToken && sessions.has(cookieToken)) return cookieToken;
@@ -523,6 +528,7 @@ module.exports = {
   startSessionCleanupWorker,
   stopSessionCleanupWorker,
   getSessionState,
+  sessionCookieMatches,
   getCurrentUser,
   mayReuseCachedSessionUser,
   lockCurrentSession,

@@ -8,6 +8,7 @@ const {
   getSessionState,
   lockCurrentSession,
   persistSession,
+  sessionCookieMatches,
   setCurrentSessionBranch,
   unlockCurrentSession
 } = require("../../middleware/authMiddleware");
@@ -106,6 +107,7 @@ router.get("/session-status", async (req, res, next) => {
       returnTo: state.lockReturnTo,
       branchSelectionRequired: Boolean(state.user && state.user.branchSelectionRequired),
       branch_selection_required: Boolean(state.user && state.user.branch_selection_required),
+      sessionCookieAvailable: Boolean(state.authenticated && sessionCookieMatches(req, state.token)),
       user: publicSessionUser(state.user)
     });
   } catch (error) {
