@@ -61,13 +61,17 @@ function createSession(user, context) {
   return token;
 }
 
-function attachSessionCookie(res, token) {
-  res.cookie(SESSION_COOKIE, token, {
+function attachSessionCookie(res, token, remember) {
+  const cookieOptions = {
     httpOnly: true,
     sameSite: "lax",
     secure: env.isProduction || Boolean(res.req && res.req.secure),
     path: "/"
-  });
+  };
+  if (remember === true) {
+    cookieOptions.maxAge = SESSION_ABSOLUTE_TTL_MS;
+  }
+  res.cookie(SESSION_COOKIE, token, cookieOptions);
 }
 
 async function persistSession(token) {

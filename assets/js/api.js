@@ -22,13 +22,15 @@
       return download("/api/owner/activity-logs/export.pdf" + queryString(params || {}));
     },
     login(credentials, options) {
-      return request("/api/auth/login", { method: "POST", body: JSON.stringify(credentials) }).then(function (result) {
+      const payload = Object.assign({}, credentials || {}, { remember: Boolean(options && options.remember) });
+      return request("/api/auth/login", { method: "POST", body: JSON.stringify(payload) }).then(function (result) {
         saveSession(result, options && options.remember);
         return result;
       });
     },
     customerLogin(credentials, options) {
-      return request("/api/auth/customer-login", { method: "POST", body: JSON.stringify(credentials) }).then(function (result) {
+      const payload = Object.assign({}, credentials || {}, { remember: Boolean(options && options.remember) });
+      return request("/api/auth/customer-login", { method: "POST", body: JSON.stringify(payload) }).then(function (result) {
         saveSession(result, options && options.remember);
         return result;
       });
@@ -47,6 +49,7 @@
     },
     googleAuth(credential, options) {
       const payload = typeof credential === "string" ? { credential: credential } : Object.assign({}, credential || {});
+      payload.remember = Boolean(options && options.remember);
       return request("/api/auth/google", {
         method: "POST",
         body: JSON.stringify(payload)
@@ -56,9 +59,10 @@
       });
     },
     completeGoogleCustomerRegistration(profile, options) {
+      const payload = Object.assign({}, profile || {}, { remember: Boolean(options && options.remember) });
       return request("/api/auth/customer-google/complete-registration", {
         method: "POST",
-        body: JSON.stringify(profile || {})
+        body: JSON.stringify(payload)
       }).then(function (result) {
         saveSession(result, options && options.remember);
         return result;
@@ -74,7 +78,8 @@
       return request("/api/auth/switch-account/hold", { method: "POST", body: JSON.stringify(payload || {}) });
     },
     switchCashierAccount(credentials) {
-      return request("/api/auth/switch-account", { method: "POST", body: JSON.stringify(credentials || {}) }).then(function (result) {
+      const payload = Object.assign({}, credentials || {}, { remember: isRememberedSession() });
+      return request("/api/auth/switch-account", { method: "POST", body: JSON.stringify(payload) }).then(function (result) {
         saveSession(result, isRememberedSession());
         return result;
       });

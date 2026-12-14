@@ -120,7 +120,7 @@ router.post("/login", requireStaffLoginFields, staffLoginLimit, resolveLoginRate
     assertStaffLoginUser(user);
     const token = createSession(user, req);
     await persistSession(token);
-    attachSessionCookie(res, token);
+    attachSessionCookie(res, token, req.body && req.body.remember === true);
     await recordLoginHistorySafely({
       eventType: "login",
       status: "success",
@@ -162,7 +162,7 @@ router.post("/customer-login", requireFields("username", "password"), customerLo
     assertCustomerLoginUser(user);
     const token = createSession(user, req);
     await persistSession(token);
-    attachSessionCookie(res, token);
+    attachSessionCookie(res, token, req.body && req.body.remember === true);
     res.json({ token, user });
   } catch (error) {
     await recordLoginFailureRisk(req, "customer-login", error);
@@ -386,7 +386,7 @@ router.post("/switch-account", requireAccountSwitchFields, async (req, res, next
     const user = switched.user;
     const token = createSession(user, req);
     await persistSession(token);
-    attachSessionCookie(res, token);
+    attachSessionCookie(res, token, req.body && req.body.remember === true);
     await recordLoginHistorySafely({
       eventType: "account_switch",
       status: "success",
@@ -454,7 +454,7 @@ router.post("/customer-register/verify-otp", otpVerifyLimit, requireFields("emai
     const result = await verifyCustomerRegistrationOtp(req.body || {});
     const token = createSession(result.user);
     await persistSession(token);
-    attachSessionCookie(res, token);
+    attachSessionCookie(res, token, true);
     res.json(Object.assign({ token }, result));
   } catch (error) {
     next(genericOtpFailure(error));
@@ -488,7 +488,7 @@ router.post("/google", googleAuthLimit, async (req, res, next) => {
     if (result.status === "authenticated") {
       const token = createSession(result.user);
       await persistSession(token);
-      attachSessionCookie(res, token);
+      attachSessionCookie(res, token, req.body && req.body.remember === true);
       console.log("[google-auth] Session created, cookie attached");
       return res.json(Object.assign({ token }, result));
     }
@@ -504,7 +504,7 @@ router.post("/customer-google/complete-registration", googleAuthLimit, async (re
     const result = await completeGoogleCustomerRegistration(req.body || {});
     const token = createSession(result.user);
     await persistSession(token);
-    attachSessionCookie(res, token);
+    attachSessionCookie(res, token, req.body && req.body.remember === true);
     res.json(Object.assign({ token }, result));
   } catch (error) {
     next(error);
