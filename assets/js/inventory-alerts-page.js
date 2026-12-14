@@ -331,6 +331,7 @@
     function actionLabel(action) {
       return {
         salable: "Return to Salable Stock",
+        damaged: "Mark as Damaged",
         donation: "Donate / Give Away",
         disposal: "Dispose / For Disposal"
       }[action] || action;
@@ -356,7 +357,9 @@
       const supportsFractionalQuantity = /^(kg|g|l|ml)$/i.test(String(row.stockUnit || "").trim());
       const maxQuantity = supportsFractionalQuantity ? row.stock : Math.floor(row.stock);
       const actions = row.type === "refund-return"
-        ? ["salable", "donation", "disposal"]
+        ? row.isExpired
+          ? ["disposal"]
+          : ["salable", "damaged", "donation", "disposal"]
         : row.type === "expired"
         ? ["disposal"]
         : row.type === "damaged"
@@ -377,18 +380,22 @@
       description.textContent = maxQuantity <= 0 && !supportsFractionalQuantity
         ? "Remaining stock is less than one whole piece. Correct the inventory quantity before recording this action."
         : row.type === "refund-return"
-          ? "Inspect the returned item. Only items confirmed safe to resell will be restored to salable stock. Donation and disposal are recorded without adding stock."
+          ? row.isExpired
+            ? "The original sale batch is expired. Only disposal is allowed; it cannot be returned to salable stock, marked damaged, or donated."
+            : "Inspect the returned item. Return safe items to salable stock, record damaged items separately, or donate/dispose of them without adding salable stock."
         : row.type === "damaged"
         ? "This damaged quantity is tracked separately and will stay excluded from POS/sales."
         : row.type === "expired"
           ? "Expired items cannot be sold, promoted, or donated. Disposal reduces on-hand stock."
           : "Donation or disposal reduces stock.";
       safetyInput.checked = false;
-      safetyRow.hidden = actionSelect.value !== "donation" && actionSelect.value !== "salable";
+      safetyRow.hidden = !["donation", "salable", "damaged"].includes(actionSelect.value);
       const safetyLabel = safetyRow.querySelector("span");
-      if (safetyLabel) safetyLabel.textContent = row.type === "refund-return"
-        ? "I confirm this returned item was inspected and is safe for the selected action."
-        : "I confirm this item is safe and eligible for the selected action.";
+      if (safetyLabel) safetyLabel.textContent = row.type === "refund-return" && actionSelect.value === "damaged"
+        ? "I confirm this returned item was inspected and is damaged."
+        : row.type === "refund-return"
+          ? "I confirm this returned item was inspected and is safe for the selected action."
+          : "I confirm this item is safe and eligible for the selected action.";
       setDialogError("");
       dispositionDialog.showModal();
       quantityInput.focus();
@@ -413,8 +420,17 @@
         if (event.target.name === "action") {
           const safetyRow = dispositionForm.querySelector("[data-disposition-safety-row]");
           const safetyInput = dispositionForm.querySelector("[name='safetyConfirmed']");
-          safetyRow.hidden = event.target.value !== "donation" && event.target.value !== "salable";
+          safetyRow.hidden = !["donation", "salable", "damaged"].includes(event.target.value);
           safetyInput.checked = false;
+          const selectedRow = filteredRows(alertTypeFilter.value).find(function (row) {
+            return rowKey(row) === dispositionForm.querySelector("[name='rowKey']").value;
+          });
+          const safetyLabel = safetyRow.querySelector("span");
+          if (safetyLabel) safetyLabel.textContent = selectedRow && selectedRow.type === "refund-return" && event.target.value === "damaged"
+            ? "I confirm this returned item was inspected and is damaged."
+            : selectedRow && selectedRow.type === "refund-return"
+              ? "I confirm this returned item was inspected and is safe for the selected action."
+              : "I confirm this item is safe and eligible for the selected action.";
           setDialogError("");
         }
       });
@@ -445,8 +461,12 @@
           setDialogError("Enter a quantity within the remaining alert stock.");
           return;
         }
-        if ((action === "donation" || action === "salable") && !safetyConfirmed) {
+        if (["donation", "salable"].includes(action) && !safetyConfirmed) {
           setDialogError("Confirm the item was inspected and is safe before continuing.");
+          return;
+        }
+        if (action === "damaged" && !safetyConfirmed) {
+          setDialogError("Confirm the returned item was inspected and is damaged before continuing.");
           return;
         }
         if (selectedRow.type === "refund-return") {
@@ -734,6 +754,7 @@
             refundedQuantity: Number(entry.quantity_refunded || 0),
             stockUnit: String(entry.stock_unit || "pcs"),
             expirationDates: String(entry.original_expiration_dates || ""),
+            isExpired: entry.is_expired === true || Number(entry.is_expired || 0) === 1,
             refundReason: String(entry.refund_reason || ""),
             type: "refund-return",
             sourceType: "Cashier Refund"

@@ -11,7 +11,7 @@ const {
   expireCustomerPointsInTransaction
 } = require("./customerLoyaltyService");
 const { lockStoreStock, lockVariantStock, setStoreStock, setVariantStoreStock } = require("./productStockService");
-const { ensureInventoryBatches, restoreInventoryBatchAllocations } = require("./inventoryBatchService");
+const { ensureInventoryBatches, recordInventoryBatch, restoreInventoryBatchAllocations } = require("./inventoryBatchService");
 const { notifySaleReturned, queueNotification, syncLowStockNotifications } = require("./notificationService");
 const { accessibleStoreIds, noStoreAccess } = require("../utils/storeAccess");
 const { httpError } = require("../utils/httpError");
@@ -347,10 +347,16 @@ async function listPendingRefundReturns(user) {
             returned.quantity_refunded, returned.quantity_pending, returned.stock_unit,
             returned.store_id, COALESCE(stores.name, returned.store_name) AS store_name,
             returned.refund_reason, returned.created_at,
-            GROUP_CONCAT(DISTINCT DATE_FORMAT(batches.expiration_date, '%Y-%m-%d')
-              ORDER BY batches.expiration_date SEPARATOR ', ') AS original_expiration_dates
+            COALESCE(
+              GROUP_CONCAT(DISTINCT DATE_FORMAT(batches.expiration_date, '%Y-%m-%d')
+                ORDER BY batches.expiration_date SEPARATOR ', '),
+              DATE_FORMAT(products.expiration_date, '%Y-%m-%d')
+            ) AS original_expiration_dates,
+            MAX(CASE WHEN batches.expiration_date < CURRENT_DATE THEN 1 ELSE 0 END) AS has_expired_batch,
+            MAX(CASE WHEN products.expiration_date < CURRENT_DATE THEN 1 ELSE 0 END) AS product_is_expired
      FROM cashier_refund_return_items AS returned
      LEFT JOIN stores ON stores.id = returned.store_id
+     LEFT JOIN products ON products.id = returned.product_id
      LEFT JOIN inventory_batch_movements AS sold
        ON sold.reference_type = 'cashier_transaction_item'
       AND sold.reference_id = returned.transaction_item_id
@@ -360,7 +366,8 @@ async function listPendingRefundReturns(user) {
      GROUP BY returned.id, returned.refund_reference, returned.receipt_number, returned.product_id,
               returned.variant_id, returned.item_name, returned.variant_name,
               returned.quantity_refunded, returned.quantity_pending, returned.stock_unit,
-              returned.store_id, stores.name, returned.store_name, returned.refund_reason, returned.created_at
+              returned.store_id, stores.name, returned.store_name, returned.refund_reason, returned.created_at,
+              products.expiration_date
      ORDER BY returned.created_at DESC, returned.id DESC`,
     params
   );
@@ -371,7 +378,8 @@ async function listPendingRefundReturns(user) {
       variant_id: row.variant_id === null ? null : Number(row.variant_id),
       quantity_refunded: Number(row.quantity_refunded || 0),
       quantity_pending: Number(row.quantity_pending || 0),
-      store_id: Number(row.store_id || 0)
+      store_id: Number(row.store_id || 0),
+      is_expired: Number(row.has_expired_batch || 0) > 0 || Number(row.product_is_expired || 0) > 0
     });
   });
 }
@@ -386,10 +394,13 @@ async function recordRefundReturnDisposition(body, user) {
   const reason = clean(input.reason);
   if (!returnId) throw httpError(400, "A valid refund return item is required.");
   if (!requestId || requestId.length > 64) throw httpError(400, "A valid action request ID is required.");
-  if (!["salable", "donation", "disposal"].includes(action)) throw httpError(400, "Select a valid refund item action.");
+  if (!["salable", "damaged", "donation", "disposal"].includes(action)) throw httpError(400, "Select a valid refund item action.");
   if (!quantity) throw httpError(400, "Enter a valid quantity.");
   if ((action === "salable" || action === "donation") && !safetyConfirmed) {
     throw httpError(400, "Confirm the returned item was inspected and is safe for this action.");
+  }
+  if (action === "damaged" && !safetyConfirmed) {
+    throw httpError(400, "Confirm the returned item was inspected and is damaged.");
   }
   await ensureCashierTransactionTables();
   await ensureInventoryBatches();
@@ -422,27 +433,24 @@ async function recordRefundReturnDisposition(body, user) {
       throw httpError(400, "The quantity is higher than the pending returned quantity.");
     }
     validateRefundReturnQuantity(quantity, returned.stock_unit);
-    if (action !== "disposal") {
-      const [expiryRows] = await connection.execute(
-        `SELECT products.expiration_date,
-                MAX(CASE WHEN batches.expiration_date IS NOT NULL AND batches.expiration_date < CURRENT_DATE THEN 1 ELSE 0 END) AS expired_batch
-         FROM products
-         LEFT JOIN inventory_batch_movements AS sold
-           ON sold.movement_type = 'sale'
-          AND sold.reference_type = 'cashier_transaction_item'
-          AND sold.reference_id = ?
-         LEFT JOIN inventory_batches AS batches ON batches.id = sold.batch_id
-         WHERE products.id = ?
-         GROUP BY products.expiration_date
-         LIMIT 1`,
-        [returned.transaction_item_id, returned.product_id]
-      );
-      const expiry = expiryRows[0];
-      const productExpiry = dateOnly(expiry && expiry.expiration_date);
-      const today = new Date().toISOString().slice(0, 10);
-      if (Number(expiry && expiry.expired_batch || 0) > 0 || (productExpiry && productExpiry < today)) {
-        throw httpError(409, "Expired returned items can only be disposed; they cannot be donated or returned to salable stock.");
-      }
+    const [expiryRows] = await connection.execute(
+      `SELECT MAX(CASE WHEN batches.expiration_date IS NOT NULL AND batches.expiration_date < CURRENT_DATE THEN 1 ELSE 0 END) AS expired_batch,
+              MAX(CASE WHEN products.expiration_date IS NOT NULL AND products.expiration_date < CURRENT_DATE THEN 1 ELSE 0 END) AS product_expired,
+              MIN(batches.expiration_date) AS expiration_date
+       FROM products
+       LEFT JOIN inventory_batch_movements AS sold
+         ON sold.movement_type = 'sale'
+        AND sold.reference_type = 'cashier_transaction_item'
+        AND sold.reference_id = ?
+       LEFT JOIN inventory_batches AS batches ON batches.id = sold.batch_id
+       WHERE products.id = ?
+       LIMIT 1`,
+      [returned.transaction_item_id, returned.product_id]
+    );
+    const expiry = expiryRows[0] || {};
+    const returnedItemExpired = Number(expiry.expired_batch || 0) > 0 || Number(expiry.product_expired || 0) > 0;
+    if (returnedItemExpired && action !== "disposal") {
+      throw httpError(409, "Expired returned items can only be disposed; salable, damaged, and donation actions are unavailable.");
     }
 
     let stockBefore = null;
@@ -513,6 +521,91 @@ async function recordRefundReturnDisposition(body, user) {
           returned.refund_reference
         ]
       );
+    } else if (action === "damaged") {
+      const [itemRows] = await connection.execute(
+        `SELECT cashier_transaction_items.product_id, cashier_transaction_items.variant_id,
+                cashier_transaction_items.item_name, cashier_transaction_items.variant_name,
+                cashier_transaction_items.unit_cost, products.stock_unit,
+                products.default_purchase_cost, products.cost
+         FROM cashier_transaction_items
+         LEFT JOIN products ON products.id = cashier_transaction_items.product_id
+         WHERE cashier_transaction_items.id = ? AND cashier_transaction_items.transaction_id = ?
+         LIMIT 1 FOR UPDATE`,
+        [returned.transaction_item_id, returned.transaction_id]
+      );
+      const item = itemRows[0];
+      if (!item || !item.product_id) throw httpError(409, "The original inventory item is no longer available for this refund.");
+      const variantId = positiveId(item.variant_id);
+      const product = {
+        id: Number(item.product_id),
+        name: item.item_name || returned.item_name,
+        default_purchase_cost: item.default_purchase_cost ?? item.unit_cost,
+        cost: item.cost
+      };
+      const storeStock = variantId
+        ? await lockVariantStock(connection, product, variantId, storeId)
+        : await lockStoreStock(connection, product, storeId, false);
+      if (!storeStock) throw httpError(409, "The original product or variant is no longer registered in its refund branch.");
+      stockBefore = Number(storeStock.inStock || 0);
+      const batchId = await recordInventoryBatch(connection, {
+        productId: item.product_id,
+        variantId: variantId || null,
+        storeId,
+        quantity,
+        unitCost: Number(item.unit_cost ?? storeStock.unitCost ?? item.default_purchase_cost ?? item.cost ?? 0),
+        expirationDate: dateOnly(expiry.expiration_date) || null,
+        stockCondition: "damaged",
+        sourceType: "refund",
+        sourceReference: returned.refund_reference
+      });
+      stockAfter = variantId
+        ? await setVariantStoreStock(connection, product, variantId, storeId, stockBefore + quantity, { skipBatchSync: true })
+        : await setStoreStock(connection, product, storeId, stockBefore + quantity, false, { skipBatchSync: true });
+      await connection.execute(
+        `INSERT INTO inventory_alert_damage_stock
+         (source_type, source_id, product_id, variant_id, product_name, store_id, store_name,
+          stock_unit, expiration_date, quantity_initial, quantity_remaining)
+         VALUES ('Refund Batches', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          batchId,
+          item.product_id,
+          positiveId(item.variant_id) || null,
+          item.variant_name && !String(item.item_name || "").toLowerCase().endsWith(" - " + String(item.variant_name).toLowerCase())
+            ? String(item.item_name || returned.item_name) + " - " + String(item.variant_name)
+            : item.item_name || returned.item_name,
+          storeId,
+          returned.store_name,
+          item.stock_unit || returned.stock_unit || "pcs",
+          dateOnly(expiry.expiration_date) || null,
+          quantity,
+          quantity
+        ]
+      );
+      const productName = item.variant_name
+        ? String(item.item_name || returned.item_name) + " - " + String(item.variant_name)
+        : String(item.item_name || returned.item_name);
+      await connection.execute(
+        `INSERT INTO inventory_history
+         (product_id, variant_id, item_name, store_id, store_name, employee_id, employee_name, created_by,
+          reason, notes, stock_before, adjustment, stock_after, unit_cost, reference)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Refund Return', ?, ?, ?, ?, ?, ?)`,
+        [
+          item.product_id,
+          variantId || null,
+          productName,
+          storeId,
+          returned.store_name,
+          positiveId(user && user.id) || null,
+          userDisplayName(user),
+          userDisplayName(user),
+          ["Refund item inspected and recorded as damaged", "Refund " + returned.refund_reference, reason].filter(Boolean).join(". "),
+          stockBefore,
+          quantity,
+          stockAfter,
+          Number(item.unit_cost ?? storeStock.unitCost ?? item.default_purchase_cost ?? item.cost ?? 0),
+          returned.refund_reference
+        ]
+      );
     }
 
     await connection.execute(
@@ -546,6 +639,8 @@ async function recordRefundReturnDisposition(body, user) {
     return {
       message: action === "salable"
         ? "Inspected refund item returned to salable stock."
+        : action === "damaged"
+          ? "Refund item recorded as damaged stock and excluded from sales."
         : action === "donation"
           ? "Refund item donation recorded."
           : "Refund item disposal recorded.",

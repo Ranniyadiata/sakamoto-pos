@@ -281,6 +281,8 @@ async function listDamageAlerts(user) {
             CASE
               WHEN inventory_alert_damage_stock.source_type IN ('Purchase Order Batches', 'Manual Purchase Batches')
                 THEN LEAST(inventory_alert_damage_stock.quantity_remaining, purchase_batches.quantity_remaining)
+              WHEN inventory_alert_damage_stock.source_type = 'Refund Batches'
+                THEN LEAST(inventory_alert_damage_stock.quantity_remaining, refund_batches.quantity_remaining)
               ELSE inventory_alert_damage_stock.quantity_remaining
             END AS quantity_remaining,
             inventory_alert_damage_stock.created_at, inventory_alert_damage_stock.store_id,
@@ -297,10 +299,17 @@ async function listDamageAlerts(user) {
         (inventory_alert_damage_stock.source_type = 'Manual Purchase Batches'
           AND purchase_batches.source_type = 'manual_purchase')
       )
+     LEFT JOIN inventory_batches AS refund_batches
+       ON refund_batches.id = inventory_alert_damage_stock.source_id
+      AND refund_batches.source_type = 'refund'
+      AND refund_batches.stock_condition = 'damaged'
      WHERE inventory_alert_damage_stock.quantity_remaining > 0
        AND (
-         inventory_alert_damage_stock.source_type NOT IN ('Purchase Order Batches', 'Manual Purchase Batches')
-         OR purchase_batches.quantity_remaining > 0
+         inventory_alert_damage_stock.source_type NOT IN ('Purchase Order Batches', 'Manual Purchase Batches', 'Refund Batches')
+         OR (inventory_alert_damage_stock.source_type IN ('Purchase Order Batches', 'Manual Purchase Batches')
+             AND purchase_batches.quantity_remaining > 0)
+         OR (inventory_alert_damage_stock.source_type = 'Refund Batches'
+             AND refund_batches.quantity_remaining > 0)
        )
        ${damageBalanceFilter.sql}`,
     damageBalanceFilter.params
@@ -817,12 +826,14 @@ async function recordInventoryAlertDisposition(body, user) {
   if (alertType === "damaged") {
     const sourceType = nullableText(input.sourceType);
     const sourceId = nullablePositiveInteger(input.sourceId);
-    if (!["Transfer Items", "Stock Adjustments", "Purchase Order Batches", "Manual Purchase Batches", "Inventory Counts"].includes(sourceType) || !sourceId) {
+    if (!["Transfer Items", "Stock Adjustments", "Purchase Order Batches", "Manual Purchase Batches", "Inventory Counts", "Refund Batches"].includes(sourceType) || !sourceId) {
       throw httpError(400, "The selected damage record is invalid.");
     }
     await listDamageAlerts(user);
-    if (sourceType === "Purchase Order Batches" || sourceType === "Manual Purchase Batches") {
-      const inventorySourceType = sourceType === "Manual Purchase Batches" ? "manual_purchase" : "supplier_purchase_order";
+    if (sourceType === "Purchase Order Batches" || sourceType === "Manual Purchase Batches" || sourceType === "Refund Batches") {
+      const inventorySourceType = sourceType === "Manual Purchase Batches"
+        ? "manual_purchase"
+        : sourceType === "Refund Batches" ? "refund" : "supplier_purchase_order";
       const [batchRows] = await pool.execute(
         `SELECT inventory_alert_damage_stock.quantity_remaining,
                 inventory_alert_damage_stock.product_id,
