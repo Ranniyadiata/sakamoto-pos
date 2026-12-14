@@ -17,6 +17,15 @@ if (!Number.isInteger(dbPoolConnectionLimit) || dbPoolConnectionLimit < 1 || dbP
 const databaseConfig = resolveDatabaseConfig(process.env);
 
 const isProduction = process.env.NODE_ENV === "production";
+const configuredTimeZone = String(process.env.APP_TIMEZONE || process.env.TZ || "Asia/Manila")
+  .trim()
+  .replace(/^:/, "");
+let timeZone = configuredTimeZone || "Asia/Manila";
+try {
+  new Intl.DateTimeFormat("en-GB", { timeZone }).format();
+} catch (_error) {
+  timeZone = "Asia/Manila";
+}
 const objectStorageProvider = String(process.env.OBJECT_STORAGE_PROVIDER || (process.env.VERCEL === "1" ? "vercel-blob" : "local")).trim().toLowerCase();
 const blobReadWriteToken = String(process.env.BLOB_READ_WRITE_TOKEN || "").trim();
 const vercelOidcToken = String(process.env.VERCEL_OIDC_TOKEN || "").trim();
@@ -71,7 +80,7 @@ const env = {
   },
   appBaseUrl: process.env.APP_BASE_URL || "",
   appNetworkUrl: process.env.APP_NETWORK_URL || "",
-  timezone: process.env.APP_TIMEZONE || process.env.TZ || "Asia/Manila",
+  timezone: timeZone,
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID || "",
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || ""
