@@ -5,7 +5,6 @@ const IMAGE_CACHE = `${PWA_VERSION}-images`;
 const API_CACHE = `${PWA_VERSION}-api`;
 
 const OFFLINE_URL = "/pwa/offline.html";
-const PAGE_FALLBACK_TIMEOUT_MS = 1000;
 const PRECACHE_URLS = [
   OFFLINE_URL,
   "/pwa/pwa.js",
@@ -157,10 +156,9 @@ async function networkFirstPage(request, diagnostics, keepAlive) {
   }
 
   if (isCacheableCashierShell(request, response)) {
-    const cacheWrite = openPageCache().then(async (pageCache) => {
+    const shellCacheWrite = openPageCache().then(async (pageCache) => {
       if (diagnostics) reportNavigationStage(diagnostics, "cache-put-started", { cache: "cashier-shell" });
       await pageCache.put(cashierShellCacheKey(request), response.clone());
-      await cacheCashierDependencies(response.clone(), request.url);
       if (diagnostics) reportNavigationStage(diagnostics, "cache-put-completed", { cache: "cashier-shell" });
     }).catch((error) => {
       if (diagnostics) reportNavigationStage(diagnostics, "cache-put-failed", {
@@ -172,7 +170,18 @@ async function networkFirstPage(request, diagnostics, keepAlive) {
         message: error && error.message || String(error)
       });
     });
-    keepAlive(cacheWrite);
+    // Make the dashboard shell available before the online navigation completes,
+    // so an immediate offline refresh can use it. Its dependencies stay in the
+    // background so caching assets does not delay rendering the POS.
+    keepAlive(shellCacheWrite);
+    await shellCacheWrite;
+    const dependencyCacheWrite = cacheCashierDependencies(response.clone(), request.url).catch((error) => {
+      console.warn("[PWA] Cashier dependencies could not be cached.", {
+        url: request.url,
+        message: error && error.message || String(error)
+      });
+    });
+    keepAlive(dependencyCacheWrite);
   } else if (!isProtectedWorkspaceNavigation(request) && isCacheablePage(response)) {
     const cacheWrite = openPageCache().then(async (pageCache) => {
       if (diagnostics) reportNavigationStage(diagnostics, "cache-put-started", { cache: "pages" });
@@ -219,14 +228,9 @@ async function findNavigationFallback(request, diagnostics) {
     return null;
   });
 
-  let timeoutId;
-  const timeout = new Promise((resolve) => {
-    timeoutId = setTimeout(() => resolve(null), PAGE_FALLBACK_TIMEOUT_MS);
-  });
-  const result = await Promise.race([lookup, timeout]);
-  clearTimeout(timeoutId);
+  const result = await lookup;
   if (!result && diagnostics) {
-    reportNavigationStage(diagnostics, "fallback-cache-timeout-or-miss");
+    reportNavigationStage(diagnostics, "fallback-cache-miss");
   }
   return result;
 }
