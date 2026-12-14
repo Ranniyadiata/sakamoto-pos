@@ -9,10 +9,11 @@ const {
   ensureRedeemItemsTable
 } = require("./databaseSchemaService");
 const {
-  calculateExpiredLoyaltyPoints,
+  calculateExpiredLoyaltyPointAllocations,
   calculateLoyaltyPointsForPurchase,
   getLoyaltyConfiguration,
-  loyaltyExpirationDays
+  loyaltyExpirationDays,
+  loyaltyExpirationSql
 } = require("./loyaltyConfigurationService");
 const { httpError } = require("../utils/httpError");
 const { nullableText } = require("../utils/dataHelpers");
@@ -44,7 +45,7 @@ let customerLoyaltyTablesPromise = null;
 function ensureCustomerLoyaltyTables() {
   if (!customerLoyaltyTablesPromise) {
     customerLoyaltyTablesPromise = ensurePersistentSchemaInitialization(
-      "customer-loyalty-schema-2026-12-04",
+      "customer-loyalty-schema-2026-12-14-expiration-v1",
       "sakamoto:customer-loyalty-init",
       initializeCustomerLoyaltyTables
     ).catch(function (error) {
@@ -83,6 +84,7 @@ async function initializeCustomerLoyaltyTables() {
       cashier_name VARCHAR(150) DEFAULT NULL,
       action ENUM('earned', 'redeemed', 'expired', 'bonus', 'adjusted') NOT NULL,
       points_delta INT NOT NULL,
+      expires_at DATETIME DEFAULT NULL,
       balance_after INT UNSIGNED NOT NULL,
       reference_type VARCHAR(60) DEFAULT NULL,
       reference_id VARCHAR(120) DEFAULT NULL,
@@ -100,6 +102,7 @@ async function initializeCustomerLoyaltyTables() {
       CONSTRAINT fk_customer_loyalty_ledger_live_store FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE SET NULL
     )`
   );
+  await ensureCustomerLedgerExpiration();
   await ensureCustomerLedgerActionEnum();
   await ensureCustomerLedgerIdempotency();
   await ensureCustomerLedgerBranchColumns();
@@ -551,7 +554,86 @@ async function getCustomerPointsHistory(user) {
       totalEarned,
       total_earned: totalEarned
     },
+    expiration: customerPointExpirationSummary(transactions, Number(account.points_balance || 0)),
     transactions
+  };
+}
+
+function customerPointExpirationSummary(transactions, balance, now) {
+  const currentTime = now instanceof Date ? now.getTime() : new Date(now || Date.now()).getTime();
+  const lots = [];
+  (Array.isArray(transactions) ? transactions : []).slice().sort(function (left, right) {
+    const leftTime = new Date(left.createdAt || left.created_at || 0).getTime();
+    const rightTime = new Date(right.createdAt || right.created_at || 0).getTime();
+    return leftTime - rightTime || Number(left.id || 0) - Number(right.id || 0);
+  }).forEach(function (transaction) {
+    const delta = Math.trunc(Number(transaction.pointsDelta ?? transaction.points_delta ?? 0));
+    if (delta > 0) {
+      const expiresAt = transaction.expiresAt || transaction.expires_at || null;
+      lots.push({
+        ledgerId: Number(transaction.id || 0),
+        remaining: delta,
+        earnedAt: transaction.createdAt || transaction.created_at || null,
+        expiresAt: expiresAt ? dateToIso(expiresAt) : null
+      });
+      return;
+    }
+    let debit = Math.abs(delta);
+    if (String(transaction.action || "").toLowerCase() === "expired" &&
+        String(transaction.referenceType || transaction.reference_type || "").toLowerCase() === "expiration") {
+      const sourceLot = lots.find((lot) => lot.ledgerId === Number(transaction.referenceId || transaction.reference_id || 0));
+      if (sourceLot) {
+        const consumed = Math.min(sourceLot.remaining, debit);
+        sourceLot.remaining -= consumed;
+        debit -= consumed;
+      }
+    }
+    for (let index = 0; index < lots.length && debit > 0; index += 1) {
+      const consumed = Math.min(lots[index].remaining, debit);
+      lots[index].remaining -= consumed;
+      debit -= consumed;
+    }
+  });
+
+  const activeLots = lots.filter((lot) => lot.remaining > 0);
+  const upcomingLots = activeLots.filter((lot) => {
+    const expiresAt = lot.expiresAt ? new Date(lot.expiresAt).getTime() : NaN;
+    return Number.isFinite(expiresAt) && expiresAt > currentTime;
+  }).sort((left, right) => new Date(left.expiresAt).getTime() - new Date(right.expiresAt).getTime());
+  const soonLimit = currentTime + 30 * 24 * 60 * 60 * 1000;
+  const expiringWithin30Days = upcomingLots.reduce(function (sum, lot) {
+    return new Date(lot.expiresAt).getTime() <= soonLimit ? sum + lot.remaining : sum;
+  }, 0);
+  const nextExpirationAt = upcomingLots.length ? upcomingLots[0].expiresAt : null;
+  const nextExpirationPoints = nextExpirationAt
+    ? upcomingLots.filter((lot) => lot.expiresAt === nextExpirationAt)
+      .reduce((sum, lot) => sum + lot.remaining, 0)
+    : 0;
+  const nonExpiringPoints = activeLots.reduce(function (sum, lot) {
+    return lot.expiresAt ? sum : sum + lot.remaining;
+  }, 0);
+
+  return {
+    expiringWithin30Days,
+    expiring_within_30_days: expiringWithin30Days,
+    nextExpirationAt,
+    next_expiration_at: nextExpirationAt,
+    nextExpirationPoints,
+    next_expiration_points: nextExpirationPoints,
+    nonExpiringPoints,
+    non_expiring_points: nonExpiringPoints,
+    balance: Number(balance || 0),
+    batches: activeLots.sort(function (left, right) {
+      if (!left.expiresAt) return right.expiresAt ? 1 : 0;
+      if (!right.expiresAt) return -1;
+      return new Date(left.expiresAt).getTime() - new Date(right.expiresAt).getTime();
+    }).map(function (lot) {
+      return {
+        points: lot.remaining,
+        earnedAt: lot.earnedAt ? dateToIso(lot.earnedAt) : null,
+        expiresAt: lot.expiresAt
+      };
+    })
   };
 }
 
@@ -715,14 +797,15 @@ async function addCustomerPointsInTransaction(connection, accountId, points, opt
     }
   }
   const nextBalance = Number(account.points_balance || 0) + amount;
+  const expiresAtSql = loyaltyExpirationSql(loyaltyConfig);
   await connection.execute(
     "UPDATE customer_loyalty_accounts_live SET points_balance = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
     [nextBalance, account.id]
   );
   await connection.execute(
     `INSERT INTO customer_loyalty_ledger_live
-     (customer_account_id, user_id, store_id, store_name, cashier_id, cashier_name, action, points_delta, balance_after, reference_type, reference_id, idempotency_key, note)
-     VALUES (?, ?, ?, ?, ?, ?, 'earned', ?, ?, ?, ?, ?, ?)`,
+     (customer_account_id, user_id, store_id, store_name, cashier_id, cashier_name, action, points_delta, expires_at, balance_after, reference_type, reference_id, idempotency_key, note)
+     VALUES (?, ?, ?, ?, ?, ?, 'earned', ?, ${expiresAtSql}, ?, ?, ?, ?, ?)`,
     [account.id, account.user_id, branch.storeId, branch.storeName, branch.cashierId, branch.cashierName, amount, nextBalance, referenceType, referenceId, idempotencyKey, note]
   );
   return loyaltyResultFromAccount(account, nextBalance, {
@@ -872,11 +955,14 @@ async function adjustCustomerLoyaltyPoints(body, user) {
     );
 
     const referenceId = "ADJ-" + auditResult.insertId;
+    const adjustmentExpiresAtSql = adjustmentDelta > 0
+      ? loyaltyExpirationSql(await getLoyaltyConfiguration())
+      : "NULL";
     await connection.execute(
       `INSERT INTO customer_loyalty_ledger_live
        (customer_account_id, user_id, store_id, store_name, cashier_id, cashier_name, action, points_delta,
-        balance_after, reference_type, reference_id, idempotency_key, note)
-       VALUES (?, ?, ?, ?, ?, ?, 'adjusted', ?, ?, 'manual_adjustment', ?, ?, ?)`,
+        expires_at, balance_after, reference_type, reference_id, idempotency_key, note)
+       VALUES (?, ?, ?, ?, ?, ?, 'adjusted', ?, ${adjustmentExpiresAtSql}, ?, 'manual_adjustment', ?, ?, ?)`,
       [
         account.id,
         account.user_id,
@@ -1035,6 +1121,7 @@ async function listCustomerLedgerTransactions(accountId, options) {
             customer_loyalty_ledger_live.store_name,
             customer_loyalty_ledger_live.action,
             customer_loyalty_ledger_live.points_delta,
+            customer_loyalty_ledger_live.expires_at,
             customer_loyalty_ledger_live.balance_after,
             customer_loyalty_ledger_live.reference_type,
             customer_loyalty_ledger_live.reference_id,
@@ -1109,8 +1196,7 @@ async function expireCustomerPoints(accountId, settings) {
 }
 
 async function expireAllCustomerPoints(settings) {
-  const loyaltyConfig = settings || await getLoyaltyConfiguration();
-  if (!loyaltyExpirationDays(loyaltyConfig)) return 0;
+  const loyaltyConfig = settings || null;
   const [rows] = await pool.execute(
     "SELECT id FROM customer_loyalty_accounts_live WHERE points_balance > 0 ORDER BY id"
   );
@@ -1127,7 +1213,6 @@ async function expireCustomerPointsInTransaction(connection, accountId, settings
   if (!Number.isInteger(loyaltyAccountId) || loyaltyAccountId <= 0) {
     return { pointsExpired: 0, pointsBalance: 0 };
   }
-  const loyaltyConfig = settings || await getLoyaltyConfiguration();
   const [accountRows] = await connection.execute(
     `SELECT id, user_id, points_balance
      FROM customer_loyalty_accounts_live
@@ -1138,38 +1223,71 @@ async function expireCustomerPointsInTransaction(connection, accountId, settings
   const account = accountRows[0];
   if (!account) return { pointsExpired: 0, pointsBalance: 0 };
   const currentBalance = Number(account.points_balance || 0);
-  if (currentBalance <= 0 || !loyaltyExpirationDays(loyaltyConfig)) {
+  if (currentBalance <= 0) {
     return { pointsExpired: 0, pointsBalance: currentBalance };
   }
 
   const [ledgerRows] = await connection.execute(
-    `SELECT id, action, points_delta, created_at
+    `SELECT id, action, points_delta, created_at, expires_at, reference_type, reference_id
      FROM customer_loyalty_ledger_live
      WHERE customer_account_id = ?
      ORDER BY created_at ASC, id ASC`,
     [loyaltyAccountId]
   );
-  const pointsExpired = Math.min(
-    currentBalance,
-    calculateExpiredLoyaltyPoints(ledgerRows, loyaltyConfig, now || new Date())
-  );
+  const expiredLots = calculateExpiredLoyaltyPointAllocations(ledgerRows, null, now || new Date());
+  const pointsExpired = Math.min(currentBalance, expiredLots.reduce((sum, lot) => sum + lot.points, 0));
   if (pointsExpired <= 0) {
     return { pointsExpired: 0, pointsBalance: currentBalance };
   }
 
   const pointsBalance = currentBalance - pointsExpired;
-  const expirationDays = loyaltyExpirationDays(loyaltyConfig);
   await connection.execute(
     "UPDATE customer_loyalty_accounts_live SET points_balance = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
     [pointsBalance, loyaltyAccountId]
   );
-  await connection.execute(
-    `INSERT INTO customer_loyalty_ledger_live
-     (customer_account_id, user_id, action, points_delta, balance_after, reference_type, note)
-     VALUES (?, ?, 'expired', ?, ?, 'expiration', ?)`,
-    [loyaltyAccountId, account.user_id, -pointsExpired, pointsBalance, "Points expired after " + expirationDays + " days"]
-  );
+  let balanceAfterExpiration = currentBalance;
+  for (const lot of expiredLots) {
+    const expiredFromLot = Math.min(Number(lot.points || 0), balanceAfterExpiration);
+    if (expiredFromLot <= 0) continue;
+    balanceAfterExpiration -= expiredFromLot;
+    await connection.execute(
+      `INSERT INTO customer_loyalty_ledger_live
+       (customer_account_id, user_id, action, points_delta, balance_after, reference_type, reference_id, note)
+       VALUES (?, ?, 'expired', ?, ?, 'expiration', ?, ?)`,
+      [loyaltyAccountId, account.user_id, -expiredFromLot, balanceAfterExpiration, String(lot.ledgerId), "Points expired on their assigned expiration date"]
+    );
+  }
   return { pointsExpired, pointsBalance };
+}
+
+async function ensureCustomerLedgerExpiration() {
+  try {
+    await pool.execute("ALTER TABLE customer_loyalty_ledger_live ADD COLUMN expires_at DATETIME DEFAULT NULL AFTER points_delta");
+  } catch (error) {
+    if (!error || error.code !== "ER_DUP_FIELDNAME") throw error;
+  }
+  try {
+    await pool.execute("ALTER TABLE customer_loyalty_ledger_live ADD INDEX idx_customer_loyalty_ledger_expiration (customer_account_id, expires_at)");
+  } catch (error) {
+    if (!error || error.code !== "ER_DUP_KEYNAME") throw error;
+  }
+
+  // Keep the data backfill on its own migration marker. Future loyalty schema
+  // upgrades must not reclassify older credits that were intentionally set to
+  // never expire after this initial snapshot.
+  await ensurePersistentSchemaInitialization(
+    "customer-loyalty-expiration-snapshot-v1",
+    "sakamoto:customer-loyalty-expiration-v1",
+    async function () {
+      const settings = await getLoyaltyConfiguration();
+      const days = loyaltyExpirationDays(settings);
+      if (days) {
+        await pool.execute(
+          "UPDATE customer_loyalty_ledger_live SET expires_at = DATE_ADD(created_at, INTERVAL " + days + " DAY) WHERE points_delta > 0 AND expires_at IS NULL"
+        );
+      }
+    }
+  );
 }
 
 async function ensureCustomerLedgerActionEnum() {
@@ -1575,6 +1693,8 @@ function formatLedgerTransaction(row) {
     points_amount: pointsDelta,
     pointsDelta,
     points_delta: pointsDelta,
+    expiresAt: row.expires_at ? dateToIso(row.expires_at) : null,
+    expires_at: row.expires_at ? dateToIso(row.expires_at) : null,
     balanceAfter: Number(row.balance_after || 0),
     balance_after: Number(row.balance_after || 0),
     direction: pointsDelta >= 0 ? "credit" : "debit",
@@ -1650,6 +1770,9 @@ async function expirePendingRewardClaimsInTransaction(connection, options) {
      FOR UPDATE`,
     values
   );
+  const pointExpiresAtSql = claimRows.length
+    ? loyaltyExpirationSql(await getLoyaltyConfiguration())
+    : "NULL";
   const expiredClaims = [];
 
   for (const claim of claimRows) {
@@ -1681,8 +1804,8 @@ async function expirePendingRewardClaimsInTransaction(connection, options) {
       );
       await connection.execute(
         `INSERT INTO customer_loyalty_ledger_live
-         (customer_account_id, user_id, action, points_delta, balance_after, reference_type, reference_id, idempotency_key, note)
-         VALUES (?, ?, 'adjusted', ?, ?, 'reward_qr_expired', ?, ?, ?)`,
+         (customer_account_id, user_id, action, points_delta, expires_at, balance_after, reference_type, reference_id, idempotency_key, note)
+         VALUES (?, ?, 'adjusted', ?, ${pointExpiresAtSql}, ?, 'reward_qr_expired', ?, ?, ?)`,
         [
           loyaltyAccountId,
           account.user_id || claim.user_id,

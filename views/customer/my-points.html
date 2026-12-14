@@ -163,6 +163,52 @@
       font-weight: 850;
     }
 
+    .points-expiration {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 650;
+    }
+
+    .points-expiration p {
+      margin: 0;
+    }
+
+    .points-expiration details {
+      margin-top: 8px;
+    }
+
+    .points-expiration summary {
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .points-expiration-list {
+      display: grid;
+      gap: 8px;
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .points-expiration-list li {
+      display: grid;
+      gap: 2px;
+      padding-top: 8px;
+      border-top: 1px solid var(--soft-border);
+      font-weight: 500;
+    }
+
+    .points-expiration-list strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
     .section-header {
       min-height: 54px;
       display: flex;
@@ -348,6 +394,13 @@
             <strong data-current-balance>0 Points</strong>
           </div>
         </div>
+        <div class="points-expiration" data-points-expiration hidden aria-live="polite">
+          <p data-expiration-summary></p>
+          <details data-expiration-details hidden>
+            <summary>View point expiration details</summary>
+            <ul class="points-expiration-list" data-expiration-batches></ul>
+          </details>
+        </div>
       </section>
 
       <section class="panel" aria-labelledby="points-history-title">
@@ -402,7 +455,51 @@
       page.querySelector("[data-total-points]").textContent = pointsLabel(points);
       page.querySelector("[data-total-earned]").textContent = pointsLabel(totalEarned);
       page.querySelector("[data-current-balance]").textContent = pointsLabel(points);
+      renderPointExpiration(data.expiration || {}, points);
       renderHistory(data.transactions || []);
+    }
+
+    function renderPointExpiration(expiration, availableBalance) {
+      const panel = page.querySelector("[data-points-expiration]");
+      const summary = page.querySelector("[data-expiration-summary]");
+      const details = page.querySelector("[data-expiration-details]");
+      const list = page.querySelector("[data-expiration-batches]");
+      const batches = Array.isArray(expiration.batches) ? expiration.batches : [];
+      const nextExpirationAt = expiration.nextExpirationAt || expiration.next_expiration_at || "";
+      const expiringWithin30Days = Number(expiration.expiringWithin30Days ?? expiration.expiring_within_30_days ?? 0);
+      const nextExpirationPoints = Number(expiration.nextExpirationPoints ?? expiration.next_expiration_points ?? 0);
+      const nonExpiringPoints = Number(expiration.nonExpiringPoints ?? expiration.non_expiring_points ?? 0);
+
+      if (!nextExpirationAt && nonExpiringPoints <= 0 && Number(availableBalance || 0) <= 0) {
+        panel.hidden = true;
+        return;
+      }
+
+      if (expiringWithin30Days > 0) {
+        summary.textContent = pointsLabel(expiringWithin30Days) + (expiringWithin30Days === 1 ? " expires" : " expire") + " within 30 days. Next: " +
+          pointsLabel(nextExpirationPoints) + " on " + formatDateOnly(nextExpirationAt) + ".";
+      } else if (nextExpirationAt) {
+        summary.textContent = "Next expiration: " + pointsLabel(nextExpirationPoints) + " on " + formatDateOnly(nextExpirationAt) + ".";
+      } else if (nonExpiringPoints > 0) {
+        summary.textContent = "Your available points do not expire.";
+      } else {
+        summary.textContent = "No available points are close to expiration.";
+      }
+
+      const rows = batches.map(function (batch) {
+        const points = Number(batch.points || 0);
+        const earnedAt = batch.earnedAt || batch.earned_at || "";
+        const expiresAt = batch.expiresAt || batch.expires_at || "";
+        return [
+          "<li><strong>", escapeHtml(pointsLabel(points)), "</strong>",
+          earnedAt ? "<span>Earned: " + escapeHtml(formatDateOnly(earnedAt)) + "</span>" : "",
+          expiresAt ? "<span>Expires: " + escapeHtml(formatDateOnly(expiresAt)) + "</span>" : "<span>Do not expire</span>",
+          "</li>"
+        ].join("");
+      });
+      list.innerHTML = rows.join("");
+      details.hidden = rows.length === 0;
+      panel.hidden = false;
     }
 
     function renderHistory(transactions) {
@@ -423,10 +520,12 @@
         const description = transaction.description || transaction.refundReason || transaction.refund_reason || transaction.note || "";
         const balanceAfter = Number(transaction.balanceAfter ?? transaction.balance_after ?? 0);
         const createdAt = transaction.createdAt || transaction.created_at || "";
+        const expiresAt = transaction.expiresAt || transaction.expires_at || "";
         const meta = [
           referenceId ? "Receipt: " + referenceId : "",
           refundReference ? "Refund: " + refundReference : "",
           description && description !== relatedName ? description : "",
+          delta > 0 && expiresAt ? "Expires: " + formatDateOnly(expiresAt) : "",
           "Balance: " + pointsLabel(balanceAfter)
         ].filter(Boolean);
         return [
@@ -535,6 +634,16 @@
       return new Intl.DateTimeFormat("en-PH", {
         dateStyle: "medium",
         timeStyle: "short"
+      }).format(date);
+    }
+
+    function formatDateOnly(value) {
+      if (!value) return "Date unavailable";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Date unavailable";
+      return new Intl.DateTimeFormat("en-PH", {
+        dateStyle: "medium",
+        timeZone: "Asia/Manila"
       }).format(date);
     }
 

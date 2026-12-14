@@ -11,6 +11,7 @@ const { assertActiveBranch } = require("../utils/branchStatus");
 const { createAsyncValueCache } = require("../utils/asyncValueCache");
 const env = require("../config/env");
 const { getStoreConfiguration } = require("./storeConfigurationService");
+const { getLoyaltyConfiguration, loyaltyExpirationSql } = require("./loyaltyConfigurationService");
 const {
   addCustomerPointsInTransaction,
   calculateLoyaltyPointsForPurchase,
@@ -5277,6 +5278,9 @@ async function restoreVoidedRewardPoints(connection, transaction) {
      FOR UPDATE`,
     [transaction.id]
   );
+  const restoreExpiresAtSql = claimRows.length
+    ? loyaltyExpirationSql(await getLoyaltyConfiguration())
+    : "NULL";
   const restorations = [];
   for (const claim of claimRows) {
     const accountId = nullablePositiveId(claim.customer_account_id);
@@ -5307,9 +5311,9 @@ async function restoreVoidedRewardPoints(connection, transaction) {
     );
     await connection.execute(
       `INSERT INTO customer_loyalty_ledger_live
-       (customer_account_id, user_id, store_id, store_name, action, points_delta, balance_after,
+       (customer_account_id, user_id, store_id, store_name, action, points_delta, expires_at, balance_after,
         reference_type, reference_id, idempotency_key, note)
-       VALUES (?, ?, ?, ?, 'adjusted', ?, ?, 'reward_void', ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, 'adjusted', ?, ${restoreExpiresAtSql}, ?, 'reward_void', ?, ?, ?)`,
       [
         accountId,
         account.user_id,

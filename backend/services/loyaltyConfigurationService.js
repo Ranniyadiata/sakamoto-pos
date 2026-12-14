@@ -1,9 +1,11 @@
 const { getStoreConfiguration } = require("./storeConfigurationService");
 const {
   LOYALTY_DEFAULTS,
+  calculateExpiredLoyaltyPointAllocations,
   calculateExpiredLoyaltyPoints,
   calculateLoyaltyPointsFromConfiguration,
   loyaltyExpirationDays,
+  loyaltyExpirationSql,
   normalizeLoyaltyConfiguration
 } = require("./loyaltyPolicy");
 
@@ -19,10 +21,12 @@ async function calculateLoyaltyPointsForPurchase(totalAmount, settings) {
 
 module.exports = {
   LOYALTY_DEFAULTS,
+  calculateExpiredLoyaltyPointAllocations,
   calculateExpiredLoyaltyPoints,
   calculateLoyaltyPointsForPurchase,
   calculateLoyaltyPointsFromConfiguration,
   getLoyaltyConfiguration,
   loyaltyExpirationDays,
+  loyaltyExpirationSql,
   normalizeLoyaltyConfiguration
 };
