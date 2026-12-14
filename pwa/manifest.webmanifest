@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Sakamoto POS",
-  "short_name": "POS",
+  "name": "Sakamoto Convenience Store",
+  "short_name": "Sakamoto Convenience Store",
   "description": "Sakamoto Convenience Store point-of-sale system.",
   "start_url": "/views/auth/login.html",
   "scope": "/",
