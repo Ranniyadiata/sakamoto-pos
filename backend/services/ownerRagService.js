@@ -131,6 +131,10 @@ async function answerQuestion(settings, fetchImpl, chunks, input, retrievalIndex
     return { reply: OUT_OF_SCOPE_REPLY, sources: [] };
   }
 
+  if (isBroadPageOverviewQuestion(question)) {
+    return answerPageOverview(settings, fetchImpl, chunks, input, role, roleLabel);
+  }
+
   const hasConversationContext = history.some((message) =>
     message.role === "user" && !isTrivialConversationMessage(message.content) &&
     !isShortContextOnlyQuestion(message.content)
@@ -263,6 +267,88 @@ async function answerQuestion(settings, fetchImpl, chunks, input, retrievalIndex
     reply: cleanReply(reply),
     sources: uniqueSources(retrieved)
   };
+}
+
+function isBroadPageOverviewQuestion(question) {
+  const text = String(question || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const asksForOverview = /\b(?:purpose|overview|explain|understand|use|uses|used for|function|functions|gamit|silbi|meaning|what .* do)\b/.test(text);
+  const refersToManyPages = /\b(?:each|every|all|bawat|lahat|mga)\b.{0,90}\b(?:pages?|screens?|modules?|pahina)\b|\b(?:pages?|screens?|modules?|pahina)\b.{0,90}\b(?:each|every|all|bawat|lahat)\b/.test(text);
+  return asksForOverview && refersToManyPages;
+}
+
+async function answerPageOverview(settings, fetchImpl, chunks, input, role, roleLabel) {
+  const permissionGroups = Array.isArray(input.allowedPermissionGroups)
+    ? new Set(input.allowedPermissionGroups.map((value) => String(value)))
+    : null;
+  const visibleChunks = (chunks || []).filter((chunk) => chunk && chunk.role === role &&
+    (permissionGroups === null || permissionGroups.has(String(chunk.permission_group || ""))) &&
+    !(chunk.branch_access === "assigned_only" && input.availableAllStores === true));
+  const pages = new Map();
+  for (const chunk of visibleChunks) {
+    const key = chunk.document_id || chunk.page_name;
+    if (!key) continue;
+    if (!pages.has(key)) {
+      pages.set(key, {
+        pageName: String(chunk.page_name || "").trim(),
+        module: String(chunk.module || "Other").trim() || "Other",
+        verification: String(chunk.verification_status || "").trim(),
+        purpose: [],
+        overview: []
+      });
+    }
+    const page = pages.get(key);
+    const heading = String(chunk.heading || "");
+    const body = String(chunk.content || "").replace(/^#{1,3}\s+[^\r\n]*(?:\r?\n|$)/, "").trim();
+    if (/^\s*1\.?\s*Purpose\s*$/i.test(heading) && body) page.purpose.push(body);
+    else if (/^\s*2\.?\s*Page Overview\s*$/i.test(heading) && body) page.overview.push(body);
+  }
+
+  const grouped = new Map();
+  for (const page of pages.values()) {
+    const description = (page.purpose.length ? page.purpose : page.overview)
+      .join(" ").replace(/\s+/g, " ").trim();
+    if (!page.pageName || !description) continue;
+    if (!grouped.has(page.module)) grouped.set(page.module, []);
+    grouped.get(page.module).push({
+      name: page.pageName,
+      description: description.slice(0, 320),
+      verification: page.verification
+    });
+  }
+  const modules = Array.from(grouped.keys()).sort((left, right) => left.localeCompare(right));
+  modules.forEach((module) => grouped.get(module).sort((left, right) => left.name.localeCompare(right.name)));
+  if (!modules.length) {
+    return {
+      reply: "I couldn’t find verified page-purpose documentation for the pages available to this account. Ask me about a specific module or page and I’ll check its documentation.",
+      sources: []
+    };
+  }
+
+  const overviewContext = modules.map((module) => "Module: " + module + "\n" + grouped.get(module)
+    .map((page) => "- " + page.name + ": " + page.description +
+      (page.verification && page.verification !== "fully_verified" ? " (documentation may be incomplete)" : ""))
+    .join("\n")).join("\n\n").slice(0, MAX_CONTEXT_CHARS * 2);
+  const contents = [{
+    role: "user",
+    parts: [{
+      text: "The user asks for the purpose of each page available to their current " + roleLabel + " role. Give a concise overview grouped by module and include every page present in the supplied list, with one short, factual purpose per page. If the full list is long, keep descriptions brief; do not ask which page they mean. Mention that they can ask to expand any module. Only use these role-filtered documentation excerpts.\n\n" + overviewContext
+    }]
+  }];
+  const generationConfig = { maxOutputTokens: 2200 };
+  try {
+    const reply = typeof input.onToken === "function"
+      ? await streamText(settings, fetchImpl, systemInstructionFor(roleLabel), contents, generationConfig, input.onToken, roleLabel, input.signal, input.onUsage, input.onRequest)
+      : await generateText(settings, fetchImpl, systemInstructionFor(roleLabel), contents, generationConfig, roleLabel, input.signal, input.onUsage, input.onRequest);
+    return { reply: cleanReply(reply), sources: [] };
+  } catch (error) {
+    if (input.signal && input.signal.aborted) throw requestError(499, TEMPORARY_AI_ERROR);
+    const reply = "Here’s a page-purpose overview for your " + roleLabel + " workspace, grouped by module:\n\n" +
+      modules.map((module) => "**" + module.replace(/[-_]/g, " ") + "**\n" + grouped.get(module)
+        .map((page) => "- **" + page.name + "** — " + page.description).join("\n"))
+        .join("\n\n") + "\n\nAsk me to expand any module for more detail.";
+    if (typeof input.onToken === "function") input.onToken(reply);
+    return { reply, sources: [] };
+  }
 }
 
 function systemInstructionFor(roleLabel) {
