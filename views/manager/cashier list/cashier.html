@@ -849,7 +849,8 @@
                   </label>
                   <label class="field">
                     <span>Phone</span>
-                    <input type="tel" name="phone" autocomplete="tel" inputmode="tel" pattern="(09\d{9}|\+639\d{9})" required>
+                    <input type="tel" name="phone" autocomplete="tel" inputmode="tel" pattern="(09\\d{9}|\\+639\\d{9})" aria-describedby="cashier-phone-message" required>
+                    <small class="field-message" id="cashier-phone-message" data-phone-message aria-live="polite"></small>
                   </label>
                 </div>
                 <section class="stores-access" data-branch-assignment-section>
@@ -974,6 +975,9 @@ const bulkStatusButton = page.querySelector("[data-bulk-status]");
       const cashierForm = page.querySelector("[data-cashier-form]");
       const emailInput = cashierForm.elements.email;
       const emailMessage = page.querySelector("[data-email-message]");
+      const phoneInput = cashierForm.elements.phone;
+      const phoneMessage = page.querySelector("[data-phone-message]");
+      let phoneValidationAttempted = false;
       const formTitle = page.querySelector("[data-form-title]");
       const saveLabel = page.querySelector("[data-save-label]");
       const branchAssignmentHelp = page.querySelector("[data-branch-assignment-help]");
@@ -1176,6 +1180,24 @@ const bulkStatusButton = page.querySelector("[data-bulk-status]");
         emailInput.classList.toggle("field-invalid", type === "error");
         emailInput.classList.toggle("field-valid", type === "success");
         emailInput.setAttribute("aria-invalid", type === "error" ? "true" : "false");
+      }
+
+      function setPhoneMessage(text, type) {
+        phoneMessage.textContent = text || "";
+        phoneMessage.classList.toggle("error", type === "error");
+        phoneInput.classList.toggle("field-invalid", type === "error");
+        phoneInput.setAttribute("aria-invalid", type === "error" ? "true" : "false");
+      }
+
+      function updatePhoneValidationMessage() {
+        if (!phoneValidationAttempted) return;
+        if (phoneInput.validity.valid) {
+          setPhoneMessage("", "");
+        } else {
+          setPhoneMessage(phoneInput.value.trim()
+            ? "Enter an 11-digit mobile number starting with 09, or use +639XXXXXXXXX."
+            : "Phone number is required.", "error");
+        }
       }
 
       async function validateCashierEmail() {
@@ -1562,6 +1584,8 @@ const bulkStatusButton = page.querySelector("[data-bulk-status]");
         lastValidatedEmail = "";
         branchSearch.value = "";
         selectedBranchDraft = [];
+        phoneValidationAttempted = false;
+        setPhoneMessage("", "");
         setEmailMessage("", "");
         renderBranchAssignmentControls();
         setSelectedBranches([]);
@@ -1579,6 +1603,8 @@ const bulkStatusButton = page.querySelector("[data-bulk-status]");
         lastValidatedEmail = "";
         branchSearch.value = "";
         selectedBranchDraft = [];
+        phoneValidationAttempted = false;
+        setPhoneMessage("", "");
         setEmailMessage("", "");
         renderBranchAssignmentControls();
 
@@ -1780,9 +1806,16 @@ function updateBulkActions() {
         setSelectedBranches(selectedBranchDraft);
       });
 
-      cashierForm.elements.phone.addEventListener("input", function () {
-        cashierForm.elements.phone.value = sanitizePhone(cashierForm.elements.phone.value);
+      phoneInput.addEventListener("input", function () {
+        phoneInput.value = sanitizePhone(phoneInput.value);
+        updatePhoneValidationMessage();
       });
+
+      cashierForm.addEventListener("invalid", function (event) {
+        if (event.target !== phoneInput) return;
+        phoneValidationAttempted = true;
+        updatePhoneValidationMessage();
+      }, true);
 
       emailInput.addEventListener("input", function () {
         emailInput.value = normalizeEmail(emailInput.value);
