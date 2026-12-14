@@ -1892,10 +1892,16 @@ saveNotificationEmailPreferences(preferences) {
     poll();
   }
 
+  function persistInstalledAppSession() {
+    if (isAuthPage() || !isInstalledPwa() || !authHeaders().Authorization) return;
+    request("/api/auth/session-status?remember=1").catch(function () {});
+  }
+
   function isAuthPage() {
     return /\/views\/auth\/|\/login(?:$|[?#])/i.test(String(window.location.pathname || ""));
   }
 
+  persistInstalledAppSession();
   startInventorySyncPolling();
 
 })();

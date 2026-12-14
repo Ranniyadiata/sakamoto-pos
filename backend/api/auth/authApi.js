@@ -96,6 +96,9 @@ router.get("/session-status", async (req, res, next) => {
       "Pragma": "no-cache",
       "Expires": "0"
     });
+    if (req.query.remember === "1" && state.authenticated && state.token) {
+      attachSessionCookie(res, state.token, true);
+    }
     res.json({
       authenticated: state.authenticated,
       locked: state.locked,
