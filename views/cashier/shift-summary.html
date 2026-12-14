@@ -3979,6 +3979,10 @@
         popup.document.open();
         popup.document.write(html);
         popup.document.close();
+        popup.addEventListener("afterprint", function () {
+          try { window.focus(); } catch (error) {}
+          try { popup.close(); } catch (error) {}
+        }, { once: true });
         popup.focus();
         popup.print();
       }

@@ -5,6 +5,7 @@
   const roleBase = getRoleBase();
   const BACKGROUND_REQUEST_TIMEOUT_MS = 8000;
   const REPORT_REQUEST_TIMEOUT_MS = 45000;
+  let cashierBranchesRequest = null;
 
   window.SakamotoApi = {
     getActivityLogs(params) {
@@ -22,16 +23,18 @@
       return download("/api/owner/activity-logs/export.pdf" + queryString(params || {}));
     },
     login(credentials, options) {
-      const payload = Object.assign({}, credentials || {}, { remember: Boolean(options && options.remember) });
+      const remember = shouldRememberSession(options);
+      const payload = Object.assign({}, credentials || {}, { remember: remember });
       return request("/api/auth/login", { method: "POST", body: JSON.stringify(payload) }).then(function (result) {
-        saveSession(result, options && options.remember);
+        saveSession(result, remember);
         return result;
       });
     },
     customerLogin(credentials, options) {
-      const payload = Object.assign({}, credentials || {}, { remember: Boolean(options && options.remember) });
+      const remember = shouldRememberSession(options);
+      const payload = Object.assign({}, credentials || {}, { remember: remember });
       return request("/api/auth/customer-login", { method: "POST", body: JSON.stringify(payload) }).then(function (result) {
-        saveSession(result, options && options.remember);
+        saveSession(result, remember);
         return result;
       });
     },
@@ -49,22 +52,24 @@
     },
     googleAuth(credential, options) {
       const payload = typeof credential === "string" ? { credential: credential } : Object.assign({}, credential || {});
-      payload.remember = Boolean(options && options.remember);
+      const remember = shouldRememberSession(options);
+      payload.remember = remember;
       return request("/api/auth/google", {
         method: "POST",
         body: JSON.stringify(payload)
       }).then(function (result) {
-        if (result && result.token) saveSession(result, options && options.remember);
+        if (result && result.token) saveSession(result, remember);
         return result;
       });
     },
     completeGoogleCustomerRegistration(profile, options) {
-      const payload = Object.assign({}, profile || {}, { remember: Boolean(options && options.remember) });
+      const remember = shouldRememberSession(options);
+      const payload = Object.assign({}, profile || {}, { remember: remember });
       return request("/api/auth/customer-google/complete-registration", {
         method: "POST",
         body: JSON.stringify(payload)
       }).then(function (result) {
-        saveSession(result, options && options.remember);
+        saveSession(result, remember);
         return result;
       });
     },
@@ -78,14 +83,19 @@
       return request("/api/auth/switch-account/hold", { method: "POST", body: JSON.stringify(payload || {}) });
     },
     switchCashierAccount(credentials) {
-      const payload = Object.assign({}, credentials || {}, { remember: isRememberedSession() });
+      const remember = isRememberedSession() || isInstalledPwa();
+      const payload = Object.assign({}, credentials || {}, { remember: remember });
       return request("/api/auth/switch-account", { method: "POST", body: JSON.stringify(payload) }).then(function (result) {
-        saveSession(result, isRememberedSession());
+        saveSession(result, remember);
         return result;
       });
     },
     getCashierBranches() {
-      return request("/api/auth/branches");
+      if (cashierBranchesRequest) return cashierBranchesRequest;
+      cashierBranchesRequest = request("/api/auth/branches").finally(function () {
+        cashierBranchesRequest = null;
+      });
+      return cashierBranchesRequest;
     },
     selectCashierBranch(branchId) {
       return request("/api/auth/select-branch", {
@@ -1754,6 +1764,20 @@ saveNotificationEmailPreferences(preferences) {
       otherStorage.removeItem("sakamotoAuthToken");
       otherStorage.removeItem("sakamotoUser");
     } catch (error) {}
+  }
+
+  function shouldRememberSession(options) {
+    return Boolean(options && options.remember) || isInstalledPwa();
+  }
+
+  function isInstalledPwa() {
+    try {
+      return Boolean(
+        window.matchMedia && window.matchMedia("(display-mode: standalone)").matches
+      ) || navigator.standalone === true;
+    } catch (error) {
+      return false;
+    }
   }
 
   function saveUser(user) {

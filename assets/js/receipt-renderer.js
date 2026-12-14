@@ -322,6 +322,14 @@
     } catch (error) {
       logDebug(debug, "Print asset readiness wait failed", error && error.message || error);
     }
+    printWindow.addEventListener("afterprint", function () {
+      try {
+        if (printWindow.opener && !printWindow.opener.closed) printWindow.opener.focus();
+      } catch (error) {}
+      try {
+        printWindow.close();
+      } catch (error) {}
+    }, { once: true });
     printWindow.focus();
     printWindow.print();
   }

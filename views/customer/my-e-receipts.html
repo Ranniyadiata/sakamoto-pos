@@ -140,7 +140,7 @@
   <script src="../../assets/js/api.js?v=customer-e-receipts-5&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
   <script src="../../assets/vendor/qrcode-generator.js?v=2.0.4"></script>
   <script src="../../assets/js/receipt-qr.js?v=single-qr-label-1"></script>
-  <script src="../../assets/js/receipt-renderer.js?v=offline-reference-4"></script>
+  <script src="../../assets/js/receipt-renderer.js?v=offline-reference-4&close-print-popup=20261214-1"></script>
   <script>
     (function () {
       const tableBody = document.querySelector(".report-table tbody");
@@ -333,15 +333,7 @@
           printWindow.document.write(html);
           printWindow.document.close();
           receiptActionStatus.textContent = "Choose a printer in the print dialog.";
-          const launchPrintDialog = function () {
-            printWindow.focus();
-            printWindow.print();
-          };
-          if (printWindow.document.readyState === "complete") {
-            window.setTimeout(launchPrintDialog, 0);
-          } else {
-            printWindow.addEventListener("load", launchPrintDialog, { once: true });
-          }
+          window.SakamotoReceiptRenderer.printReceiptWindowWhenReady(printWindow);
         } catch (error) {
           if (printWindow && !printWindow.closed) printWindow.close();
           receiptActionStatus.textContent = error && error.message || "Unable to open the print dialog. Please try again.";

@@ -473,13 +473,13 @@
     </div>
   </section>
 
-  <script src="../../assets/js/api.js?v=authorization-errors-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4"></script>
+  <script src="../../assets/js/api.js?v=authorization-errors-1&owner-ai-stream-20261129-1&owner-chat-context-20261129-4&pwa-session-resume=20261214-1"></script>
   <script src="../../assets/js/barcode-scanner-detector.js?v=timed-scan-1"></script>
   <script src="assets/cashier-lock.js?v=cashier-lock-9"></script>
   <script src="../../assets/vendor/qrcode-generator.js?v=2.0.4"></script>
   <script src="../../assets/js/receipt-qr.js?v=single-qr-label-1"></script>
-  <script src="../../assets/js/receipt-renderer.js?v=offline-reference-4"></script>
-  <script src="assets/cashier.js?v=cashier-account-branch-stock-1"></script>
+  <script src="../../assets/js/receipt-renderer.js?v=offline-reference-4&close-print-popup=20261214-1"></script>
+  <script src="assets/cashier.js?v=cashier-account-branch-stock-1&preserve-branch-on-resume=20261214-1"></script>
   <script src="../../assets/js/offline-sales.js?v=variant-master-availability-1"></script>
   <script src="../../assets/js/offline-approvals.js?v=offline-void-approval-5"></script>
   <script>
@@ -610,7 +610,7 @@
     let holdSaleProcessing = false;
     let holdSaleForBranchSwitch = false;
     let selectedDiscountAuthorization = null;
-    let productsReady = loadProducts();
+    let productsReady = Promise.resolve();
     let receiptConfiguration = {};
     let receiptConfigurationReady = loadReceiptConfiguration().then(function (result) {
       updateTotals();
@@ -894,6 +894,7 @@
     }
     twoColumnLayout.addEventListener("change", syncSalePanelHeight);
     bindInventoryRefresh(refreshProductsRealtime);
+    productsReady = refreshProductsRealtime();
     focusSearch();
     window.addEventListener("load", focusSearch);
 
@@ -972,6 +973,11 @@
         }
         if (!error.status && await loadCachedBranchProducts(cachedUser, cachedBranchId)) {
           showSearchWarning("Offline mode: using this cashier's last saved branch inventory.");
+          return;
+        }
+        if ((!error.status || error.status >= 500) && products.length &&
+            loadedProductsBranchId === cachedBranchId && Number.isInteger(cachedBranchId)) {
+          showSearchWarning("Could not refresh this branch's inventory. The last loaded product list is still available; try refreshing again.");
           return;
         }
         products = [];
@@ -1298,9 +1304,9 @@
       return formatMoney(amount) + (name ? " (" + name + ")" : "");
     }
 
-    function refreshProductsRealtime() {
+    function refreshProductsRealtime(options) {
       if (productRefreshInFlight) {
-        productRefreshQueued = true;
+        if (options && options.queueIfBusy) productRefreshQueued = true;
         return productsReady;
       }
 
@@ -1317,10 +1323,10 @@
 
     function bindInventoryRefresh(refresh) {
       window.addEventListener("sakamoto:inventory-updated", function () {
-        refresh();
+        refresh({ queueIfBusy: true });
       });
       window.addEventListener("storage", function (event) {
-        if (event.key === "sakamotoInventoryUpdatedAt") refresh();
+        if (event.key === "sakamotoInventoryUpdatedAt") refresh({ queueIfBusy: true });
       });
       window.addEventListener("focus", refresh);
       document.addEventListener("visibilitychange", function () {

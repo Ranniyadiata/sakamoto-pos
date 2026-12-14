@@ -1538,6 +1538,7 @@
     const changePasswordToggle = page.querySelector("[data-change-password-toggle]");
     const currentPasswordField = page.querySelector("[data-current-password-field]");
     let dashboardData = null;
+    let dashboardLoadInFlight = null;
     let rewardQrCountdownTimer = null;
     let rewardQrStatusTimer = null;
     let editProfileSnapshot = null;
@@ -1636,20 +1637,24 @@
       restoreRewardFromHash();
     });
 
-    async function loadDashboard() {
-      try {
-        dashboardData = await requestJson("/api/customer/dashboard");
+    function loadDashboard() {
+      if (dashboardLoadInFlight) return dashboardLoadInFlight;
+      dashboardLoadInFlight = requestJson("/api/customer/dashboard").then(function (data) {
+        dashboardData = data;
         renderDashboard(dashboardData);
         return dashboardData;
-      } catch (error) {
+      }).catch(function (error) {
         if (/authentication|required|unauthorized/i.test(error.message)) {
           clearSession();
           window.location.href = "../auth/customer-login.html";
-          return;
+          return null;
         }
         setMessage(error.message, "error");
         return null;
-      }
+      }).finally(function () {
+        dashboardLoadInFlight = null;
+      });
+      return dashboardLoadInFlight;
     }
 
     function renderDashboard(data) {

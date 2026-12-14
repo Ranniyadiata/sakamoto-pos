@@ -193,7 +193,6 @@
 
   function refreshAccountBranchData() {
     document.querySelectorAll("[data-cashier-account-menu]").forEach(function (accountMount) {
-      setAccountBranchName(accountMount, "Refreshing branch...");
       refreshBranchAccess(accountMount);
       refreshCurrentBranchName(accountMount);
     });
@@ -237,12 +236,26 @@
           return Number(branch && (branch.id || branch.storeId || branch.store_id)) === storeId;
         });
         const name = firstText(currentBranch && currentBranch.name, currentBranch && currentBranch.branchName, currentBranch && currentBranch.branch_name);
-        if (!name) throw new Error("Unable to load the selected current branch.");
-        setAccountBranchName(accountMount, name);
+        const knownName = firstText(name, user.activeBranchName, user.active_branch_name, user.branchName, user.branch_name, user.storeName, user.store_name);
+        if (!knownName) throw new Error("Unable to load the selected current branch.");
+        setAccountBranchName(accountMount, knownName);
         renderAccountContext(accountMount);
       } catch (error) {
         if (Number(accountMount.dataset.currentBranchNameRequest) !== requestId) return;
-        setAccountBranchName(accountMount, "Unable to load branch");
+        const knownName = firstText(
+          accountMount.dataset.authoritativeBranchName,
+          user.activeBranchName,
+          user.active_branch_name,
+          user.branchName,
+          user.branch_name,
+          user.storeName,
+          user.store_name
+        );
+        if (knownName) {
+          setAccountBranchName(accountMount, knownName);
+        } else {
+          setAccountBranchName(accountMount, "Unable to load branch");
+        }
         console.error("Unable to refresh the current cashier branch.", error);
       }
     })();
