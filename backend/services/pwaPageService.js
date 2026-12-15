@@ -1,12 +1,13 @@
 const fs = require("fs");
 const path = require("path");
+const { injectSpeedInsights } = require("./speedInsightsService");
 
 const PWA_ASSET_VERSION = "pwa-2026-12-15-session-cookie-notice-2";
 const WORKSPACE_STYLESHEET_VERSION = "chart-palette-20261001-1";
 
 function injectPwaAssets(html) {
   const source = versionWorkspaceStylesheets(String(html || ""));
-  if (source.includes("data-sakamoto-pwa")) return source;
+  if (source.includes("data-sakamoto-pwa")) return injectSpeedInsights(source);
 
   const markup = [
     '<meta name="theme-color" content="#E11D48" data-sakamoto-pwa>',
@@ -20,7 +21,8 @@ function injectPwaAssets(html) {
     '<script src="/pwa/pwa.js?v=' + PWA_ASSET_VERSION + '" defer data-sakamoto-pwa></script>'
   ].join("");
 
-  return source.includes("</head>") ? source.replace("</head>", markup + "</head>") : markup + source;
+  const withPwa = source.includes("</head>") ? source.replace("</head>", markup + "</head>") : markup + source;
+  return injectSpeedInsights(withPwa);
 }
 
 function versionWorkspaceStylesheets(html) {

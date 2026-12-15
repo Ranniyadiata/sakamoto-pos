@@ -19,6 +19,7 @@
   "dependencies": {
     "@sparticuz/chromium": "158.0.0",
     "@vercel/blob": "2.9.0",
+    "@vercel/speed-insights": "^2.1.1",
     "bcryptjs": "^2.4.3",
     "compression": "^1.8.2",
     "cors": "^2.8.5",
