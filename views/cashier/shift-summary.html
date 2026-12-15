@@ -3144,8 +3144,6 @@
         });
       });
         exportSelect.addEventListener("change", function () {
-        if (exportSelect.value === "csv") exportCsv();
-        if (exportSelect.value === "excel") exportExcel();
         if (exportSelect.value === "pdf") exportPdf();
         exportSelect.value = "";
       });
@@ -3276,7 +3274,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18a8 8 0 1 1 5.66-13.66A8 8 0 0 1 10 18z"></path><path d="m16 16 5 5"></path></svg>
                     <input id="shift-table-search" type="search" placeholder="Search transactions" data-table-search>
                   </label>
-                  <select class="export-select" data-export aria-label="Export report"><option value="">Export</option><option value="excel">Excel</option><option value="pdf">PDF</option><option value="csv">CSV</option></select>
+                  <select class="export-select" data-export aria-label="Export report"><option value="">Export</option><option value="pdf">PDF</option></select>
                   <div class="fields-wrapper">
                     <button class="fields-button" type="button" aria-expanded="false" data-fields-button><span>Displayed Fields</span><span class="fields-chevron" aria-hidden="true"></span></button>
                     <div class="fields-panel" aria-label="Displayed fields">
