@@ -3439,6 +3439,16 @@
             offlineStatus.hidden = false;
           }
         } catch (error) {
+          const errorCode = error && (error.errorCode || error.response && error.response.code);
+          if (errorCode === "AUTH_TOKEN_INVALID") {
+            accessToken = "";
+            authScreen.hidden = false;
+            authSecret.value = "";
+            showError("Shift Summary authorization expired. Please request approval again.");
+            authSecret.focus();
+            reportPage.hidden = true;
+            return;
+          }
           tableBody.innerHTML = '<tr class="empty-row"><td colspan="8"><strong>Unable to load Shift Summary</strong><span>' + escapeHtml(error.message || "Request failed.") + '</span></td></tr>';
           chart.innerHTML = '<div class="chart-empty">Unable to load chart data.</div>';
           reportPage.hidden = false;

@@ -11,6 +11,7 @@ const {
   resolveAuthorizedApproverByPin
 } = require("./authorizationService");
 const { getStoreConfiguration } = require("./storeConfigurationService");
+const env = require("../config/env");
 const { nullablePositiveInteger, nullableText } = require("../utils/dataHelpers");
 const { httpError } = require("../utils/httpError");
 const { authorizationError } = require("../utils/authorizationErrors");
@@ -25,7 +26,6 @@ const {
 
 const ACTION_VIEW_SHIFT_SUMMARY = "View Shift Summary";
 const ACCESS_TOKEN_TTL_MS = 30 * 60 * 1000;
-const accessTokens = new Map();
 
 async function authorizeCashierShiftSummary(body, cashier) {
   await ensureShiftSummaryDependencies();
@@ -663,22 +663,20 @@ function summarizeReportRows(rows) {
 }
 
 function createAccessToken(context) {
-  cleanupExpiredTokens();
-  const token = crypto.randomBytes(32).toString("hex");
-  accessTokens.set(token, Object.assign({}, context, {
+  const claims = Object.assign({}, context, {
     expiresAt: Date.now() + ACCESS_TOKEN_TTL_MS
-  }));
-  return token;
+  });
+  const encodedClaims = Buffer.from(JSON.stringify(claims)).toString("base64url");
+  const signature = crypto.createHmac("sha256", shiftSummaryTokenSecret()).update(encodedClaims).digest("base64url");
+  return encodedClaims + "." + signature;
 }
 
 async function validateTokenContext(tokenValue, cashier, query) {
-  const token = tokenValue ? accessTokens.get(tokenValue) : null;
+  const token = decodeAccessToken(tokenValue);
   if (!token) throw authorizationError("tokenInvalid");
   if (Date.now() >= Number(token.expiresAt || 0)) {
-    accessTokens.delete(tokenValue);
     throw authorizationError("tokenInvalid");
   }
-  cleanupExpiredTokens();
   const cashierId = nullablePositiveInteger(cashier && cashier.id);
   if (!cashierId || cashierId !== Number(token.cashierId)) {
     throw authorizationError("tokenInvalid");
@@ -778,11 +776,25 @@ async function requireActiveStore(storeId) {
   if (!rows.length) throw httpError(403, "The selected branch is no longer active.");
 }
 
-function cleanupExpiredTokens() {
-  const now = Date.now();
-  accessTokens.forEach(function (context, token) {
-    if (now >= Number(context.expiresAt || 0)) accessTokens.delete(token);
-  });
+function decodeAccessToken(tokenValue) {
+  const parts = String(tokenValue || "").split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  try {
+    const expected = crypto.createHmac("sha256", shiftSummaryTokenSecret()).update(parts[0]).digest();
+    const received = Buffer.from(parts[1], "base64url");
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) return null;
+    const claims = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    return claims && typeof claims === "object" && !Array.isArray(claims) ? claims : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function shiftSummaryTokenSecret() {
+  const secret = String(env.offlineApproval && env.offlineApproval.signingSecret || "");
+  if (secret.length >= 32) return secret;
+  if (env.isProduction) throw new Error("OFFLINE_APPROVAL_SIGNING_SECRET must be configured to authorize Shift Summary access.");
+  return secret || "local-only-shift-summary-token-signing-secret";
 }
 
 function selectedStoreLabel(filters) {
