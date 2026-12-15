@@ -1957,9 +1957,16 @@ async function addExactInlineBarcodeMatch() {
         return;
       }
 
+      if (query.length < 3) return;
       await productsReady;
       const normalized = scan.lookupValue.toLowerCase();
-      const product = findProduct(normalized);
+      const product = products.find(function (candidate) {
+        return String(candidate.barcode || "").toLowerCase() === normalized ||
+          String(candidate.productCode || "").toLowerCase() === normalized ||
+          (Array.isArray(candidate.variants) ? candidate.variants : []).some(function (variant) {
+            return String(variant.barcode || "").toLowerCase() === normalized;
+          });
+      });
       if (!product) return;
       inlineProductSearch.value = "";
       renderInlineProducts();
