@@ -36,9 +36,11 @@ function sendEmployeeInvitationEmail(employee, activationLink, actor) {
   }
   const text = textDetails.concat([
     "",
-    "To activate your account and create your password, click the activation link below:",
+    "To activate your account and create your password, open the activation link below:",
     "",
     activationLink,
+    "",
+    "If the button or tracked link does not open, copy the address above and paste it into your browser's address bar.",
     "",
     "This activation link will expire in 24 hours.",
     "",
@@ -69,6 +71,8 @@ function sendEmployeeInvitationEmail(employee, activationLink, actor) {
   ].concat(htmlDetails, [
     "<p>Click the button below to activate your account and create your password.</p>",
     centeredButtonHtml("Activate Account", activationLink),
+    '<p style="font-size:14px;color:#666;margin-top:20px"><strong>If the button does not open:</strong> copy this direct address and paste it into your browser\'s address bar.</p>',
+    '<p style="padding:12px;border:1px solid #ddd;border-radius:6px;background:#f7f7f7;color:#333;font-size:13px;line-height:1.5;overflow-wrap:anywhere;word-break:break-all"><code>' + escapeHtml(activationLink) + "</code></p>",
     '<p style="font-size:14px;color:#666">This activation link will expire in 24 hours.</p>',
     '<p style="font-size:14px;color:#666">If you did not expect this invitation, please ignore this email.</p>'
   ]).join(""));
