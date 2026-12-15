@@ -25,7 +25,7 @@
               <button class="ghost-button small-button" type="button" data-open-products>Browse All</button>
             </div>
             <div class="product-panel-tools">
-              <input id="inline-product-search" type="search" placeholder="Search product, barcode, customer QR, or reward code" autocomplete="off" data-inline-product-search>
+              <input id="inline-product-search" type="search" placeholder="Search product/barcode, customer ID/QR, or reward code" autocomplete="off" data-inline-product-search>
               <select data-inline-product-category aria-label="Filter visible products">
                 <option value="">All Categories</option>
               </select>
@@ -1627,14 +1627,15 @@ function parseScannedQrContent(value) {
         }
       }
 
-      if (/^LOYALTY_REWARD:/i.test(raw) || /^SAKAMOTO_REWARD_CLAIM:/i.test(raw)) {
+      if (/^LOYALTY_REWARD:R(?:WD|DM)-[A-Z0-9]{10}$/i.test(raw) ||
+          /^SAKAMOTO_REWARD_CLAIM:(?:[A-F0-9]{64}|R(?:WD|DM)-[A-Z0-9]{10}|RWD\d{6})$/i.test(raw)) {
         parsed.type = "LOYALTY_REWARD";
         parsed.route = "Reward Validation Flow";
         parsed.lookupValue = raw;
         return parsed;
       }
 
-      if (/^SAKAMOTO_CUSTOMER:CUS-[A-Z0-9-]{6,}$/i.test(raw) || /^CUS-[A-Z0-9-]{6,}$/i.test(raw)) {
+      if (/^(?:SAKAMOTO_CUSTOMER:)?CUS-[A-F0-9]{10}$/i.test(raw) || /^CUS\d{6}$/i.test(raw)) {
         parsed.type = "CUSTOMER_CARD";
         parsed.route = "Customer Loyalty Flow";
         parsed.lookupValue = raw;
@@ -1642,14 +1643,14 @@ function parseScannedQrContent(value) {
       }
 
       // Handle manual entry formats: QR123456 (customer QR), RWD123456 (reward QR), CUS000123 (customer ID)
-      if (/^QR\d+$/i.test(raw)) {
+      if (/^QR\d{6}$/i.test(raw)) {
         parsed.type = "CUSTOMER_QR";
         parsed.route = "Customer QR Lookup Flow";
         parsed.lookupValue = raw;
         return parsed;
       }
 
-      if (/^RWD\d+$/i.test(raw)) {
+      if (/^RWD\d{6}$/i.test(raw)) {
         parsed.type = "REWARD_QR";
         parsed.route = "Reward QR Lookup Flow";
         parsed.lookupValue = raw;
@@ -1658,7 +1659,7 @@ function parseScannedQrContent(value) {
 
       // Handle manually typed reward redemption codes (RWD-XXXXXXXXXX) generated at redeem time.
       // Mirrors the backend redemption-code check; routes to the existing reward preview lookup only.
-      if (/^R(?:WD|DM)-[A-Z0-9-]+$/i.test(raw)) {
+      if (/^R(?:WD|DM)-[A-Z0-9]{10}$/i.test(raw)) {
         parsed.type = "REWARD_QR";
         parsed.route = "Reward QR Lookup Flow";
         parsed.lookupValue = raw;
