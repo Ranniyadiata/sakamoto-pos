@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sakamoto POS | Hold Transactions</title>
-  <link rel="stylesheet" href="assets/cashier.css?v=modal-guard-2&sidebar-label-color=20261007-3">
+  <link rel="stylesheet" href="assets/cashier.css?v=modal-guard-2&sidebar-label-color=20261007-3&hold-history-status=1">
 </head>
 <body class="cashier-no-nav cashier-secondary-page">
   <main class="cashier-shell">
@@ -247,24 +247,29 @@
           holdList.innerHTML = '<tr><td colspan="7"><div class="held-empty-state">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h4"></path></svg>' +
             '<strong>No hold transactions found</strong>' +
-            '<p>Held sales will appear here until they are completed or deleted.</p>' +
+            '<p>Held sales matching the selected dates appear here, including completed and active transactions.</p>' +
           '</div></td></tr>';
           return;
         }
 
         holdList.innerHTML = holdTransactions.map(function (hold) {
           const reference = hold.referenceNumber || hold.reference_number || hold.id;
+          const status = hold.status || "On Hold";
+          const statusClass = status === "Completed" ? " is-completed" : status === "In Progress" ? " is-in-progress" : "";
+          const receiptReference = hold.completedReceiptReference || hold.completed_receipt_reference || "";
+          const actionMarkup = status === "On Hold"
+            ? '<button class="primary-button small-button" type="button" data-resume-hold="' + escapeHtml(hold.id) + '">Resume</button>' +
+              '<button class="danger-button small-button" type="button" data-delete-hold="' + escapeHtml(hold.id) + '">Delete</button>'
+            : status === "In Progress" ? '<span>Active in POS</span>' : '<span>—</span>';
           return '<tr>' +
             '<td data-label="Hold Transaction ID"><strong>' + escapeHtml(reference) + '</strong></td>' +
             '<td data-label="Date & Time Created">' + escapeHtml(formatDateTime(hold.createdAt || hold.created_at)) + '</td>' +
             '<td data-label="Number of Items">' + escapeHtml(formatQuantity(hold.itemCount || 0)) + '</td>' +
             '<td data-label="Total Amount"><strong>' + escapeHtml(formatMoney(hold.totalAmount || hold.total_amount || 0)) + '</strong></td>' +
             '<td data-label="Customer Name">' + escapeHtml(holdCustomerName(hold)) + '</td>' +
-            '<td data-label="Status"><span class="hold-status-badge">On Hold</span></td>' +
-            '<td data-label="Action"><div class="held-row-actions">' +
-              '<button class="primary-button small-button" type="button" data-resume-hold="' + escapeHtml(hold.id) + '">Resume</button>' +
-              '<button class="danger-button small-button" type="button" data-delete-hold="' + escapeHtml(hold.id) + '">Delete</button>' +
-            '</div></td>' +
+            '<td data-label="Status"><span class="hold-status-badge' + statusClass + '">' + escapeHtml(status) + '</span>' +
+              (status === "Completed" && receiptReference ? '<small class="held-completed-receipt">Receipt ' + escapeHtml(receiptReference) + '</small>' : '') + '</td>' +
+            '<td data-label="Action"><div class="held-row-actions">' + actionMarkup + '</div></td>' +
           '</tr>';
         }).join("");
       }

@@ -8371,6 +8371,26 @@ body.cashier-no-nav .content {
   font-weight: 850;
 }
 
+.hold-status-badge.is-completed {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.hold-status-badge.is-in-progress {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.held-completed-receipt {
+  display: block;
+  margin-top: 4px;
+  color: #667085;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
 .receipt-status-badge {
   display: inline-flex;
   align-items: center;

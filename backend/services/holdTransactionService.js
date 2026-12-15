@@ -169,8 +169,7 @@ async function listHoldTransactions(query, user) {
   const params = [HOLD_STATUS, cashierId];
   const filters = [
     "cashier_transactions.status = ?",
-    "cashier_transactions.cashier_id = ?",
-    "cashier_transactions.resumed_at IS NULL"
+    "cashier_transactions.cashier_id = ?"
   ];
   const allowedStoreIds = holdAccessibleStoreIds(user);
   if (allowedStoreIds.length) {
@@ -270,9 +269,10 @@ async function resumeHoldTransaction(identifier, user) {
       return String(row.id) === requested || String(row.reference_number) === requested;
     });
     if (!hold) throw httpError(404, "Hold transaction was not found.");
+    if (isCompletedHold(hold)) throw httpError(409, "This held transaction has already been completed.");
     assertHoldStoreAccess(hold, user);
     const activeHold = cashierHolds.find(function (row) {
-      return row.resumed_at && Number(row.id) !== Number(hold.id);
+      return !isCompletedHold(row) && row.resumed_at && Number(row.id) !== Number(hold.id);
     });
     if (activeHold) {
       throw httpError(409, "Complete or hold the currently resumed transaction before resuming another.");
@@ -351,12 +351,35 @@ async function deleteHeldTransactionForCompletedSale(connection, identifier, use
   const value = nullableText(identifier);
   if (!value) return null;
   const hold = await lockCashierHold(connection, value, user);
-  await connection.execute("DELETE FROM cashier_transactions WHERE id = ? AND status = ?", [hold.id, HOLD_STATUS]);
+  const payload = parseJson(hold.hold_payload_json);
+  payload.completedAt = new Date().toISOString();
+  await connection.execute(
+    `UPDATE cashier_transactions
+     SET hold_payload_json = ?, resumed_at = NULL, updated_at = CURRENT_TIMESTAMP
+     WHERE id = ? AND status = ?`,
+    [JSON.stringify(payload), hold.id, HOLD_STATUS]
+  );
   return {
     id: hold.id,
     referenceNumber: hold.reference_number,
     storeId: hold.store_id
   };
+}
+
+async function setCompletedHoldReceiptReference(connection, hold, receiptReference) {
+  if (!hold || !hold.id || !nullableText(receiptReference)) return;
+  const [rows] = await connection.execute(
+    "SELECT hold_payload_json FROM cashier_transactions WHERE id = ? AND status = ? FOR UPDATE",
+    [hold.id, HOLD_STATUS]
+  );
+  if (!rows[0]) return;
+  const payload = parseJson(rows[0].hold_payload_json);
+  if (!payload.completedAt) return;
+  payload.completedReceiptReference = nullableText(receiptReference);
+  await connection.execute(
+    "UPDATE cashier_transactions SET hold_payload_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = ?",
+    [JSON.stringify(payload), hold.id, HOLD_STATUS]
+  );
 }
 
 function normalizeHoldDraft(body) {
@@ -634,6 +657,7 @@ async function readHoldById(connection, id, user) {
     [id, HOLD_STATUS, nullablePositiveId(user && user.id)]
   );
   if (!rows[0]) throw httpError(404, "Hold transaction was not found.");
+  if (isCompletedHold(rows[0])) throw httpError(409, "This held transaction has already been completed.");
   assertHoldStoreAccess(rows[0], user);
   return rows[0];
 }
@@ -648,6 +672,7 @@ async function readHoldByIdentifier(connection, identifier, user) {
     [Number.isInteger(byId) && byId > 0 ? byId : value, HOLD_STATUS, nullablePositiveId(user && user.id)]
   );
   if (!rows[0]) throw httpError(404, "Hold transaction was not found.");
+  if (isCompletedHold(rows[0])) throw httpError(409, "This held transaction has already been completed.");
   assertHoldStoreAccess(rows[0], user);
   return rows[0];
 }
@@ -668,6 +693,7 @@ async function lockCashierHold(connection, identifier, user) {
     [Number.isInteger(byId) && byId > 0 ? byId : value, HOLD_STATUS, cashierId]
   );
   if (!rows[0]) throw httpError(404, "Hold transaction was not found.");
+  if (isCompletedHold(rows[0])) throw httpError(409, "This held transaction has already been completed.");
   assertHoldStoreAccess(rows[0], user);
   return rows[0];
 }
@@ -702,6 +728,8 @@ function holdSelectSql(identifierCondition) {
 
 function serializeHold(row, options) {
   const payload = parseJson(row.hold_payload_json);
+  const completedAt = nullableText(payload.completedAt || payload.completed_at);
+  const resumedAt = toIso(row.resumed_at);
   const customer = holdCustomerSnapshot(row);
   const customerName = customer ? nullableText(customer.fullName) : null;
   const hold = {
@@ -728,9 +756,12 @@ function serializeHold(row, options) {
     customer_code: customer ? customer.customerId : "",
     hasLoyaltyCustomer: Boolean(customer),
     has_loyalty_customer: Boolean(customer),
-    resumedAt: toIso(row.resumed_at),
-    resumed_at: toIso(row.resumed_at),
-    status: HOLD_STATUS
+    resumedAt,
+    resumed_at: resumedAt,
+    completedAt: completedAt ? toIso(completedAt) : "",
+    completed_at: completedAt ? toIso(completedAt) : "",
+    completedReceiptReference: nullableText(payload.completedReceiptReference || payload.completed_receipt_reference) || "",
+    status: completedAt ? "Completed" : resumedAt ? "In Progress" : HOLD_STATUS
   };
   if (options && options.includeDraft) {
     hold.draft = fallbackDraft(payload, row, options.itemRows);
@@ -889,6 +920,11 @@ function parseJson(value) {
   }
 }
 
+function isCompletedHold(row) {
+  const payload = parseJson(row && row.hold_payload_json);
+  return Boolean(nullableText(payload.completedAt || payload.completed_at));
+}
+
 function toIso(value) {
   if (!value) return "";
   const date = value instanceof Date ? value : new Date(value);
@@ -933,5 +969,6 @@ module.exports = {
   getHoldTransaction,
   listHoldTransactions,
   resumeHoldTransaction,
-  saveHoldTransaction
+  saveHoldTransaction,
+  setCompletedHoldReceiptReference
 };

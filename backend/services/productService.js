@@ -20,7 +20,7 @@ const {
   expirePendingRewardClaimsInTransaction,
   lookupCustomerByQr
 } = require("./customerLoyaltyService");
-const { deleteHeldTransactionForCompletedSale } = require("./holdTransactionService");
+const { deleteHeldTransactionForCompletedSale, setCompletedHoldReceiptReference } = require("./holdTransactionService");
 const { logVoidedSaleAction } = require("./authorizationService");
 const { notifySaleCompleted, notifySaleReturned, notifySaleVoided, queueNotification, syncLowStockNotifications } = require("./notificationService");
 const { isSecurityActionRequired } = require("./storeSecuritySettingsService");
@@ -3653,6 +3653,9 @@ async function completeCashierSaleAttempt(body, user) {
       await cashierReceiptConfiguration(saleStoreId)
     );
     const transactionReference = await nextReceiptNumber(connection);
+    if (completedHold) {
+      await setCompletedHoldReceiptReference(connection, completedHold, transactionReference);
+    }
     const rewardClaimItems = uniqueRewardRedemptionCodes.length
       ? await rewardClaimTransactionItems(connection, uniqueRewardRedemptionCodes, saleStoreId)
       : [];
