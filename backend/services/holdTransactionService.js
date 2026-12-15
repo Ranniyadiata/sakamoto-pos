@@ -405,7 +405,7 @@ async function loadHoldProducts(connection, cart, storeId) {
   if (variantIds.length) {
     const variantPlaceholders = variantIds.map(function () { return "?"; }).join(",");
     const [variantRows] = await connection.execute(
-      `SELECT product_variants.id, product_variants.product_id, product_variants.variant_name,
+      `SELECT product_variants.id, product_variants.product_id, product_variants.variant_name
        FROM product_variants
        INNER JOIN product_variant_store_inventory
          ON product_variant_store_inventory.variant_id = product_variants.id
