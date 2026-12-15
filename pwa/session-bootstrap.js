@@ -95,7 +95,6 @@
   function unauthenticatedState() {
     var state = { checked: true, authenticated: false, user: null };
     if (isProtectedPage) redirect(loginPath());
-    else if (isAuthPage) showCookieNotice(false);
     return state;
   }
 
@@ -245,35 +244,23 @@
     }
   }
 
-  function showCookieNotice(cookieMissing) {
+  function showCookieNotice() {
     var show = function () {
       if (!document.body || document.getElementById("sakamoto-pwa-cookie-notice")) return;
       var notice = document.createElement("aside");
       notice.id = "sakamoto-pwa-cookie-notice";
-      notice.setAttribute("role", cookieMissing ? "alert" : "note");
-      notice.style.cssText = cookieMissing
-        ? "position:fixed;z-index:2147483000;top:calc(10px + env(safe-area-inset-top, 0px));left:12px;right:12px;max-width:760px;margin:0 auto;padding:13px 16px;border:1px solid #f2c66d;border-radius:10px;background:#fff8e6;color:#5a3b00;font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px #1112"
-        : "margin:14px 0 0;padding:11px 13px;border:1px solid #d8e4f2;border-radius:9px;background:#f4f8fc;color:#44566c;font:13px/1.45 system-ui,sans-serif;text-align:left";
+      notice.setAttribute("role", "alert");
+      notice.style.cssText = "position:fixed;z-index:2147483000;top:calc(10px + env(safe-area-inset-top, 0px));left:12px;right:12px;max-width:760px;margin:0 auto;padding:13px 16px;border:1px solid #f2c66d;border-radius:10px;background:#fff8e6;color:#5a3b00;font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px #1112";
       var domain = String(window.location.hostname || "this site");
-      notice.textContent = cookieMissing
-        ? "Cookies are blocked or unavailable for " + domain + ". Allow cookies for this site in your browser settings so SAKAMOTO can keep your secure sign-in session. Reload the app after enabling them."
-        : "Keep cookies enabled for " + domain + " so SAKAMOTO can maintain your secure sign-in when you reopen the app.";
-      if (cookieMissing) {
-        var close = document.createElement("button");
-        close.type = "button";
-        close.setAttribute("aria-label", "Dismiss cookie notice");
-        close.textContent = "×";
-        close.style.cssText = "float:right;margin:-5px -7px 0 10px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer";
-        close.addEventListener("click", function () { notice.remove(); });
-        notice.appendChild(close);
-      }
-      if (isAuthPage) {
-        var loginMessage = document.querySelector(".login-message");
-        if (loginMessage && loginMessage.parentNode) loginMessage.parentNode.insertBefore(notice, loginMessage.nextSibling);
-        else document.body.appendChild(notice);
-      } else {
-        document.body.appendChild(notice);
-      }
+      notice.textContent = "Cookies are blocked or unavailable for " + domain + ". Allow cookies for this site in your browser settings so SAKAMOTO can keep your secure sign-in session. Reload the app after enabling them.";
+      var close = document.createElement("button");
+      close.type = "button";
+      close.setAttribute("aria-label", "Dismiss cookie notice");
+      close.textContent = "×";
+      close.style.cssText = "float:right;margin:-5px -7px 0 10px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer";
+      close.addEventListener("click", function () { notice.remove(); });
+      notice.appendChild(close);
+      document.body.appendChild(notice);
     };
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", show, { once: true });

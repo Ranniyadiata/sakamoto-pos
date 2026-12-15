@@ -1,4 +1,4 @@
-const PWA_VERSION = "sakamoto-pos-pwa-2026-12-15-session-cookie-notice-v13";
+const PWA_VERSION = "sakamoto-pos-pwa-2026-12-16-session-cookie-warning-v14";
 const STATIC_CACHE = `${PWA_VERSION}-static`;
 const PAGE_CACHE = `${PWA_VERSION}-pages`;
 const IMAGE_CACHE = `${PWA_VERSION}-images`;
@@ -8,7 +8,7 @@ const OFFLINE_URL = "/pwa/offline.html";
 const PRECACHE_URLS = [
   OFFLINE_URL,
   "/pwa/pwa.js",
-  "/pwa/session-bootstrap.js?v=pwa-session-cookie-notice-20261215-2",
+  "/pwa/session-bootstrap.js?v=pwa-session-cookie-warning-20261216-3",
   "/pwa/icons/icon-72x72.png",
   "/pwa/icons/icon-96x96.png",
   "/pwa/icons/icon-128x128.png",

@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const PWA_ASSET_VERSION = "pwa-2026-12-15-session-cookie-notice-2";
+const PWA_ASSET_VERSION = "pwa-2026-12-16-session-cookie-warning-3";
 const WORKSPACE_STYLESHEET_VERSION = "chart-palette-20261001-1";
 
 function injectPwaAssets(html) {
@@ -16,7 +16,7 @@ function injectPwaAssets(html) {
     '<meta name="apple-mobile-web-app-title" content="POS" data-sakamoto-pwa>',
     '<link rel="manifest" href="/manifest.webmanifest" data-sakamoto-pwa>',
     '<link rel="apple-touch-icon" href="/pwa/icons/icon-192x192.png" data-sakamoto-pwa>',
-    '<script src="/pwa/session-bootstrap.js?v=pwa-session-cookie-notice-20261215-2" data-sakamoto-pwa></script>',
+    '<script src="/pwa/session-bootstrap.js?v=pwa-session-cookie-warning-20261216-3" data-sakamoto-pwa></script>',
     '<script src="/pwa/pwa.js?v=' + PWA_ASSET_VERSION + '" defer data-sakamoto-pwa></script>'
   ].join("");
 
