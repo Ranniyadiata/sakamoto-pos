@@ -74,8 +74,8 @@ async function listVoidedItemsReport(query, user) {
        OR CAST(cashier_transactions.id AS CHAR) = pos_void_item_audit_logs.transaction_reference
      ${where}
      ${voidedItemOrderBy(query || {})}
-     LIMIT ? OFFSET ?`,
-    params.concat([pagination.pageSize, pagination.offset])
+     LIMIT ${pagination.pageSize} OFFSET ${pagination.offset}`,
+    params
   );
 
   const report = {
@@ -155,7 +155,7 @@ async function getVoidedItemsAnalytics(query, user) {
     params
   );
   const [approverRankings] = await pool.execute(
-    `SELECT pos_authorization_audit_logs.approved_by AS approver_id,
+    `SELECT MAX(pos_authorization_audit_logs.approved_by) AS approver_id,
             COALESCE(
               MAX(NULLIF(pos_authorization_audit_logs.approved_by_name, '')),
               MAX(NULLIF(approver_users.full_name, '')),
@@ -265,8 +265,8 @@ async function listVoidedSalesReport(query, user) {
        OR CAST(cashier_transactions.id AS CHAR) = pos_void_sale_audit_logs.transaction_reference
      ${where}
      ${voidedSaleOrderBy(query || {})}
-     LIMIT ? OFFSET ?`,
-    params.concat([pagination.pageSize, pagination.offset])
+     LIMIT ${pagination.pageSize} OFFSET ${pagination.offset}`,
+    params
   );
 
   const report = {
