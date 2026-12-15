@@ -903,9 +903,9 @@
       const cachedUser = readCurrentUser();
       const cachedBranchId = currentBranchId(cachedUser);
       if (!navigator.onLine) {
-        if (await loadCachedBranchProducts(cachedUser, cachedBranchId)) return;
+        if (await loadCachedBranchProducts(cachedUser, cachedBranchId)) return true;
         showCartMessage("Offline inventory unavailable", "Reconnect and load this branch's inventory before checkout.");
-        return;
+        return false;
       }
       try {
         const previousBranchId = currentBranchId(readCurrentUser());
@@ -919,7 +919,7 @@
           renderProductBrowser();
           renderInlineProducts();
           showCartMessage("Branch required", "Select an active branch before loading products.");
-          return;
+          return false;
         }
         const syncUser = branchContext.user || readCurrentUser();
         window.SakamotoOfflineSales.setSyncScope(syncUser.id, requestedBranchId);
@@ -967,18 +967,19 @@
         syncCurrentUserBranchNameFromProducts();
         discountsReady = loadDiscounts();
         await discountsReady;
+        return true;
       } catch (error) {
         if (canRetryBranchChange && Number(error && error.status) === 403) {
           return loadProducts(false);
         }
         if (!error.status && await loadCachedBranchProducts(cachedUser, cachedBranchId)) {
           showSearchWarning("Offline mode: using this cashier's last saved branch inventory.");
-          return;
+          return false;
         }
         if ((!error.status || error.status >= 500) && products.length &&
             loadedProductsBranchId === cachedBranchId && Number.isInteger(cachedBranchId)) {
           showSearchWarning("Could not refresh this branch's inventory. The last loaded product list is still available; try refreshing again.");
-          return;
+          return false;
         }
         products = [];
         usingOfflineCatalog = false;
@@ -989,6 +990,7 @@
         showCartMessage("Products unavailable", error.message || "Unable to load products for the active branch.");
         productBrowserList.innerHTML = emptyProductBrowserRow("Products unavailable");
         inlineProductList.innerHTML = '<div class="empty-state compact"><strong>' + escapeHtml(error.message || "Products unavailable") + '</strong></div>';
+        return false;
       }
     }
 
@@ -2779,6 +2781,7 @@ async function addExactInlineBarcodeMatch() {
         showSearchWarning("Offline checkout supports cash and e-wallet sales, loyalty points earning, and authorized restricted discounts, but not held/resumed orders or reward redemptions.");
         return;
       }
+      if (!(await verifyRestoredHoldItems())) return;
       if (!isPaymentReady()) {
         showSearchWarning(paymentMethod === "ewallet" ? "Select an e-wallet provider before completing the sale." : "Amount received must cover the total amount.");
         return;
@@ -4795,21 +4798,45 @@ async function addExactInlineBarcodeMatch() {
     function restoreDraftCart(draft) {
       if (!draft) return;
       resumedHoldTransactionId = draft.heldTransactionId || draft.held_transaction_id || null;
+      let itemsNeedingAvailabilityCheck = 0;
       draft.cart.forEach(function (entry) {
-        const savedProduct = entry && entry.product || {};
+        const savedProduct = Object.assign({}, entry && entry.product || {});
+        if (!savedProduct.id) savedProduct.id = entry && (entry.productId || entry.product_id || entry.id);
+        if (!savedProduct.variantId) savedProduct.variantId = entry && (entry.variantId || entry.variant_id);
+        if (!savedProduct.soldBy && savedProduct.sold_by) savedProduct.soldBy = savedProduct.sold_by;
+        if (!savedProduct.name && savedProduct.id) savedProduct.name = "Saved item " + savedProduct.id;
         const currentProduct = products.find(function (item) {
           return Number(item.id) === Number(savedProduct.id);
         });
-        if (!currentProduct) return;
-        let product = currentProduct;
-        if (Number(savedProduct.variantId) > 0) {
+        let product = currentProduct || savedProduct;
+        let needsAvailabilityCheck = !currentProduct;
+        if (currentProduct && Number(savedProduct.variantId) > 0) {
           const currentVariant = availableVariantsForBranch(currentProduct).find(function (variantEntry) {
             return Number(variantEntry.variant.id) === Number(savedProduct.variantId);
           });
-          if (!currentVariant) return;
-          product = variantCartProduct(currentProduct, currentVariant);
-        } else if (productHasVariants(currentProduct)) {
-          return;
+          if (currentVariant) product = variantCartProduct(currentProduct, currentVariant);
+          else {
+            product = Object.assign({}, savedProduct, {
+              hasVariants: false,
+              has_variants: false,
+              variants: [],
+              variantId: Number(savedProduct.variantId),
+              variantName: savedProduct.variantName || savedProduct.variant_name || ""
+            });
+            needsAvailabilityCheck = true;
+          }
+        } else if (currentProduct && productHasVariants(currentProduct)) {
+          product = Object.assign({}, savedProduct, {
+            hasVariants: false,
+            has_variants: false,
+            variants: []
+          });
+          needsAvailabilityCheck = true;
+        }
+        if (!product.id) return;
+        if (needsAvailabilityCheck) {
+          product._heldAvailabilityCheckRequired = true;
+          itemsNeedingAvailabilityCheck += 1;
         }
         const quantity = roundQuantity(entry.quantity, product);
         if (product.id && quantity > 0) {
@@ -4834,6 +4861,72 @@ async function addExactInlineBarcodeMatch() {
       selectedDiscountSaleIdentity = draft.selectedDiscount && draft.selectedDiscount.saleIdentity || null;
       attachedCustomer = normalizeAttachedLoyaltyCustomer(draft.attachedCustomer);
       renderAttachedCustomer();
+      if (itemsNeedingAvailabilityCheck) {
+        showSearchWarning(itemsNeedingAvailabilityCheck + " held item(s) were restored from the saved order and will be checked against current branch stock before checkout.");
+      }
+    }
+
+    async function verifyRestoredHoldItems() {
+      const heldItems = Array.from(cart.values()).filter(function (item) {
+        return item.product && item.product._heldAvailabilityCheckRequired;
+      });
+      if (!heldItems.length) return true;
+      if (!navigator.onLine || usingOfflineCatalog) {
+        showSearchWarning("Reconnect to the internet to verify restored held items before completing the sale.");
+        return false;
+      }
+      try {
+        const inventoryRefreshed = await refreshProductsRealtime();
+        if (inventoryRefreshed !== true) throw new Error("The active branch inventory could not be refreshed.");
+      } catch (error) {
+        showSearchWarning("Could not verify restored held items with the server. The items remain in the cart; refresh the product list and try again.");
+        return false;
+      }
+      let priceChanged = false;
+      for (const item of heldItems) {
+        const savedProduct = item.product;
+        const currentProduct = products.find(function (product) {
+          return Number(product.id) === Number(savedProduct.id);
+        });
+        if (!currentProduct || !productAvailableForSale(currentProduct, currentBranchId(readCurrentUser()))) {
+          showSearchWarning((savedProduct.name || "A held item") + " is no longer available at this branch. The item remains in the cart; remove it or contact a manager before checkout.");
+          return false;
+        }
+        let verifiedProduct = currentProduct;
+        if (Number(savedProduct.variantId) > 0) {
+          const currentVariant = availableVariantsForBranch(currentProduct).find(function (entry) {
+            return Number(entry.variant.id) === Number(savedProduct.variantId);
+          });
+          if (!currentVariant || currentVariant.stock < item.quantity) {
+            showSearchWarning((savedProduct.name || "The held variant") + " no longer has enough available stock at this branch. The item remains in the cart.");
+            return false;
+          }
+          verifiedProduct = variantCartProduct(currentProduct, currentVariant);
+        } else {
+          if (productHasVariants(currentProduct)) {
+            showSearchWarning((savedProduct.name || "This held item") + " now requires a variant selection. The item remains in the cart for review.");
+            return false;
+          }
+          const availableStock = productStock(currentProduct);
+          if (isExpiredProduct(currentProduct, currentBranchId(readCurrentUser())) ||
+              availableStock !== null && availableStock < item.quantity) {
+            showSearchWarning((savedProduct.name || "This held item") + " no longer has enough salable stock at this branch. The item remains in the cart.");
+            return false;
+          }
+        }
+        if (Math.abs(Number(savedProduct.price || 0) - Number(verifiedProduct.price || 0)) > 0.009) priceChanged = true;
+        item.product = verifiedProduct;
+      }
+      if (priceChanged) {
+        renderCart();
+        updateTotals();
+        showSearchWarning("A held item price changed. Review the updated cart total, then complete the sale again.");
+        return false;
+      }
+      heldItems.forEach(function (item) { delete item.product._heldAvailabilityCheckRequired; });
+      renderCart();
+      updateTotals();
+      return true;
     }
 
     function restoreDraftTender(draft) {
