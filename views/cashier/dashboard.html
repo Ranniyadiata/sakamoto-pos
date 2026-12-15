@@ -1434,7 +1434,7 @@
           syncPendingSaleCustomer();
           saveDraftTransaction();
           showSearchWarning("Customer attached for offline points earning.");
-          return;
+          return true;
         }
         const result = await window.SakamotoApi.lookupCustomerLoyalty(code);
         if (lookupToken !== customerLookupToken) return;
@@ -1445,10 +1445,15 @@
         syncPendingSaleCustomer();
         saveDraftTransaction();
         showSearchWarning("Customer attached to this sale.");
+        return true;
       } catch (error) {
         if (lookupToken !== customerLookupToken) return;
         renderAttachedCustomer();
-        showSearchWarning(error.message || "Customer QR was not found.");
+        const lookupMessage = String(error && error.message || "");
+        showSearchWarning(/not found|no match/i.test(lookupMessage)
+          ? "No matching customer ID found. Check the ID and try again."
+          : lookupMessage || "No matching customer ID found. Check the ID and try again.");
+        return false;
       } finally {
         if (lookupToken === customerLookupToken) {
           customerLookupInFlight = false;
@@ -1691,12 +1696,12 @@ function parseScannedQrContent(value) {
     async function handleRewardClaimScan(token) {
       if (!navigator.onLine || usingOfflineCatalog) {
         showSearchWarning("Redeeming points for a reward item requires an online connection.");
-        return;
+        return false;
       }
       try {
         if (!window.SakamotoApi || !window.SakamotoApi.previewRewardClaim) {
           showSearchWarning("Reward preview service unavailable.");
-          return;
+          return false;
         }
 
         const preview = await window.SakamotoApi.previewRewardClaim({
@@ -1706,15 +1711,18 @@ function parseScannedQrContent(value) {
 
         if (!preview || !preview.claim) {
           showRewardScanModal("Invalid Reward QR Code", "The scanned QR Code is invalid, expired, or no longer available.");
-          return;
+          return false;
         }
 
         if (injectRewardIntoCart(preview)) {
           showRewardPendingBanner();
           showSearchWarning("Reward successfully added to the cart.");
+          return true;
         }
+        return false;
       } catch (error) {
         showRewardScanError(error);
+        return false;
       }
     }
 
@@ -1926,36 +1934,40 @@ async function addExactInlineBarcodeMatch() {
 
       if (scan.type === "LOYALTY_REWARD") {
         logScanRouting(scan);
-        inlineProductSearch.value = "";
-        renderInlineProducts();
-        await handleRewardClaimScan(scan.lookupValue);
+        if (await handleRewardClaimScan(scan.lookupValue)) {
+          inlineProductSearch.value = "";
+          renderInlineProducts();
+        }
         focusSearch();
         return;
       }
 
       if (scan.type === "CUSTOMER_CARD") {
         logScanRouting(scan);
-        inlineProductSearch.value = "";
-        renderInlineProducts();
-        await attachCustomerByCode(scan.lookupValue);
+        if (await attachCustomerByCode(scan.lookupValue)) {
+          inlineProductSearch.value = "";
+          renderInlineProducts();
+        }
         focusSearch();
         return;
       }
 
       if (scan.type === "CUSTOMER_QR") {
         logScanRouting(scan);
-        inlineProductSearch.value = "";
-        renderInlineProducts();
-        await attachCustomerByCode(scan.lookupValue);
+        if (await attachCustomerByCode(scan.lookupValue)) {
+          inlineProductSearch.value = "";
+          renderInlineProducts();
+        }
         focusSearch();
         return;
       }
 
       if (scan.type === "REWARD_QR") {
         logScanRouting(scan);
-        inlineProductSearch.value = "";
-        renderInlineProducts();
-        await handleRewardClaimScan(scan.lookupValue);
+        if (await handleRewardClaimScan(scan.lookupValue)) {
+          inlineProductSearch.value = "";
+          renderInlineProducts();
+        }
         focusSearch();
         return;
       }
@@ -1970,7 +1982,14 @@ async function addExactInlineBarcodeMatch() {
             return String(variant.barcode || "").toLowerCase() === normalized;
           });
       });
-      if (!product) return;
+      if (!product) {
+        if (/^(?:SAKAMOTO_CUSTOMER:)?CUS-/i.test(query) || /^CUS\d/i.test(query)) {
+          showSearchWarning("No matching customer ID found. Check the ID and try again.");
+        } else if (/^(?:SAKAMOTO_REWARD_CLAIM:)?(?:RWD|RDM)/i.test(query)) {
+          showSearchWarning("No matching reward item found. Check the redemption code and try again.");
+        }
+        return;
+      }
       inlineProductSearch.value = "";
       renderInlineProducts();
       await addSearchMatch(scan.lookupValue);
@@ -2735,7 +2754,13 @@ async function addExactInlineBarcodeMatch() {
       }).slice(0, 48);
 
       if (!visibleProducts.length) {
-        inlineProductList.innerHTML = '<div class="empty-state compact"><strong>No products found</strong></div>';
+        const normalizedQuery = query.replace(/\s+/g, "");
+        const emptyMessage = /^(?:SAKAMOTO_CUSTOMER:)?CUS(?:-|[A-Z0-9])/i.test(normalizedQuery) || /^QR\d/i.test(normalizedQuery)
+          ? "No matching customer ID found. Check the ID and try again."
+          : /^(?:SAKAMOTO_REWARD_CLAIM:)?(?:RWD|RDM)/i.test(normalizedQuery)
+            ? "No matching reward item found. Check the redemption code and try again."
+            : "No products found";
+        inlineProductList.innerHTML = '<div class="empty-state compact"><strong>' + escapeHtml(emptyMessage) + '</strong></div>';
         return;
       }
 
